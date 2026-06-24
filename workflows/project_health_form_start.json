@@ -1,0 +1,67 @@
+{
+  "name": "Project Health Recommendation",
+  "nodes": [
+    {
+      "id": "57123a00-6625-4a40-874b-535b556e0f8d",
+      "name": "Project Health Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=The user submitted a project health form with the following:\n\nProject name: {{ $json['Project name'] ?? $json.projectName ?? 'Not provided' }}\nStatus: {{ $json['Status'] ?? $json.status ?? 'Not provided' }}\nNotes: {{ $json['Notes'] ?? $json.notes ?? 'Not provided' }}\n\nWrite a 2\u20133 sentence actionable recommendation for this project. Be specific and practical (e.g. suggest a sync, document blockers, or next steps). Output only the recommendation, no preamble.",
+        "options": {
+          "systemMessage": "You are a project coach. Given a project name, status (e.g. On track, At risk, Blocked), and notes, give a short, actionable recommendation. Be direct and helpful."
+        }
+      }
+    },
+    {
+      "id": "06f66f6a-dd0f-4728-b633-18b9755a5727",
+      "name": "Recommendation Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        240,
+        220
+      ],
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "eDw6WOTPURIOnPeh",
+          "name": "OpenAI account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Recommendation Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Project Health Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "id": "qEr9ltRp0GtiGWlQ"
+}

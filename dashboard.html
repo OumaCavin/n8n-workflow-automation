@@ -517,19 +517,19 @@
 
         <div class="stats-grid">
             <div class="stat-card">
-                <div class="stat-number">6</div>
+                <div class="stat-number">14</div>
                 <div class="stat-label">Total Workflows</div>
             </div>
             <div class="stat-card">
-                <div class="stat-number">3</div>
+                <div class="stat-number">5</div>
                 <div class="stat-label">Core Modules</div>
             </div>
             <div class="stat-card">
-                <div class="stat-number">4</div>
+                <div class="stat-number">6</div>
                 <div class="stat-label">Trigger Types</div>
             </div>
             <div class="stat-card">
-                <div class="stat-number">12+</div>
+                <div class="stat-number">24+</div>
                 <div class="stat-label">Learning Objectives</div>
             </div>
         </div>
@@ -542,6 +542,8 @@
             <button class="tab-button active" onclick="openModule('getting-started')">Getting Started</button>
             <button class="tab-button" onclick="openModule('triggers')">Triggers & Forms</button>
             <button class="tab-button" onclick="openModule('data-processing')">Data Processing</button>
+            <button class="tab-button" onclick="openModule('logic-conditions')">Logic & Conditions</button>
+            <button class="tab-button" onclick="openModule('ai-llm')">AI/LLM Integration</button>
             <button class="tab-button" onclick="openModule('advanced')">Advanced Workflows</button>
         </div>
 
@@ -650,6 +652,150 @@
                     <div class="workflow-card-actions">
                         <button class="btn btn-primary">Start Exercise</button>
                         <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('contact_filtered')">Download JSON</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="logic-conditions" class="module-content">
+            <div class="module-grid">
+                <div class="workflow-card" onclick="openWorkflowModal('merging-datasets')">
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">M</div>
+                    </div>
+                    <h3 class="workflow-card-title">Merging Datasets</h3>
+                    <p class="workflow-card-description">Learn to combine data from multiple sources using the Merge node to create unified datasets for downstream processing.</p>
+                    <div class="workflow-tags">
+                        <span class="tag trigger">Merge Node</span>
+                        <span class="tag processing">Data Integration</span>
+                        <span class="tag api">HTTP Request</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('merging_start')">Download JSON</button>
+                    </div>
+                </div>
+
+                <div class="workflow-card" onclick="openWorkflowModal('nested-data')">
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">N</div>
+                    </div>
+                    <h3 class="workflow-card-title">Nested Data Flattening</h3>
+                    <p class="workflow-card-description">Master the technique of flattening nested JSON structures to extract and transform deeply nested data into flat, usable formats.</p>
+                    <div class="workflow-tags">
+                        <span class="tag processing">Data Transform</span>
+                        <span class="tag trigger">Code Node</span>
+                        <span class="tag api">JSON Processing</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('nested_data_start')">Download JSON</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="ai-llm" class="module-content">
+            <div class="module-grid">
+                <div class="workflow-card" onclick="openWorkflowModal('feedback-classify')">
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">A</div>
+                    </div>
+                    <h3 class="workflow-card-title">Customer Feedback Classifier</h3>
+                    <p class="workflow-card-description">Use AI to automatically classify customer feedback by sentiment and route positive, neutral, or negative responses to appropriate teams.</p>
+                    <div class="workflow-tags">
+                        <span class="tag trigger">AI Agent</span>
+                        <span class="tag processing">Sentiment Analysis</span>
+                        <span class="tag form">Form Trigger</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('feedback_classify_route')">Download JSON</button>
+                    </div>
+                </div>
+
+                <div class="workflow-card" onclick="openWorkflowModal('feedback-summary')">
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">S</div>
+                    </div>
+                    <h3 class="workflow-card-title">Feedback Summary Generator</h3>
+                    <p class="workflow-card-description">Generate AI-powered summaries of customer feedback to extract key insights and common themes without reading through every response.</p>
+                    <div class="workflow-tags">
+                        <span class="tag trigger">AI Agent</span>
+                        <span class="tag processing">Text Summarization</span>
+                        <span class="tag api">OpenAI</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('feedback_summary')">Download JSON</button>
+                    </div>
+                </div>
+
+                <div class="workflow-card" onclick="openWorkflowModal('onboarding-classifier')">
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">O</div>
+                    </div>
+                    <h3 class="workflow-card-title">Onboarding Tier Classifier</h3>
+                    <p class="workflow-card-description">Classify new customers into appropriate service tiers (Standard, Premium, Enterprise) based on company information using AI analysis.</p>
+                    <div class="workflow-tags">
+                        <span class="tag trigger">Manual Trigger</span>
+                        <span class="tag processing">AI Classification</span>
+                        <span class="tag api">OpenAI</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('onboarding_classifier')">Download JSON</button>
+                    </div>
+                </div>
+
+                <div class="workflow-card" onclick="openWorkflowModal('project-health')">
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">P</div>
+                    </div>
+                    <h3 class="workflow-card-title">Project Health Advisor</h3>
+                    <p class="workflow-card-description">Create a smart form-based workflow that analyzes project metrics and generates AI-powered recommendations for project health improvement.</p>
+                    <div class="workflow-tags">
+                        <span class="tag form">Form Trigger</span>
+                        <span class="tag processing">AI Recommendations</span>
+                        <span class="tag trigger">Code Node</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('project_health_form_start')">Download JSON</button>
+                    </div>
+                </div>
+
+                <div class="workflow-card" onclick="openWorkflowModal('sprint-snapshot')">
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">R</div>
+                    </div>
+                    <h3 class="workflow-card-title">Sprint Standup Snapshot</h3>
+                    <p class="workflow-card-description">Generate AI-powered sprint standup summaries highlighting team progress, blockers, and upcoming work for efficient daily meetings.</p>
+                    <div class="workflow-tags">
+                        <span class="tag trigger">Manual Trigger</span>
+                        <span class="tag processing">AI Summarization</span>
+                        <span class="tag api">OpenAI</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('sprint_snapshot_manual_start')">Download JSON</button>
+                    </div>
+                </div>
+
+                <div class="workflow-card" onclick="openWorkflowModal('weather-summary')">
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">W</div>
+                    </div>
+                    <h3 class="workflow-card-title">Weather Forecast Summary</h3>
+                    <p class="workflow-card-description">Build a workflow that fetches weather data, validates locations, and generates AI-powered weather summaries with personalized recommendations.</p>
+                    <div class="workflow-tags">
+                        <span class="tag form">Form Trigger</span>
+                        <span class="tag api">HTTP Request</span>
+                        <span class="tag processing">AI Summary</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('weather_summary_start')">Download JSON</button>
                     </div>
                 </div>
             </div>
@@ -916,6 +1062,286 @@
                 nodes: ['Manual Trigger', 'Edit Fields - Initial', 'Edit Fields - Filtered'],
                 concepts: 'By only defining the fields you want in Edit Fields, you can filter out unnecessary data. This is useful when downstream systems only need specific information.',
                 file: 'contact_filtered.json'
+            },
+            'merging-datasets': {
+                title: 'Merging Datasets',
+                description: 'Learn to combine data from multiple sources using the Merge node to create unified datasets for downstream processing.',
+                objectives: [
+                    'Understand how the Merge node combines data from different branches',
+                    'Learn to fetch data from multiple HTTP endpoints',
+                    'Practice creating unified datasets from disparate sources',
+                    'Master different merge modes (Wait, Pass-through, etc.)'
+                ],
+                steps: [
+                    {
+                        title: 'Import the Starter Workflow',
+                        content: 'Create a new workflow and import merging_start.json. You will see multiple HTTP Request nodes and a Merge node.'
+                    },
+                    {
+                        title: 'Explore Data Sources',
+                        content: 'Execute each HTTP Request node to see the different datasets they return (products, customers, orders).'
+                    },
+                    {
+                        title: 'Connect to Merge Node',
+                        content: 'Connect all HTTP Request nodes to the Merge node to combine their outputs.'
+                    },
+                    {
+                        title: 'Configure Merge Mode',
+                        content: 'Set the Merge node to Pass-through mode to combine all inputs into a single output.'
+                    },
+                    {
+                        title: 'Execute and Verify',
+                        content: 'Execute the workflow and inspect the Merge node output to see how data from all sources is combined.'
+                    }
+                ],
+                nodes: ['HTTP Request', 'HTTP Request', 'Merge', 'Edit Fields'],
+                concepts: 'The Merge node allows you to combine data from multiple branches of your workflow. This is essential when you need to bring together information from different sources.',
+                file: 'merging_start.json'
+            },
+            'nested-data': {
+                title: 'Nested Data Flattening',
+                description: 'Master the technique of flattening nested JSON structures to extract and transform deeply nested data into flat, usable formats.',
+                objectives: [
+                    'Learn to work with complex nested JSON structures',
+                    'Use the Code node to transform nested data',
+                    'Extract values from deeply nested objects and arrays',
+                    'Create flat, usable data structures for downstream nodes'
+                ],
+                steps: [
+                    {
+                        title: 'Import the Starter Workflow',
+                        content: 'Create a new workflow and import nested_data_start.json. You will see a Code node connected to an Edit Fields node.'
+                    },
+                    {
+                        title: 'Examine Nested Data',
+                        content: 'Execute the first Code node to see the sample nested data structure with multiple levels of nesting.'
+                    },
+                    {
+                        title: 'Write Flattening Code',
+                        content: 'In the Code node, write JavaScript to extract values from the nested structure and create a flat object.'
+                    },
+                    {
+                        title: 'Connect and Transform',
+                        content: 'Connect the Code node output to Edit Fields to further refine the flattened data.'
+                    },
+                    {
+                        title: 'Execute and Verify',
+                        content: 'Execute the workflow and confirm the output shows a flat, structured dataset extracted from the nested input.'
+                    }
+                ],
+                nodes: ['Code Node', 'Edit Fields'],
+                concepts: 'Many APIs return deeply nested JSON data. The Code node allows you to write JavaScript to extract and flatten this data into a format suitable for other n8n nodes.',
+                file: 'nested_data_start.json'
+            },
+            'feedback-classify': {
+                title: 'Customer Feedback Classifier',
+                description: 'Use AI to automatically classify customer feedback by sentiment and route positive, neutral, or negative responses to appropriate teams.',
+                objectives: [
+                    'Learn to integrate OpenAI for sentiment analysis',
+                    'Configure AI agents with specific classification tasks',
+                    'Use the Switch node to route based on AI classification',
+                    'Build automated feedback handling workflows'
+                ],
+                steps: [
+                    {
+                        title: 'Import the Workflow',
+                        content: 'Import feedback_classify_route.json into n8n. You will see a Form Trigger connected to an AI Agent and Switch node.'
+                    },
+                    {
+                        title: 'Configure API Credentials',
+                        content: 'Set up your OpenAI API credentials in n8n credentials manager and connect to the AI Agent node.'
+                    },
+                    {
+                        title: 'Review AI Instructions',
+                        content: 'Examine the AI Agent node instructions to understand how it classifies feedback into positive, neutral, or negative.'
+                    },
+                    {
+                        title: 'Execute the Workflow',
+                        content: 'Execute the workflow, submit feedback through the form, and watch the AI classify and route the response.'
+                    },
+                    {
+                        title: 'Verify Routing',
+                        content: 'Check the output to see which branch the feedback was routed to based on the AI classification.'
+                    }
+                ],
+                nodes: ['Form Trigger', 'AI Agent', 'Switch', 'Edit Fields'],
+                concepts: 'AI agents can perform complex classification tasks. Combined with the Switch node, you can create intelligent routing systems that automatically handle different types of input.',
+                file: 'feedback_classify_route.json'
+            },
+            'feedback-summary': {
+                title: 'Feedback Summary Generator',
+                description: 'Generate AI-powered summaries of customer feedback to extract key insights and common themes without reading through every response.',
+                objectives: [
+                    'Learn to use AI for text summarization',
+                    'Process multiple feedback items efficiently',
+                    'Extract actionable insights from large datasets',
+                    'Create summary reports with AI-generated content'
+                ],
+                steps: [
+                    {
+                        title: 'Import the Workflow',
+                        content: 'Import feedback_summary.json into n8n. You will see a Code node with sample feedback connected to an AI Agent.'
+                    },
+                    {
+                        title: 'Configure AI Credentials',
+                        content: 'Ensure your OpenAI API credentials are set up and connected to the AI Agent node.'
+                    },
+                    {
+                        title: 'Review Summary Instructions',
+                        content: 'Examine how the AI Agent is instructed to summarize feedback and identify key themes.'
+                    },
+                    {
+                        title: 'Execute the Workflow',
+                        content: 'Run the workflow and see the AI generate a concise summary of the feedback items.'
+                    },
+                    {
+                        title: 'Customize Summary Format',
+                        content: 'Modify the AI instructions to generate summaries in different formats (bullet points, categories, sentiment breakdown).'
+                    }
+                ],
+                nodes: ['Code Node', 'AI Agent', 'Edit Fields'],
+                concepts: 'AI summarization can process large volumes of text and extract key points. This is valuable for quickly understanding customer feedback trends without manual review.',
+                file: 'feedback_summary.json'
+            },
+            'onboarding-classifier': {
+                title: 'Onboarding Tier Classifier',
+                description: 'Classify new customers into appropriate service tiers (Standard, Premium, Enterprise) based on company information using AI analysis.',
+                objectives: [
+                    'Use AI to analyze company information',
+                    'Classify customers into service tiers automatically',
+                    'Make data-driven onboarding decisions',
+                    'Integrate AI classification into business workflows'
+                ],
+                steps: [
+                    {
+                        title: 'Import the Workflow',
+                        content: 'Import onboarding_classifier.json into n8n. You will see a Manual Trigger connected to an AI Agent.'
+                    },
+                    {
+                        title: 'Configure AI Credentials',
+                        content: 'Connect your OpenAI API credentials to the AI Agent node.'
+                    },
+                    {
+                        title: 'Review Classification Criteria',
+                        content: 'Examine the AI instructions that define how company characteristics map to service tiers.'
+                    },
+                    {
+                        title: 'Execute with Sample Data',
+                        content: 'Execute the workflow with sample company data and watch the AI determine the appropriate tier.'
+                    },
+                    {
+                        title: 'Review Classification Output',
+                        content: 'Check the AI output to see the assigned tier and reasoning behind the classification.'
+                    }
+                ],
+                nodes: ['Manual Trigger', 'Edit Fields', 'AI Agent', 'Edit Fields'],
+                concepts: 'AI can analyze unstructured company information and make consistent classification decisions, reducing manual effort and ensuring standardized onboarding processes.',
+                file: 'onboarding_classifier.json'
+            },
+            'project-health': {
+                title: 'Project Health Advisor',
+                description: 'Create a smart form-based workflow that analyzes project metrics and generates AI-powered recommendations for project health improvement.',
+                objectives: [
+                    'Build form-based data collection workflows',
+                    'Use AI to analyze project metrics',
+                    'Generate actionable recommendations from data',
+                    'Combine form input with AI analysis'
+                ],
+                steps: [
+                    {
+                        title: 'Import the Starter Workflow',
+                        content: 'Import project_health_form_start.json into n8n. You will see a Form Trigger connected to a Code node and AI Agent.'
+                    },
+                    {
+                        title: 'Complete Form Configuration',
+                        content: 'Configure the Form Trigger with fields for project metrics (velocity, bug count, team size, deadline proximity).'
+                    },
+                    {
+                        title: 'Configure AI Recommendations',
+                        content: 'Set up the AI Agent with instructions to analyze the metrics and provide specific improvement recommendations.'
+                    },
+                    {
+                        title: 'Execute the Workflow',
+                        content: 'Execute the workflow, fill in the form with project metrics, and receive AI-generated recommendations.'
+                    },
+                    {
+                        title: 'Review Recommendations',
+                        content: 'Analyze the AI suggestions for improving project health based on the entered metrics.'
+                    }
+                ],
+                nodes: ['Form Trigger', 'Code Node', 'AI Agent', 'Edit Fields'],
+                concepts: 'Combining form-based data collection with AI analysis creates powerful advisory workflows that can provide real-time guidance based on user-provided metrics.',
+                file: 'project_health_form_start.json'
+            },
+            'sprint-snapshot': {
+                title: 'Sprint Standup Snapshot',
+                description: 'Generate AI-powered sprint standup summaries highlighting team progress, blockers, and upcoming work for efficient daily meetings.',
+                objectives: [
+                    'Use AI to generate meeting summaries',
+                    'Structure sprint data for AI consumption',
+                    'Create efficient standup workflows',
+                    'Automate routine meeting preparation'
+                ],
+                steps: [
+                    {
+                        title: 'Import the Workflow',
+                        content: 'Import sprint_snapshot_manual_start.json into n8n. You will see Edit Fields nodes connected to an AI Agent.'
+                    },
+                    {
+                        title: 'Enter Sprint Data',
+                        content: 'Configure the Edit Fields to accept sprint data: completed items, blockers, and planned work.'
+                    },
+                    {
+                        title: 'Configure Summary AI',
+                        content: 'Set up the AI Agent to generate a structured standup summary from the provided information.'
+                    },
+                    {
+                        title: 'Execute the Workflow',
+                        content: 'Execute and provide sprint information to receive a formatted standup summary.'
+                    },
+                    {
+                        title: 'Use Generated Summary',
+                        content: 'Use the AI-generated summary as a starting point for your daily standup meeting.'
+                    }
+                ],
+                nodes: ['Manual Trigger', 'Edit Fields', 'Edit Fields', 'AI Agent'],
+                concepts: 'AI can transform structured sprint data into human-readable summaries, saving time on routine meeting preparation and ensuring consistent formats.',
+                file: 'sprint_snapshot_manual_start.json'
+            },
+            'weather-summary': {
+                title: 'Weather Forecast Summary',
+                description: 'Build a workflow that fetches weather data, validates locations, and generates AI-powered weather summaries with personalized recommendations.',
+                objectives: [
+                    'Integrate weather APIs with AI analysis',
+                    'Validate and process API responses',
+                    'Generate contextual AI summaries',
+                    'Create personalized recommendations from data'
+                ],
+                steps: [
+                    {
+                        title: 'Import the Starter Workflow',
+                        content: 'Import weather_summary_start.json into n8n. You will see a Form Trigger, HTTP Request, and AI Agent.'
+                    },
+                    {
+                        title: 'Configure Location Input',
+                        content: 'Set up the Form Trigger with a location field for city or coordinates.'
+                    },
+                    {
+                        title: 'Set Up Weather API',
+                        content: 'Configure the HTTP Request node to fetch weather data from a public weather API.'
+                    },
+                    {
+                        title: 'Configure AI Summary',
+                        content: 'Set up the AI Agent to generate a user-friendly weather summary with recommendations.'
+                    },
+                    {
+                        title: 'Execute and Test',
+                        content: 'Execute the workflow, enter a location, and receive a comprehensive weather summary with AI recommendations.'
+                    }
+                ],
+                nodes: ['Form Trigger', 'IF Node', 'HTTP Request', 'AI Agent', 'Edit Fields'],
+                concepts: 'Combining external APIs with AI analysis creates smart assistants that can interpret raw data and provide context-aware, personalized outputs.',
+                file: 'weather_summary_start.json'
             }
         };
 

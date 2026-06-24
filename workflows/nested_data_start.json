@@ -1,0 +1,61 @@
+{
+  "name": "Nested form data (start)",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "69b9e6b3-c5e0-498a-a397-6eb3ca781ddd",
+      "name": "Manual Trigger"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "16938a8b-a342-46a4-b578-50d4ab14002f",
+      "name": "Sample Data"
+    }
+  ],
+  "pinData": {
+    "Sample Data": [
+      {
+        "json": {
+          "user": {
+            "name": "Alice",
+            "email": "alice@example.com"
+          }
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Sample Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "",
+  "meta": {
+    "instanceId": "9dbe6e9adaa7644a782c9475adca697617306074a3b354c01045885272a5c8fe"
+  },
+  "tags": []
+}

@@ -1,0 +1,332 @@
+{
+  "name": "Weather Forecast Summary",
+  "nodes": [
+    {
+      "id": "966d34dc-6594-4275-b2b5-5b349f9a7fa2",
+      "name": "On form submission",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "formTitle": "Weather Summary",
+        "formDescription": "Enter a city or location to get a brief AI-powered weather forecast summary.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Location",
+              "placeholder": "e.g. Paris, Tokyo, New York",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "70620758-3169-4286-9644-d09ac123f1a5",
+      "name": "Validate Location",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=The user entered: \"{{ $json.Location }}\".\n\nIf this is a valid real-world city, town, or location, reply with ONLY the normalized form using \"City, Country\" format (e.g. \"Paris, France\" or \"New York, USA\").\n\nIf it is not a valid location (gibberish, empty, or not a real place), reply with exactly: INVALID",
+        "options": {
+          "systemMessage": "You are a location validation assistant. Reply with ONLY the normalized location or the word INVALID. No other text."
+        }
+      }
+    },
+    {
+      "id": "9a33e534-8a33-4b6d-a7ec-944c757f089a",
+      "name": "Validation Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        240,
+        220
+      ],
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "eDw6WOTPURIOnPeh",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "id": "3cb233f1-e011-4c82-94e8-cf81c9bbc954",
+      "name": "If Valid Location",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-check-invalid",
+              "leftValue": "={{ $json.output }}",
+              "rightValue": "INVALID",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "00383904-b5ca-4ab7-a63e-17813f6f47ef",
+      "name": "Set Error Message",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        720,
+        -160
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "err-msg",
+              "name": "errorMessage",
+              "value": "The location you entered could not be recognized. Please provide a valid city or location (e.g. Paris, Tokyo, New York).",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "274e3224-e6e8-455b-b8fd-744f271d97b9",
+      "name": "Get Coordinates",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        120
+      ],
+      "parameters": {
+        "url": "=https://nominatim.openstreetmap.org/search?q={{ encodeURIComponent($json.output) }}&format=json&limit=1",
+        "options": {
+          "timeout": 10000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "DataCamp-n8n-WeatherWorkflow/1.0"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        940,
+        120
+      ],
+      "id": "e379ae2a-3bf7-400f-bc25-6f37bf95dbaa",
+      "name": "Extract Coordinates"
+    },
+    {
+      "id": "e792c9fe-b4ab-45cc-a731-8f8b8f101ce5",
+      "name": "Get Weather",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1160,
+        120
+      ],
+      "parameters": {
+        "url": "=https://api.open-meteo.com/v1/forecast?latitude={{ $json.lat }}&longitude={{ $json.lon }}&current_weather=true",
+        "options": {}
+      }
+    },
+    {
+      "id": "c53e3713-4bd7-4059-bcaa-51f1195c0ae3",
+      "name": "Summarize Weather",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        1380,
+        120
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=Write a 2-3 sentence weather forecast summary for {{ $('Extract Coordinates').item.json.display_name }}.\n\nCurrent conditions:\n- Temperature: {{ $json.current_weather.temperature }}\u00b0C\n- Wind speed: {{ $json.current_weather.windspeed }} km/h\n- Weather code: {{ $json.current_weather.weathercode }}\n\nInclude the temperature, a brief description of conditions, and one practical tip (e.g. bring an umbrella, wear sunscreen, bundle up).",
+        "options": {
+          "systemMessage": "You are a friendly weather assistant. Write concise, practical weather summaries in plain language."
+        }
+      }
+    },
+    {
+      "id": "970b27f9-5293-4db4-95fb-1282e3f48094",
+      "name": "Summary Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        1380,
+        340
+      ],
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "eDw6WOTPURIOnPeh",
+          "name": "OpenAI account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Validate Location",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Location": {
+      "main": [
+        [
+          {
+            "node": "If Valid Location",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Valid Location": {
+      "main": [
+        [
+          {
+            "node": "Set Error Message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Coordinates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Coordinates": {
+      "main": [
+        [
+          {
+            "node": "Extract Coordinates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Coordinates": {
+      "main": [
+        [
+          {
+            "node": "Get Weather",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Weather": {
+      "main": [
+        [
+          {
+            "node": "Summarize Weather",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validation Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Validate Location",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summary Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Summarize Weather",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "id": "EbmjxQO5R0kyYXx2",
+  "pinData": {
+    "Extract Coordinates": [
+      {
+        "lat": "48.8588897",
+        "lon": "2.3200410217200766",
+        "display_name": "Paris, \u00cele-de-France, Metropolitan France, France"
+      }
+    ]
+  }
+}

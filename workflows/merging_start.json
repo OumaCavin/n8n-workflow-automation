@@ -1,0 +1,99 @@
+{
+  "name": "Merge datasets (start)",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -224,
+        112
+      ],
+      "id": "84ce896e-e9a9-4ca9-bd6b-15afe5ded828",
+      "name": "Manual Trigger"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "33603fe5-b8f9-4e09-af51-da8fc0af7a17",
+      "name": "Create Registration Records"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        0,
+        208
+      ],
+      "id": "1c8f28a5-a748-4d32-9b41-bd556c1b6d45",
+      "name": "Create Payment Records"
+    }
+  ],
+  "pinData": {
+    "Create Registration Records": [
+      {
+        "json": {
+          "userId": 101,
+          "name": "Alice Chen",
+          "city": "Denver"
+        }
+      },
+      {
+        "json": {
+          "userId": 102,
+          "name": "Bob Patel",
+          "city": "Austin"
+        }
+      }
+    ],
+    "Create Payment Records": [
+      {
+        "json": {
+          "userId": 101,
+          "amount": 150,
+          "paymentDate": "2024-11-15"
+        }
+      },
+      {
+        "json": {
+          "userId": 102,
+          "amount": 200,
+          "paymentDate": "2024-11-16"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Create Registration Records",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Create Payment Records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "",
+  "meta": {
+    "instanceId": "9dbe6e9adaa7644a782c9475adca697617306074a3b354c01045885272a5c8fe"
+  },
+  "tags": []
+}

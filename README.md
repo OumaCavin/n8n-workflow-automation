@@ -116,6 +116,90 @@ Advanced event signup that captures:
 - Email
 - Submission timestamp using {{ $now }} expression
 
+## Logic & Conditions
+
+### 7. Merging Datasets
+
+**File:** `workflows/merging_start.json`
+
+Learn to combine data from multiple sources using the Merge node:
+- Multiple HTTP Request nodes fetching different datasets
+- Merge node to combine outputs
+- Pass-through mode for unified data output
+- Data integration from disparate sources
+
+### 8. Nested Data Flattening
+
+**File:** `workflows/nested_data_start.json`
+
+Master the technique of flattening nested JSON structures:
+- Complex nested JSON data structures
+- Code node for JavaScript transformations
+- Extract values from deep nesting levels
+- Create flat, usable data formats
+
+## AI/LLM Integration
+
+### 9. Customer Feedback Classifier
+
+**File:** `workflows/feedback_classify_route.json`
+
+Use AI to automatically classify customer feedback:
+- Form Trigger for feedback submission
+- AI Agent with sentiment analysis
+- Switch node for intelligent routing
+- Route to appropriate teams based on sentiment
+
+### 10. Feedback Summary Generator
+
+**File:** `workflows/feedback_summary.json`
+
+Generate AI-powered summaries of customer feedback:
+- AI text summarization
+- Extract key insights and themes
+- Process multiple feedback items
+- Create actionable summary reports
+
+### 11. Onboarding Tier Classifier
+
+**File:** `workflows/onboarding_classifier.json`
+
+Classify new customers into service tiers using AI:
+- Manual Trigger with company data
+- AI analysis of company characteristics
+- Automatic tier classification (Standard, Premium, Enterprise)
+- Data-driven onboarding decisions
+
+### 12. Project Health Advisor
+
+**File:** `workflows/project_health_form_start.json`
+
+Smart form-based workflow with AI recommendations:
+- Form Trigger for project metrics input
+- Code node for data processing
+- AI Agent for health analysis
+- Generate actionable improvement recommendations
+
+### 13. Sprint Standup Snapshot
+
+**File:** `workflows/sprint_snapshot_manual_start.json`
+
+Generate AI-powered sprint standup summaries:
+- Structured sprint data input
+- AI summarization of team progress
+- Highlight blockers and upcoming work
+- Efficient daily meeting preparation
+
+### 14. Weather Forecast Summary
+
+**File:** `workflows/weather_summary_start.json`
+
+Build weather workflows with AI analysis:
+- Form Trigger for location input
+- HTTP Request for weather API data
+- AI Agent for personalized summaries
+- Location validation and recommendations
+
 ## Key Concepts
 
 ### Triggers
@@ -133,7 +217,9 @@ Nodes process data in your workflow:
 - **HTTP Request**: Call external APIs
 - **Edit Fields**: Transform and filter data
 - **Code**: Custom JavaScript/Python logic
-- **IF**: Conditional branching
+- **IF/Switch**: Conditional branching
+- **Merge**: Combine data from multiple branches
+- **AI Agent**: Integrate LLM capabilities for intelligent processing
 
 ### Data Flow
 
@@ -165,7 +251,19 @@ n8n uses expressions for dynamic values:
 
 The examples use these free public APIs:
 - Exchange rates API: `https://open.er-api.com/v6/latest/`
+- Weather API: `https://api.open-meteo.com/`
+- OpenAI API: `https://api.openai.com/` (requires API key)
 - Any HTTP endpoint returning JSON
+
+## AI/LLM Setup
+
+For workflows using AI agents, you need to configure OpenAI credentials:
+
+1. Get an API key from [OpenAI](https://platform.openai.com/api-keys)
+2. In n8n, go to Settings > Credentials
+3. Create a new "OpenAI API" credential
+4. Paste your API key
+5. Update the AI Agent nodes in your workflows to use this credential
 
 ## Project Structure
 
