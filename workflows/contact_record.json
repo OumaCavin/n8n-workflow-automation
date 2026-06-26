@@ -11,8 +11,13 @@
       "name": "Manual Trigger",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
-      "position": [250, 300],
-      "outputs": ["main"]
+      "position": [
+        250,
+        300
+      ],
+      "outputs": [
+        "main"
+      ]
     },
     {
       "parameters": {
@@ -42,9 +47,16 @@
       "name": "Edit Fields",
       "type": "n8n-nodes-base.set",
       "typeVersion": 1.1,
-      "position": [450, 300],
-      "inputs": ["main"],
-      "outputs": ["main"]
+      "position": [
+        450,
+        300
+      ],
+      "inputs": [
+        "main"
+      ],
+      "outputs": [
+        "main"
+      ]
     }
   ],
   "connections": {
@@ -63,5 +75,10 @@
   "active": false,
   "settings": {},
   "id": "contact-record-workflow",
-  "versionId": "1.0.0"
+  "versionId": "1.0.0",
+  "tags": [
+    "trigger",
+    "transformation"
+  ],
+  "difficulty": "beginner"
 }

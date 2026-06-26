@@ -31,12 +31,20 @@
       "name": "Edit Fields",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [240, 0]
+      "position": [
+        240,
+        0
+      ]
     }
   ],
   "connections": {},
   "settings": {
     "executionOrder": "v1",
     "callerPolicy": "workflowsFromSameOwner"
-  }
+  },
+  "tags": [
+    "form",
+    "transformation"
+  ],
+  "difficulty": "beginner"
 }

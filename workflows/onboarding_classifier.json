@@ -58,7 +58,7 @@
             {
               "id": "field-classification-input",
               "name": "classification_input",
-              "value": "={{ $json.Company }} \u2014 {{ $json.Role }}",
+              "value": "={{ $json.Company }} — {{ $json.Role }}",
               "type": "string"
             }
           ]
@@ -228,5 +228,10 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "id": "ZwuoVVi1XyjSeB7z"
+  "id": "ZwuoVVi1XyjSeB7z",
+  "tags": [
+    "ai",
+    "classification"
+  ],
+  "difficulty": "intermediate"
 }

@@ -1,0 +1,101 @@
+{
+  "name": "File Operations Workflow",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fileName": "/data/input.json",
+        "options": {}
+      },
+      "id": "read-file",
+      "name": "Read JSON File",
+      "type": "n8n-nodes-base.readBinaryFile",
+      "typeVersion": 1,
+      "position": [
+        250,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Transform data\nconst data = JSON.parse($input.first().binary.data);\n\n// Process each item\nconst processed = data.map(item => ({\n  ...item,\n  processed: true,\n  processed_at: new Date().toISOString()\n}));\n\nreturn processed.map(item => ({ json: item }));"
+      },
+      "id": "transform-data",
+      "name": "Transform Data",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        500,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fileName": "/data/output.json",
+        "fileFormat": "json",
+        "options": {}
+      },
+      "id": "write-file",
+      "name": "Write Output File",
+      "type": "n8n-nodes-base.writeBinaryFile",
+      "typeVersion": 1,
+      "position": [
+        750,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Read JSON File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read JSON File": {
+      "main": [
+        [
+          {
+            "node": "Transform Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transform Data": {
+      "main": [
+        [
+          {
+            "node": "Write Output File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {},
+  "staticData": null,
+  "tags": [
+    "file-operations",
+    "beginner",
+    "data"
+  ],
+  "difficulty": "beginner"
+}

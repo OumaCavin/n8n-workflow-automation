@@ -1,0 +1,108 @@
+{
+  "name": "Scheduled Automation Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hours": 24
+            }
+          ]
+        }
+      },
+      "id": "schedule-trigger",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://api.example.com/daily-report",
+        "options": {}
+      },
+      "id": "fetch-data",
+      "name": "Fetch Daily Data",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        250,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Aggregate daily data\nconst items = $input.all();\nconst today = new Date().toISOString().split('T')[0];\n\nlet total = 0;\nlet count = 0;\n\nitems.forEach(item => {\n  if (item.json.value) {\n    total += item.json.value;\n    count++;\n  }\n});\n\nreturn [{\n  json: {\n    date: today,\n    total_records: count,\n    sum: total,\n    average: count > 0 ? total / count : 0\n  }\n}];"
+      },
+      "id": "aggregate",
+      "name": "Aggregate Data",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        500,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Generate summary report\nconst data = $input.first().json;\n\nreturn [{\n  json: {\n    report_date: data.date,\n    summary: `Processed ${data.total_records} records. Total: ${data.sum.toFixed(2)}, Average: ${data.average.toFixed(2)}`,\n    generated_at: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "format-report",
+      "name": "Format Report",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        750,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Fetch Daily Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Daily Data": {
+      "main": [
+        [
+          {
+            "node": "Aggregate Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate Data": {
+      "main": [
+        [
+          {
+            "node": "Format Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {},
+  "staticData": null,
+  "tags": [
+    "schedule",
+    "intermediate",
+    "automation"
+  ],
+  "difficulty": "intermediate"
+}

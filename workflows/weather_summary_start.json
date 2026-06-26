@@ -184,7 +184,7 @@
       ],
       "parameters": {
         "promptType": "define",
-        "text": "=Write a 2-3 sentence weather forecast summary for {{ $('Extract Coordinates').item.json.display_name }}.\n\nCurrent conditions:\n- Temperature: {{ $json.current_weather.temperature }}\u00b0C\n- Wind speed: {{ $json.current_weather.windspeed }} km/h\n- Weather code: {{ $json.current_weather.weathercode }}\n\nInclude the temperature, a brief description of conditions, and one practical tip (e.g. bring an umbrella, wear sunscreen, bundle up).",
+        "text": "=Write a 2-3 sentence weather forecast summary for {{ $('Extract Coordinates').item.json.display_name }}.\n\nCurrent conditions:\n- Temperature: {{ $json.current_weather.temperature }}°C\n- Wind speed: {{ $json.current_weather.windspeed }} km/h\n- Weather code: {{ $json.current_weather.weathercode }}\n\nInclude the temperature, a brief description of conditions, and one practical tip (e.g. bring an umbrella, wear sunscreen, bundle up).",
         "options": {
           "systemMessage": "You are a friendly weather assistant. Write concise, practical weather summaries in plain language."
         }
@@ -325,8 +325,15 @@
       {
         "lat": "48.8588897",
         "lon": "2.3200410217200766",
-        "display_name": "Paris, \u00cele-de-France, Metropolitan France, France"
+        "display_name": "Paris, Île-de-France, Metropolitan France, France"
       }
     ]
-  }
+  },
+  "tags": [
+    "form",
+    "http",
+    "ai",
+    "switch"
+  ],
+  "difficulty": "intermediate"
 }

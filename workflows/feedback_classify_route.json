@@ -195,5 +195,12 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "id": "bwrjWiJTLQS0K2hs"
+  "id": "bwrjWiJTLQS0K2hs",
+  "tags": [
+    "ai",
+    "sentiment",
+    "form",
+    "switch"
+  ],
+  "difficulty": "intermediate"
 }

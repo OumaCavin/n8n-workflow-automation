@@ -147,5 +147,11 @@
     "executionOrder": "v1",
     "callerPolicy": "workflowsFromSameOwner"
   },
-  "id": "7JhTdS9QJYVXex8A"
+  "id": "7JhTdS9QJYVXex8A",
+  "tags": [
+    "form",
+    "http",
+    "transformation"
+  ],
+  "difficulty": "beginner"
 }

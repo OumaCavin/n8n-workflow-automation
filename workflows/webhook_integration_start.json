@@ -1,0 +1,99 @@
+{
+  "name": "Webhook Integration Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "webhook-endpoint",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "webhook-demo"
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "received_at",
+              "value": "={{ $now }}"
+            },
+            {
+              "name": "payload_summary",
+              "value": "={{ JSON.stringify($json.body).slice(0, 100) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "process-webhook",
+      "name": "Process Webhook",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        250,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "fieldName": "=$json.body.type",
+              "condition": "equals",
+              "value": "order"
+            }
+          ]
+        }
+      },
+      "id": "route-by-type",
+      "name": "Route by Type",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 1,
+      "position": [
+        500,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Process Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process Webhook": {
+      "main": [
+        [
+          {
+            "node": "Route by Type",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {},
+  "staticData": null,
+  "tags": [
+    "webhook",
+    "intermediate",
+    "integration"
+  ],
+  "difficulty": "intermediate"
+}

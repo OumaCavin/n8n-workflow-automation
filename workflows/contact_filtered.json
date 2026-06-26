@@ -11,8 +11,13 @@
       "name": "Manual Trigger",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
-      "position": [250, 200],
-      "outputs": ["main"]
+      "position": [
+        250,
+        200
+      ],
+      "outputs": [
+        "main"
+      ]
     },
     {
       "parameters": {
@@ -42,9 +47,16 @@
       "name": "Edit Fields - Initial",
       "type": "n8n-nodes-base.set",
       "typeVersion": 1.1,
-      "position": [450, 200],
-      "inputs": ["main"],
-      "outputs": ["main"]
+      "position": [
+        450,
+        200
+      ],
+      "inputs": [
+        "main"
+      ],
+      "outputs": [
+        "main"
+      ]
     },
     {
       "parameters": {
@@ -69,9 +81,16 @@
       "name": "Edit Fields - Filtered",
       "type": "n8n-nodes-base.set",
       "typeVersion": 1.1,
-      "position": [650, 200],
-      "inputs": ["main"],
-      "outputs": ["main"]
+      "position": [
+        650,
+        200
+      ],
+      "inputs": [
+        "main"
+      ],
+      "outputs": [
+        "main"
+      ]
     }
   ],
   "connections": {
@@ -101,5 +120,10 @@
   "active": false,
   "settings": {},
   "id": "contact-filtered-workflow",
-  "versionId": "1.0.0"
+  "versionId": "1.0.0",
+  "tags": [
+    "transformation",
+    "filtering"
+  ],
+  "difficulty": "beginner"
 }

@@ -12,7 +12,7 @@
       ],
       "parameters": {
         "promptType": "define",
-        "text": "=The user submitted a project health form with the following:\n\nProject name: {{ $json['Project name'] ?? $json.projectName ?? 'Not provided' }}\nStatus: {{ $json['Status'] ?? $json.status ?? 'Not provided' }}\nNotes: {{ $json['Notes'] ?? $json.notes ?? 'Not provided' }}\n\nWrite a 2\u20133 sentence actionable recommendation for this project. Be specific and practical (e.g. suggest a sync, document blockers, or next steps). Output only the recommendation, no preamble.",
+        "text": "=The user submitted a project health form with the following:\n\nProject name: {{ $json['Project name'] ?? $json.projectName ?? 'Not provided' }}\nStatus: {{ $json['Status'] ?? $json.status ?? 'Not provided' }}\nNotes: {{ $json['Notes'] ?? $json.notes ?? 'Not provided' }}\n\nWrite a 2–3 sentence actionable recommendation for this project. Be specific and practical (e.g. suggest a sync, document blockers, or next steps). Output only the recommendation, no preamble.",
         "options": {
           "systemMessage": "You are a project coach. Given a project name, status (e.g. On track, At risk, Blocked), and notes, give a short, actionable recommendation. Be direct and helpful."
         }
@@ -63,5 +63,11 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "id": "qEr9ltRp0GtiGWlQ"
+  "id": "qEr9ltRp0GtiGWlQ",
+  "tags": [
+    "form",
+    "ai",
+    "code"
+  ],
+  "difficulty": "intermediate"
 }

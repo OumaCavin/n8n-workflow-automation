@@ -11,7 +11,10 @@
       "name": "Form Trigger",
       "type": "n8n-nodes-base.formTrigger",
       "typeVersion": 1.1,
-      "position": [250, 300],
+      "position": [
+        250,
+        300
+      ],
       "formTitle": "Event Signup",
       "formDescription": "Register for events with automatic timestamp",
       "options": {
@@ -72,9 +75,16 @@
       "name": "Edit Fields",
       "type": "n8n-nodes-base.set",
       "typeVersion": 1.1,
-      "position": [450, 300],
-      "inputs": ["main"],
-      "outputs": ["main"]
+      "position": [
+        450,
+        300
+      ],
+      "inputs": [
+        "main"
+      ],
+      "outputs": [
+        "main"
+      ]
     }
   ],
   "connections": {
@@ -93,5 +103,11 @@
   "active": false,
   "settings": {},
   "id": "event-signup-timestamp-workflow",
-  "versionId": "1.0.0"
+  "versionId": "1.0.0",
+  "tags": [
+    "form",
+    "timestamp",
+    "transformation"
+  ],
+  "difficulty": "beginner"
 }

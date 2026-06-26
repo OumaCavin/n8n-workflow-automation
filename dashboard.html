@@ -17,6 +17,20 @@
             --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
             --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
             --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --info-color: #3b82f6;
+        }
+
+        [data-theme="dark"] {
+            --background-light: #1a1a2e;
+            --background-white: #16213e;
+            --text-dark: #e5e7eb;
+            --text-muted: #9ca3af;
+            --border-color: #374151;
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
         }
 
         * {
@@ -30,6 +44,7 @@
             background-color: var(--background-light);
             color: var(--text-dark);
             line-height: 1.6;
+            transition: background-color 0.3s ease, color 0.3s ease;
         }
 
         .dashboard-container {
@@ -45,17 +60,188 @@
             border-radius: 16px;
             margin-bottom: 2rem;
             box-shadow: var(--shadow-lg);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 1rem;
         }
 
-        .header h1 {
+        .header-content h1 {
             font-size: 2.5rem;
             font-weight: 700;
             margin-bottom: 0.5rem;
         }
 
-        .header p {
+        .header-content p {
             font-size: 1.1rem;
             opacity: 0.95;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .theme-toggle {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .progress-overview {
+            background: var(--background-white);
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .progress-ring {
+            position: relative;
+            width: 60px;
+            height: 60px;
+        }
+
+        .progress-ring svg {
+            transform: rotate(-90deg);
+        }
+
+        .progress-ring circle {
+            fill: none;
+            stroke-width: 6;
+        }
+
+        .progress-ring .bg {
+            stroke: rgba(255, 255, 255, 0.3);
+        }
+
+        .progress-ring .progress {
+            stroke: white;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 0.5s ease;
+        }
+
+        .progress-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .progress-label {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .progress-label strong {
+            display: block;
+            font-size: 1.2rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--background-white);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow-sm);
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-top: 0.25rem;
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-bar {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 1rem;
+            background: var(--background-white);
+            color: var(--text-dark);
+            transition: border-color 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--border-color);
+            background: var(--background-white);
+            color: var(--text-muted);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .filter-btn.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
         }
 
         .module-tabs {
@@ -80,6 +266,7 @@
             border-radius: 8px;
             transition: all 0.3s ease;
             white-space: nowrap;
+            position: relative;
         }
 
         .tab-button:hover {
@@ -90,6 +277,22 @@
         .tab-button.active {
             background: var(--primary-color);
             color: white;
+        }
+
+        .tab-button .badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--success-color);
+            color: white;
+            font-size: 0.65rem;
+            padding: 0.15rem 0.4rem;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .tab-button .badge.show {
+            display: inline;
         }
 
         .module-content {
@@ -115,11 +318,16 @@
             transition: transform 0.3s ease, box-shadow 0.3s ease;
             cursor: pointer;
             border: 1px solid var(--border-color);
+            position: relative;
         }
 
         .workflow-card:hover {
             transform: translateY(-4px);
             box-shadow: var(--shadow-lg);
+        }
+
+        .workflow-card.completed {
+            border-left: 4px solid var(--success-color);
         }
 
         .workflow-card-header {
@@ -139,11 +347,81 @@
             justify-content: center;
             color: white;
             font-size: 1.5rem;
-            margin-right: 1rem;
+            font-weight: 700;
+        }
+
+        .workflow-status {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+        }
+
+        .status-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .status-icon:hover {
+            transform: scale(1.1);
+        }
+
+        .status-icon.completed {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .status-icon.pending {
+            background: var(--border-color);
+            color: var(--text-muted);
+        }
+
+        .difficulty-badge {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .difficulty-beginner {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        .difficulty-intermediate {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .difficulty-advanced {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        [data-theme="dark"] .difficulty-beginner {
+            background: #064e3b;
+            color: #34d399;
+        }
+
+        [data-theme="dark"] .difficulty-intermediate {
+            background: #78350f;
+            color: #fbbf24;
+        }
+
+        [data-theme="dark"] .difficulty-advanced {
+            background: #7f1d1d;
+            color: #f87171;
         }
 
         .workflow-card-title {
-            font-size: 1.25rem;
+            font-size: 1.2rem;
             font-weight: 600;
             color: var(--text-dark);
             margin-bottom: 0.5rem;
@@ -153,6 +431,7 @@
             color: var(--text-muted);
             font-size: 0.9rem;
             margin-bottom: 1rem;
+            line-height: 1.5;
         }
 
         .workflow-tags {
@@ -167,7 +446,7 @@
             color: var(--secondary-color);
             padding: 0.25rem 0.75rem;
             border-radius: 20px;
-            font-size: 0.8rem;
+            font-size: 0.75rem;
             font-weight: 500;
         }
 
@@ -189,6 +468,26 @@
         .tag.form {
             background: #fce7f3;
             color: #db2777;
+        }
+
+        [data-theme="dark"] .tag.trigger {
+            background: #78350f;
+            color: #fbbf24;
+        }
+
+        [data-theme="dark"] .tag.processing {
+            background: #1e3a8a;
+            color: #60a5fa;
+        }
+
+        [data-theme="dark"] .tag.api {
+            background: #064e3b;
+            color: #34d399;
+        }
+
+        [data-theme="dark"] .tag.form {
+            background: #831843;
+            color: #f472b6;
         }
 
         .workflow-card-actions {
@@ -226,6 +525,11 @@
 
         .btn-secondary:hover {
             background: var(--border-color);
+        }
+
+        .btn-success {
+            background: var(--success-color);
+            color: white;
         }
 
         .modal {
@@ -290,6 +594,9 @@
             font-weight: 700;
             color: var(--text-dark);
             margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
         }
 
         .modal-description {
@@ -424,51 +731,6 @@
             color: var(--text-muted);
         }
 
-        .search-bar {
-            margin-bottom: 2rem;
-        }
-
-        .search-input {
-            width: 100%;
-            padding: 1rem 1.5rem;
-            border: 2px solid var(--border-color);
-            border-radius: 12px;
-            font-size: 1rem;
-            transition: border-color 0.3s ease;
-        }
-
-        .search-input:focus {
-            outline: none;
-            border-color: var(--primary-color);
-        }
-
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 1rem;
-            margin-bottom: 2rem;
-        }
-
-        .stat-card {
-            background: var(--background-white);
-            padding: 1.5rem;
-            border-radius: 12px;
-            box-shadow: var(--shadow-sm);
-            text-align: center;
-        }
-
-        .stat-number {
-            font-size: 2.5rem;
-            font-weight: 700;
-            color: var(--primary-color);
-            margin-bottom: 0.25rem;
-        }
-
-        .stat-label {
-            color: var(--text-muted);
-            font-size: 0.9rem;
-        }
-
         .footer {
             text-align: center;
             padding: 2rem;
@@ -485,6 +747,43 @@
             text-decoration: underline;
         }
 
+        .reset-progress {
+            background: var(--warning-color);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .reset-progress:hover {
+            background: #d97706;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--success-color);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            box-shadow: var(--shadow-lg);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 2000;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
         @media (max-width: 768px) {
             .dashboard-container {
                 padding: 1rem;
@@ -492,6 +791,7 @@
 
             .header {
                 padding: 2rem 1rem;
+                flex-direction: column;
             }
 
             .header h1 {
@@ -505,56 +805,113 @@
             .modal-content {
                 padding: 1.5rem;
             }
+
+            .filter-bar {
+                flex-direction: column;
+            }
+
+            .filter-group {
+                width: 100%;
+                overflow-x: auto;
+                flex-wrap: nowrap;
+                padding-bottom: 0.5rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
         }
     </style>
 </head>
 <body>
     <div class="dashboard-container">
         <header class="header">
-            <h1>n8n Workflow Automation</h1>
-            <p>Master workflow automation with hands-on exercises covering triggers, APIs, data processing, and more</p>
+            <div class="header-content">
+                <h1>n8n Workflow Automation</h1>
+                <p>Master workflow automation with hands-on exercises covering triggers, APIs, data processing, AI, and more</p>
+            </div>
+            <div class="header-actions">
+                <div class="progress-overview">
+                    <div class="progress-ring">
+                        <svg width="60" height="60">
+                            <circle class="bg" cx="30" cy="30" r="26"></circle>
+                            <circle class="progress" cx="30" cy="30" r="26" stroke-dasharray="163.36" stroke-dashoffset="163.36" id="progressCircle"></circle>
+                        </svg>
+                        <span class="progress-text" id="progressPercent">0%</span>
+                    </div>
+                    <div class="progress-label">
+                        <strong id="completedCount">0</strong>
+                        <span>Completed</span>
+                    </div>
+                </div>
+                <button class="theme-toggle" onclick="toggleTheme()" id="themeToggle">
+                    <span id="themeIcon">&#9790;</span>
+                    <span id="themeText">Dark Mode</span>
+                </button>
+                <button class="reset-progress" onclick="resetProgress()">
+                    <span>&#8635;</span> Reset
+                </button>
+            </div>
         </header>
 
         <div class="stats-grid">
             <div class="stat-card">
-                <div class="stat-number">14</div>
+                <div class="stat-number" id="totalWorkflows">20</div>
                 <div class="stat-label">Total Workflows</div>
             </div>
             <div class="stat-card">
-                <div class="stat-number">5</div>
+                <div class="stat-number">6</div>
                 <div class="stat-label">Core Modules</div>
             </div>
             <div class="stat-card">
-                <div class="stat-number">6</div>
+                <div class="stat-number">7</div>
                 <div class="stat-label">Trigger Types</div>
             </div>
             <div class="stat-card">
-                <div class="stat-number">24+</div>
+                <div class="stat-number">30+</div>
                 <div class="stat-label">Learning Objectives</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">3</div>
+                <div class="stat-label">Difficulty Levels</div>
             </div>
         </div>
 
-        <div class="search-bar">
-            <input type="text" class="search-input" placeholder="Search workflows by name, tag, or keyword..." id="searchInput" onkeyup="filterWorkflows()">
+        <div class="filter-bar">
+            <div class="search-bar">
+                <input type="text" class="search-input" placeholder="Search workflows by name, tag, or keyword..." id="searchInput" onkeyup="filterWorkflows()">
+            </div>
+            <div class="filter-group">
+                <button class="filter-btn active" onclick="filterByDifficulty('all', this)" data-filter="all" tabindex="0">All</button>
+                <button class="filter-btn" onclick="filterByDifficulty('beginner', this)" data-filter="beginner" tabindex="0">Beginner</button>
+                <button class="filter-btn" onclick="filterByDifficulty('intermediate', this)" data-filter="intermediate" tabindex="0">Intermediate</button>
+                <button class="filter-btn" onclick="filterByDifficulty('advanced', this)" data-filter="advanced" tabindex="0">Advanced</button>
+            </div>
         </div>
 
         <div class="module-tabs">
-            <button class="tab-button active" onclick="openModule('getting-started')">Getting Started</button>
-            <button class="tab-button" onclick="openModule('triggers')">Triggers & Forms</button>
-            <button class="tab-button" onclick="openModule('data-processing')">Data Processing</button>
-            <button class="tab-button" onclick="openModule('logic-conditions')">Logic & Conditions</button>
-            <button class="tab-button" onclick="openModule('ai-llm')">AI/LLM Integration</button>
-            <button class="tab-button" onclick="openModule('advanced')">Advanced Workflows</button>
+            <button class="tab-button active" onclick="openModule('getting-started')" tabindex="0">Getting Started<span class="badge" id="badge-getting-started">0</span></button>
+            <button class="tab-button" onclick="openModule('triggers')" tabindex="0">Triggers & Forms<span class="badge" id="badge-triggers">0</span></button>
+            <button class="tab-button" onclick="openModule('data-processing')" tabindex="0">Data Processing<span class="badge" id="badge-data-processing">0</span></button>
+            <button class="tab-button" onclick="openModule('logic-conditions')" tabindex="0">Logic & Conditions<span class="badge" id="badge-logic-conditions">0</span></button>
+            <button class="tab-button" onclick="openModule('ai-llm')" tabindex="0">AI/LLM Integration<span class="badge" id="badge-ai-llm">0</span></button>
+            <button class="tab-button" onclick="openModule('advanced')" tabindex="0">Advanced Workflows<span class="badge" id="badge-advanced">0</span></button>
         </div>
 
         <div id="getting-started" class="module-content active">
             <div class="module-grid">
-                <div class="workflow-card" onclick="openWorkflowModal('currency-exchange')">
+                <div class="workflow-card" data-workflow-id="currency-exchange" onclick="openWorkflowModal('currency-exchange')" data-difficulty="beginner" role="article" aria-label="Currency Exchange Converter workflow">
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('currency-exchange')" title="Mark as completed">
+                            <span>&#10003;</span>
+                        </div>
+                    </div>
                     <div class="workflow-card-header">
                         <div class="workflow-icon">$</div>
+                        <span class="difficulty-badge difficulty-beginner">Beginner</span>
                     </div>
                     <h3 class="workflow-card-title">Currency Exchange Converter</h3>
-                    <p class="workflow-card-description">Learn how to build a complete workflow that converts currencies using live exchange rates with form input.</p>
+                    <p class="workflow-card-description">Learn to build a complete workflow that converts currencies using live exchange rates with form input.</p>
                     <div class="workflow-tags">
                         <span class="tag form">Form Trigger</span>
                         <span class="tag api">HTTP Request</span>
@@ -562,13 +919,19 @@
                     </div>
                     <div class="workflow-card-actions">
                         <button class="btn btn-primary">Start Exercise</button>
-                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('currency_exchange')">Download JSON</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('currency_exchange')">Download</button>
                     </div>
                 </div>
 
-                <div class="workflow-card" onclick="openWorkflowModal('currency-rates')">
+                <div class="workflow-card" data-workflow-id="currency-rates" onclick="openWorkflowModal('currency-rates')" data-difficulty="beginner" role="article" aria-label="Currency Rates Fetcher workflow">
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('currency-rates')" title="Mark as completed">
+                            <span>&#10003;</span>
+                        </div>
+                    </div>
                     <div class="workflow-card-header">
                         <div class="workflow-icon">R</div>
+                        <span class="difficulty-badge difficulty-beginner">Beginner</span>
                     </div>
                     <h3 class="workflow-card-title">Currency Rates Fetcher</h3>
                     <p class="workflow-card-description">Add a manual trigger to a workflow and fetch live currency exchange rates from a public API.</p>
@@ -578,7 +941,7 @@
                     </div>
                     <div class="workflow-card-actions">
                         <button class="btn btn-primary">Start Exercise</button>
-                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('currency_rates')">Download JSON</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('currency_rates')">Download</button>
                     </div>
                 </div>
             </div>
@@ -586,9 +949,15 @@
 
         <div id="triggers" class="module-content">
             <div class="module-grid">
-                <div class="workflow-card" onclick="openWorkflowModal('event-signup')">
+                <div class="workflow-card" data-workflow-id="event-signup" onclick="openWorkflowModal('event-signup')" data-difficulty="beginner" role="article" aria-label="Event Signup Form workflow">
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('event-signup')" title="Mark as completed">
+                            <span>&#10003;</span>
+                        </div>
+                    </div>
                     <div class="workflow-card-header">
                         <div class="workflow-icon">E</div>
+                        <span class="difficulty-badge difficulty-beginner">Beginner</span>
                     </div>
                     <h3 class="workflow-card-title">Event Signup Form</h3>
                     <p class="workflow-card-description">Create a self-service registration form for events with first name, last name, and email fields.</p>
@@ -598,13 +967,19 @@
                     </div>
                     <div class="workflow-card-actions">
                         <button class="btn btn-primary">Start Exercise</button>
-                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('event_signup')">Download JSON</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('event_signup')">Download</button>
                     </div>
                 </div>
 
-                <div class="workflow-card" onclick="openWorkflowModal('event-signup-timestamp')">
+                <div class="workflow-card" data-workflow-id="event-signup-timestamp" onclick="openWorkflowModal('event-signup-timestamp')" data-difficulty="beginner" role="article" aria-label="Event Signup with Timestamp workflow">
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('event-signup-timestamp')" title="Mark as completed">
+                            <span>&#10003;</span>
+                        </div>
+                    </div>
                     <div class="workflow-card-header">
                         <div class="workflow-icon">T</div>
+                        <span class="difficulty-badge difficulty-beginner">Beginner</span>
                     </div>
                     <h3 class="workflow-card-title">Event Signup with Timestamp</h3>
                     <p class="workflow-card-description">Capture registration timestamps to track sign-up velocity and close registration at the right time.</p>
@@ -615,7 +990,7 @@
                     </div>
                     <div class="workflow-card-actions">
                         <button class="btn btn-primary">Start Exercise</button>
-                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('event_signup_timestamp')">Download JSON</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('event_signup_timestamp')">Download</button>
                     </div>
                 </div>
             </div>
@@ -623,9 +998,15 @@
 
         <div id="data-processing" class="module-content">
             <div class="module-grid">
-                <div class="workflow-card" onclick="openWorkflowModal('contact-record')">
+                <div class="workflow-card" data-workflow-id="contact-record" onclick="openWorkflowModal('contact-record')" data-difficulty="beginner" role="article" aria-label="Partner Contact Record workflow">
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('contact-record')" title="Mark as completed">
+                            <span>&#10003;</span>
+                        </div>
+                    </div>
                     <div class="workflow-card-header">
                         <div class="workflow-icon">C</div>
+                        <span class="difficulty-badge difficulty-beginner">Beginner</span>
                     </div>
                     <h3 class="workflow-card-title">Partner Contact Record</h3>
                     <p class="workflow-card-description">Build a workflow that creates structured contact records with company, contact, and email fields.</p>
@@ -635,13 +1016,19 @@
                     </div>
                     <div class="workflow-card-actions">
                         <button class="btn btn-primary">Start Exercise</button>
-                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('contact_record')">Download JSON</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('contact_record')">Download</button>
                     </div>
                 </div>
 
-                <div class="workflow-card" onclick="openWorkflowModal('contact-filtered')">
+                <div class="workflow-card" data-workflow-id="contact-filtered" onclick="openWorkflowModal('contact-filtered')" data-difficulty="beginner" role="article" aria-label="Filtered Contact Workflow">
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('contact-filtered')" title="Mark as completed">
+                            <span>&#10003;</span>
+                        </div>
+                    </div>
                     <div class="workflow-card-header">
                         <div class="workflow-icon">F</div>
+                        <span class="difficulty-badge difficulty-beginner">Beginner</span>
                     </div>
                     <h3 class="workflow-card-title">Filtered Contact Workflow</h3>
                     <p class="workflow-card-description">Filter out unnecessary fields by keeping only contact name and email for mailing list systems.</p>
@@ -651,7 +1038,7 @@
                     </div>
                     <div class="workflow-card-actions">
                         <button class="btn btn-primary">Start Exercise</button>
-                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('contact_filtered')">Download JSON</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('contact_filtered')">Download</button>
                     </div>
                 </div>
             </div>
@@ -659,12 +1046,18 @@
 
         <div id="logic-conditions" class="module-content">
             <div class="module-grid">
-                <div class="workflow-card" onclick="openWorkflowModal('merging-datasets')">
+                <div class="workflow-card" data-workflow-id="merging-datasets" onclick="openWorkflowModal('merging-datasets')" data-difficulty="intermediate" role="article" aria-label="Merging Datasets workflow">
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('merging-datasets')" title="Mark as completed">
+                            <span>&#10003;</span>
+                        </div>
+                    </div>
                     <div class="workflow-card-header">
                         <div class="workflow-icon">M</div>
+                        <span class="difficulty-badge difficulty-intermediate">Intermediate</span>
                     </div>
                     <h3 class="workflow-card-title">Merging Datasets</h3>
-                    <p class="workflow-card-description">Learn to combine data from multiple sources using the Merge node to create unified datasets for downstream processing.</p>
+                    <p class="workflow-card-description">Learn to combine data from multiple sources using the Merge node to create unified datasets.</p>
                     <div class="workflow-tags">
                         <span class="tag trigger">Merge Node</span>
                         <span class="tag processing">Data Integration</span>
@@ -672,16 +1065,22 @@
                     </div>
                     <div class="workflow-card-actions">
                         <button class="btn btn-primary">Start Exercise</button>
-                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('merging_start')">Download JSON</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('merging_start')">Download</button>
                     </div>
                 </div>
 
-                <div class="workflow-card" onclick="openWorkflowModal('nested-data')">
+                <div class="workflow-card" data-workflow-id="nested-data" onclick="openWorkflowModal('nested-data')" data-difficulty="intermediate" role="article" aria-label="Nested Data Flattening workflow">
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('nested-data')" title="Mark as completed">
+                            <span>&#10003;</span>
+                        </div>
+                    </div>
                     <div class="workflow-card-header">
                         <div class="workflow-icon">N</div>
+                        <span class="difficulty-badge difficulty-intermediate">Intermediate</span>
                     </div>
                     <h3 class="workflow-card-title">Nested Data Flattening</h3>
-                    <p class="workflow-card-description">Master the technique of flattening nested JSON structures to extract and transform deeply nested data into flat, usable formats.</p>
+                    <p class="workflow-card-description">Master the technique of flattening nested JSON structures into flat, usable formats.</p>
                     <div class="workflow-tags">
                         <span class="tag processing">Data Transform</span>
                         <span class="tag trigger">Code Node</span>
@@ -689,7 +1088,7 @@
                     </div>
                     <div class="workflow-card-actions">
                         <button class="btn btn-primary">Start Exercise</button>
-                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('nested_data_start')">Download JSON</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('nested_data_start')">Download</button>
                     </div>
                 </div>
             </div>
@@ -697,12 +1096,18 @@
 
         <div id="ai-llm" class="module-content">
             <div class="module-grid">
-                <div class="workflow-card" onclick="openWorkflowModal('feedback-classify')">
+                <div class="workflow-card" data-workflow-id="feedback-classify" onclick="openWorkflowModal('feedback-classify')" data-difficulty="intermediate" role="article" aria-label="Customer Feedback Classifier workflow">
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('feedback-classify')" title="Mark as completed">
+                            <span>&#10003;</span>
+                        </div>
+                    </div>
                     <div class="workflow-card-header">
                         <div class="workflow-icon">A</div>
+                        <span class="difficulty-badge difficulty-intermediate">Intermediate</span>
                     </div>
                     <h3 class="workflow-card-title">Customer Feedback Classifier</h3>
-                    <p class="workflow-card-description">Use AI to automatically classify customer feedback by sentiment and route positive, neutral, or negative responses to appropriate teams.</p>
+                    <p class="workflow-card-description">Use AI to automatically classify customer feedback by sentiment and route to appropriate teams.</p>
                     <div class="workflow-tags">
                         <span class="tag trigger">AI Agent</span>
                         <span class="tag processing">Sentiment Analysis</span>
@@ -710,16 +1115,22 @@
                     </div>
                     <div class="workflow-card-actions">
                         <button class="btn btn-primary">Start Exercise</button>
-                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('feedback_classify_route')">Download JSON</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('feedback_classify_route')">Download</button>
                     </div>
                 </div>
 
-                <div class="workflow-card" onclick="openWorkflowModal('feedback-summary')">
+                <div class="workflow-card" data-workflow-id="feedback-summary" onclick="openWorkflowModal('feedback-summary')" data-difficulty="intermediate" role="article" aria-label="Feedback Summary Generator workflow">
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('feedback-summary')" title="Mark as completed">
+                            <span>&#10003;</span>
+                        </div>
+                    </div>
                     <div class="workflow-card-header">
                         <div class="workflow-icon">S</div>
+                        <span class="difficulty-badge difficulty-intermediate">Intermediate</span>
                     </div>
                     <h3 class="workflow-card-title">Feedback Summary Generator</h3>
-                    <p class="workflow-card-description">Generate AI-powered summaries of customer feedback to extract key insights and common themes without reading through every response.</p>
+                    <p class="workflow-card-description">Generate AI-powered summaries of customer feedback to extract key insights and themes.</p>
                     <div class="workflow-tags">
                         <span class="tag trigger">AI Agent</span>
                         <span class="tag processing">Text Summarization</span>
@@ -727,16 +1138,22 @@
                     </div>
                     <div class="workflow-card-actions">
                         <button class="btn btn-primary">Start Exercise</button>
-                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('feedback_summary')">Download JSON</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('feedback_summary')">Download</button>
                     </div>
                 </div>
 
-                <div class="workflow-card" onclick="openWorkflowModal('onboarding-classifier')">
+                <div class="workflow-card" data-workflow-id="onboarding-classifier" onclick="openWorkflowModal('onboarding-classifier')" data-difficulty="intermediate" role="article" aria-label="Onboarding Tier Classifier workflow">
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('onboarding-classifier')" title="Mark as completed">
+                            <span>&#10003;</span>
+                        </div>
+                    </div>
                     <div class="workflow-card-header">
                         <div class="workflow-icon">O</div>
+                        <span class="difficulty-badge difficulty-intermediate">Intermediate</span>
                     </div>
                     <h3 class="workflow-card-title">Onboarding Tier Classifier</h3>
-                    <p class="workflow-card-description">Classify new customers into appropriate service tiers (Standard, Premium, Enterprise) based on company information using AI analysis.</p>
+                    <p class="workflow-card-description">Classify new customers into service tiers (Standard, Premium, Enterprise) using AI analysis.</p>
                     <div class="workflow-tags">
                         <span class="tag trigger">Manual Trigger</span>
                         <span class="tag processing">AI Classification</span>
@@ -744,16 +1161,22 @@
                     </div>
                     <div class="workflow-card-actions">
                         <button class="btn btn-primary">Start Exercise</button>
-                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('onboarding_classifier')">Download JSON</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('onboarding_classifier')">Download</button>
                     </div>
                 </div>
 
-                <div class="workflow-card" onclick="openWorkflowModal('project-health')">
+                <div class="workflow-card" data-workflow-id="project-health" onclick="openWorkflowModal('project-health')" data-difficulty="intermediate" role="article" aria-label="Project Health Advisor workflow">
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('project-health')" title="Mark as completed">
+                            <span>&#10003;</span>
+                        </div>
+                    </div>
                     <div class="workflow-card-header">
                         <div class="workflow-icon">P</div>
+                        <span class="difficulty-badge difficulty-intermediate">Intermediate</span>
                     </div>
                     <h3 class="workflow-card-title">Project Health Advisor</h3>
-                    <p class="workflow-card-description">Create a smart form-based workflow that analyzes project metrics and generates AI-powered recommendations for project health improvement.</p>
+                    <p class="workflow-card-description">Smart form-based workflow that analyzes metrics and generates AI-powered recommendations.</p>
                     <div class="workflow-tags">
                         <span class="tag form">Form Trigger</span>
                         <span class="tag processing">AI Recommendations</span>
@@ -761,16 +1184,22 @@
                     </div>
                     <div class="workflow-card-actions">
                         <button class="btn btn-primary">Start Exercise</button>
-                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('project_health_form_start')">Download JSON</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('project_health_form_start')">Download</button>
                     </div>
                 </div>
 
-                <div class="workflow-card" onclick="openWorkflowModal('sprint-snapshot')">
+                <div class="workflow-card" data-workflow-id="sprint-snapshot" onclick="openWorkflowModal('sprint-snapshot')" data-difficulty="intermediate" role="article" aria-label="Sprint Standup Snapshot workflow">
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('sprint-snapshot')" title="Mark as completed">
+                            <span>&#10003;</span>
+                        </div>
+                    </div>
                     <div class="workflow-card-header">
                         <div class="workflow-icon">R</div>
+                        <span class="difficulty-badge difficulty-intermediate">Intermediate</span>
                     </div>
                     <h3 class="workflow-card-title">Sprint Standup Snapshot</h3>
-                    <p class="workflow-card-description">Generate AI-powered sprint standup summaries highlighting team progress, blockers, and upcoming work for efficient daily meetings.</p>
+                    <p class="workflow-card-description">Generate AI-powered sprint standup summaries highlighting progress, blockers, and upcoming work.</p>
                     <div class="workflow-tags">
                         <span class="tag trigger">Manual Trigger</span>
                         <span class="tag processing">AI Summarization</span>
@@ -778,16 +1207,22 @@
                     </div>
                     <div class="workflow-card-actions">
                         <button class="btn btn-primary">Start Exercise</button>
-                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('sprint_snapshot_manual_start')">Download JSON</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('sprint_snapshot_manual_start')">Download</button>
                     </div>
                 </div>
 
-                <div class="workflow-card" onclick="openWorkflowModal('weather-summary')">
+                <div class="workflow-card" data-workflow-id="weather-summary" onclick="openWorkflowModal('weather-summary')" data-difficulty="intermediate" role="article" aria-label="Weather Forecast Summary workflow">
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('weather-summary')" title="Mark as completed">
+                            <span>&#10003;</span>
+                        </div>
+                    </div>
                     <div class="workflow-card-header">
                         <div class="workflow-icon">W</div>
+                        <span class="difficulty-badge difficulty-intermediate">Intermediate</span>
                     </div>
                     <h3 class="workflow-card-title">Weather Forecast Summary</h3>
-                    <p class="workflow-card-description">Build a workflow that fetches weather data, validates locations, and generates AI-powered weather summaries with personalized recommendations.</p>
+                    <p class="workflow-card-description">Fetch weather data, validate locations, and generate AI-powered summaries with recommendations.</p>
                     <div class="workflow-tags">
                         <span class="tag form">Form Trigger</span>
                         <span class="tag api">HTTP Request</span>
@@ -795,17 +1230,151 @@
                     </div>
                     <div class="workflow-card-actions">
                         <button class="btn btn-primary">Start Exercise</button>
-                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('weather_summary_start')">Download JSON</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('weather_summary_start')">Download</button>
                     </div>
                 </div>
             </div>
         </div>
 
         <div id="advanced" class="module-content">
-            <div class="empty-state">
-                <div class="empty-state-icon">🚀</div>
-                <h3>Coming Soon</h3>
-                <p>Advanced workflow patterns including error handling, conditional logic, loops, and API authentication.</p>
+            <div class="module-grid">
+                <div class="workflow-card" data-workflow-id="error-handling" onclick="openWorkflowModal('error-handling')" data-difficulty="intermediate" role="article" aria-label="Error Handling Workflow">
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('error-handling')" title="Mark as completed">
+                            <span>&#10003;</span>
+                        </div>
+                    </div>
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">!</div>
+                        <span class="difficulty-badge difficulty-intermediate">Intermediate</span>
+                    </div>
+                    <h3 class="workflow-card-title">Error Handling Workflow</h3>
+                    <p class="workflow-card-description">Learn to handle errors gracefully with error nodes and retry mechanisms for robust workflows.</p>
+                    <div class="workflow-tags">
+                        <span class="tag trigger">Error Handling</span>
+                        <span class="tag api">HTTP Request</span>
+                        <span class="tag processing">Retry Logic</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('error_handling_start')">Download</button>
+                    </div>
+                </div>
+
+                <div class="workflow-card" data-workflow-id="webhook-integration" onclick="openWorkflowModal('webhook-integration')" data-difficulty="intermediate" role="article" aria-label="Webhook Integration workflow">
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('webhook-integration')" title="Mark as completed">
+                            <span>&#10003;</span>
+                        </div>
+                    </div>
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">H</div>
+                        <span class="difficulty-badge difficulty-intermediate">Intermediate</span>
+                    </div>
+                    <h3 class="workflow-card-title">Webhook Integration</h3>
+                    <p class="workflow-card-description">Build workflows that receive and process incoming webhook requests from external services.</p>
+                    <div class="workflow-tags">
+                        <span class="tag trigger">Webhook</span>
+                        <span class="tag processing">Routing</span>
+                        <span class="tag processing">Switch</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('webhook_integration_start')">Download</button>
+                    </div>
+                </div>
+
+                <div class="workflow-card" data-workflow-id="api-authentication" onclick="openWorkflowModal('api-authentication')" data-difficulty="advanced" role="article" aria-label="API Authentication workflow">
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('api-authentication')" title="Mark as completed">
+                            <span>&#10003;</span>
+                        </div>
+                    </div>
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">K</div>
+                        <span class="difficulty-badge difficulty-advanced">Advanced</span>
+                    </div>
+                    <h3 class="workflow-card-title">API Authentication</h3>
+                    <p class="workflow-card-description">Implement OAuth 2.0 and API key authentication for secure external service integration.</p>
+                    <div class="workflow-tags">
+                        <span class="tag trigger">OAuth</span>
+                        <span class="tag api">Authentication</span>
+                        <span class="tag api">HTTP Request</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('api_authentication_start')">Download</button>
+                    </div>
+                </div>
+
+                <div class="workflow-card" data-workflow-id="loops-batch" onclick="openWorkflowModal('loops-batch')" data-difficulty="intermediate" role="article" aria-label="Loops and Batch Processing workflow">
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('loops-batch')" title="Mark as completed">
+                            <span>&#10003;</span>
+                        </div>
+                    </div>
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">L</div>
+                        <span class="difficulty-badge difficulty-intermediate">Intermediate</span>
+                    </div>
+                    <h3 class="workflow-card-title">Loops and Batch Processing</h3>
+                    <p class="workflow-card-description">Process multiple items efficiently using loops and batch operations for scalable workflows.</p>
+                    <div class="workflow-tags">
+                        <span class="tag processing">Loops</span>
+                        <span class="tag processing">Batch</span>
+                        <span class="tag trigger">Code Node</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('loops_batch_start')">Download</button>
+                    </div>
+                </div>
+
+                <div class="workflow-card" data-workflow-id="schedule-automation" onclick="openWorkflowModal('schedule-automation')" data-difficulty="intermediate" role="article" aria-label="Scheduled Automation workflow">
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('schedule-automation')" title="Mark as completed">
+                            <span>&#10003;</span>
+                        </div>
+                    </div>
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">S</div>
+                        <span class="difficulty-badge difficulty-intermediate">Intermediate</span>
+                    </div>
+                    <h3 class="workflow-card-title">Scheduled Automation</h3>
+                    <p class="workflow-card-description">Create time-based workflows that run on schedules for recurring automation tasks.</p>
+                    <div class="workflow-tags">
+                        <span class="tag trigger">Schedule</span>
+                        <span class="tag processing">Automation</span>
+                        <span class="tag api">HTTP Request</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('schedule_automation_start')">Download</button>
+                    </div>
+                </div>
+
+                <div class="workflow-card" data-workflow-id="file-operations" onclick="openWorkflowModal('file-operations')" data-difficulty="beginner" role="article" aria-label="File Operations workflow">
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('file-operations')" title="Mark as completed">
+                            <span>&#10003;</span>
+                        </div>
+                    </div>
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">D</div>
+                        <span class="difficulty-badge difficulty-beginner">Beginner</span>
+                    </div>
+                    <h3 class="workflow-card-title">File Operations</h3>
+                    <p class="workflow-card-description">Read, transform, and write files for data processing and backup workflows.</p>
+                    <div class="workflow-tags">
+                        <span class="tag trigger">File I/O</span>
+                        <span class="tag processing">Data Transform</span>
+                        <span class="tag trigger">Code Node</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('file_operations_start')">Download</button>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -818,7 +1387,10 @@
         <div class="modal-content">
             <button class="modal-close" onclick="closeModal()">&times;</button>
             <div class="modal-header">
-                <h2 class="modal-title" id="modalTitle">Workflow Title</h2>
+                <h2 class="modal-title" id="modalTitle">
+                    <span class="workflow-icon" id="modalIcon">$</span>
+                    <span id="modalTitleText">Workflow Title</span>
+                </h2>
                 <p class="modal-description" id="modalDescription">Workflow description goes here</p>
             </div>
 
@@ -855,6 +1427,8 @@
         </div>
     </div>
 
+    <div class="toast" id="toast">Progress saved!</div>
+
     <script>
         const workflowData = {
             'currency-exchange': {
@@ -867,30 +1441,17 @@
                     'Master the use of expressions to access form data and API results'
                 ],
                 steps: [
-                    {
-                        title: 'Import the Workflow',
-                        content: 'Open n8n, click "Create Workflow", then select "Import from File" and choose currency_exchange.json from the Desktop/Resources folder.'
-                    },
-                    {
-                        title: 'Execute the Workflow',
-                        content: 'Click "Test Workflow" to open the form. Select a Base Currency (e.g., "USD") and a Target Currency (e.g., "EUR") from the dropdowns, then click Submit.'
-                    },
-                    {
-                        title: 'Inspect Form Trigger Output',
-                        content: 'Double-click the Form Trigger node. Under the Output tab, you will see the currencies you selected in the form (e.g., "baseCurrency" and "targetCurrency").'
-                    },
-                    {
-                        title: 'Examine HTTP Request Output',
-                        content: 'Open the HTTP Request node. The Output shows the raw exchange rate data returned by the public API, including rates for many currencies.'
-                    },
-                    {
-                        title: 'Review Edit Fields Output',
-                        content: 'Open the Edit Fields node. Toggle between Table and JSON views to see the clean, structured result showing Base Currency, Target Currency, and Exchange Rate.'
-                    }
+                    { title: 'Import the Workflow', content: 'Open n8n, click "Create Workflow", then select "Import from File" and choose currency_exchange.json.' },
+                    { title: 'Execute the Workflow', content: 'Click "Test Workflow" to open the form. Select Base and Target currencies, then click Submit.' },
+                    { title: 'Inspect Form Trigger Output', content: 'Double-click the Form Trigger node. Under Output, see the currencies you selected.' },
+                    { title: 'Examine HTTP Request Output', content: 'Open the HTTP Request node. See the raw exchange rate data from the API.' },
+                    { title: 'Review Edit Fields Output', content: 'Open Edit Fields. Toggle between Table and JSON views to see the formatted result.' }
                 ],
                 nodes: ['Form Trigger', 'HTTP Request', 'Edit Fields'],
-                concepts: 'This workflow demonstrates the fundamental data flow in n8n: triggers receive input, nodes process data sequentially, and each node can transform, filter, or enhance the data before passing it to the next node.',
-                file: 'currency_exchange.json'
+                concepts: 'This workflow demonstrates the fundamental data flow in n8n: triggers receive input, nodes process data sequentially, and each node transforms data before passing it to the next.',
+                file: 'currency_exchange.json',
+                difficulty: 'beginner',
+                module: 'getting-started'
             },
             'currency-rates': {
                 title: 'Currency Rates Fetcher',
@@ -902,34 +1463,21 @@
                     'Gain experience with HTTP Request nodes'
                 ],
                 steps: [
-                    {
-                        title: 'Import the Starter Workflow',
-                        content: 'Create a new workflow and import currency_rates_start.json. You will see an HTTP Request node connected to an Edit Fields node, but no trigger.'
-                    },
-                    {
-                        title: 'Add Manual Trigger',
-                        content: 'Click the + button (or press Tab) and search for "Manual Trigger". Click to add it to your canvas.'
-                    },
-                    {
-                        title: 'Connect the Nodes',
-                        content: 'Drag the Manual Trigger output handle to the HTTP Request node input to connect them.'
-                    },
-                    {
-                        title: 'Execute the Workflow',
-                        content: 'Click "Test Workflow" button. Watch the nodes light up as data flows from the trigger through the HTTP Request to Edit Fields.'
-                    },
-                    {
-                        title: 'Inspect Live Exchange Rates',
-                        content: 'Open the Edit Fields Output to see the formatted exchange rates including EUR, GBP, and JPY rates based on USD.'
-                    }
+                    { title: 'Import the Starter Workflow', content: 'Create a new workflow and import currency_rates_start.json. No trigger exists yet.' },
+                    { title: 'Add Manual Trigger', content: 'Click + and search for "Manual Trigger". Click to add it to your canvas.' },
+                    { title: 'Connect the Nodes', content: 'Drag the Manual Trigger output handle to the HTTP Request node input.' },
+                    { title: 'Execute the Workflow', content: 'Click "Test Workflow". Watch nodes light up as data flows.' },
+                    { title: 'Inspect Live Exchange Rates', content: 'Open Edit Fields Output to see formatted exchange rates.' }
                 ],
                 nodes: ['Manual Trigger', 'HTTP Request', 'Edit Fields'],
-                concepts: 'Manual Triggers are perfect for testing workflows and for tasks you want to execute on-demand. The first domino in the chain must always be a trigger to start the workflow.',
-                file: 'currency_rates_start.json'
+                concepts: 'Manual Triggers are perfect for testing workflows and for tasks you want to execute on-demand. The first domino in the chain must always be a trigger.',
+                file: 'currency_rates_start.json',
+                difficulty: 'beginner',
+                module: 'getting-started'
             },
             'event-signup': {
                 title: 'Event Signup Form',
-                description: 'Create a self-service registration form for events that captures attendee information and creates structured signup records. This starter workflow needs a Form Trigger to be added.',
+                description: 'Create a self-service registration form for events that captures attendee information and creates structured signup records.',
                 objectives: [
                     'Learn to create Form Triggers with multiple fields',
                     'Configure form field types (text, select, etc.)',
@@ -937,30 +1485,17 @@
                     'Understand how form data flows to subsequent nodes'
                 ],
                 steps: [
-                    {
-                        title: 'Import the Starter Workflow',
-                        content: 'Create a new workflow and import event_signup_start.json. You will see an Edit Fields node that combines form fields into a signup record, but has no trigger to feed it data.'
-                    },
-                    {
-                        title: 'Add Form Trigger',
-                        content: 'Click the + button and search for "Form Trigger". Set the title to "Event Signup" and add three fields: First Name (Text), Last Name (Text), and Email (Text). Enable Required for all fields.'
-                    },
-                    {
-                        title: 'Connect to Edit Fields',
-                        content: 'Drag the Form Trigger output to the Edit Fields node input to connect them.'
-                    },
-                    {
-                        title: 'Execute the Workflow',
-                        content: 'Click "Test Workflow" button to open the form. Fill in the fields with test data and submit.'
-                    },
-                    {
-                        title: 'Inspect Output',
-                        content: 'Open the Edit Fields node Output to see the formatted signup record with full_name, email, and registered_at timestamp.'
-                    }
+                    { title: 'Import the Starter Workflow', content: 'Import event_signup_start.json. Edit Fields exists but has no trigger.' },
+                    { title: 'Add Form Trigger', content: 'Add Form Trigger with title "Event Signup" and fields: First Name, Last Name, Email.' },
+                    { title: 'Connect to Edit Fields', content: 'Drag Form Trigger output to Edit Fields input.' },
+                    { title: 'Execute the Workflow', content: 'Click "Test Workflow" to open the form. Fill in fields and submit.' },
+                    { title: 'Inspect Output', content: 'Open Edit Fields Output to see the formatted signup record.' }
                 ],
                 nodes: ['Form Trigger', 'Edit Fields'],
-                concepts: 'Form Triggers allow you to collect user input through customizable forms. Each form field becomes a property in the JSON data that flows to subsequent nodes.',
-                file: 'event_signup_start.json'
+                concepts: 'Form Triggers allow you to collect user input through customizable forms. Each form field becomes a property in the JSON data.',
+                file: 'event_signup_start.json',
+                difficulty: 'beginner',
+                module: 'triggers'
             },
             'event-signup-timestamp': {
                 title: 'Event Signup with Timestamp',
@@ -972,34 +1507,21 @@
                     'Practice passing through form fields while adding new ones'
                 ],
                 steps: [
-                    {
-                        title: 'Create Workflow Structure',
-                        content: 'Create a workflow with a Form Trigger containing three fields: Event name, Attendee name, and Email.'
-                    },
-                    {
-                        title: 'Add Edit Fields Node',
-                        content: 'Connect the Form Trigger to an Edit Fields (Set) node.'
-                    },
-                    {
-                        title: 'Pass Through Form Fields',
-                        content: 'Drag each form field from the Input panel into the value boxes, or use expressions like {{ $json["Event name"] }}.'
-                    },
-                    {
-                        title: 'Add Timestamp Field',
-                        content: 'Click "Add Field", name it "submitted_at", click the expression toggle (=), and enter {{ $now }} as the value.'
-                    },
-                    {
-                        title: 'Execute and Verify',
-                        content: 'Execute the workflow, fill in the form, submit, and confirm the Output shows form data plus the submitted_at timestamp.'
-                    }
+                    { title: 'Create Workflow Structure', content: 'Create a workflow with a Form Trigger containing: Event name, Attendee name, Email.' },
+                    { title: 'Add Edit Fields Node', content: 'Connect the Form Trigger to an Edit Fields (Set) node.' },
+                    { title: 'Pass Through Form Fields', content: 'Drag each form field from Input panel into value boxes.' },
+                    { title: 'Add Timestamp Field', content: 'Add field "submitted_at", click expression toggle, enter {{ $now }}.' },
+                    { title: 'Execute and Verify', content: 'Submit the form and confirm Output shows form data plus submitted_at timestamp.' }
                 ],
                 nodes: ['Form Trigger', 'Edit Fields'],
-                concepts: 'The {{ $now }} expression returns the current timestamp, useful for tracking when events occurred. Expressions can reference previous node data using {{ $json.fieldName }} syntax.',
-                file: 'event_signup_timestamp.json'
+                concepts: 'The {{ $now }} expression returns the current timestamp. Expressions reference previous data using {{ $json.fieldName }} syntax.',
+                file: 'event_signup_timestamp.json',
+                difficulty: 'beginner',
+                module: 'triggers'
             },
             'contact-record': {
                 title: 'Partner Contact Record',
-                description: 'Build a workflow that creates structured contact records with company, contact name, and email fields using example data. Import the solution file to see the complete workflow.',
+                description: 'Build a workflow that creates structured contact records with company, contact name, and email fields using example data.',
                 objectives: [
                     'Learn to create workflows from scratch',
                     'Practice setting static values in Edit Fields nodes',
@@ -1007,34 +1529,21 @@
                     'Create reusable contact record structures'
                 ],
                 steps: [
-                    {
-                        title: 'Import the Solution Workflow',
-                        content: 'Create a new workflow and import contact_record_solution.json. This workflow has a Manual Trigger connected to an Edit Fields node with example values.'
-                    },
-                    {
-                        title: 'Inspect the Workflow Structure',
-                        content: 'Examine the nodes: Manual Trigger at position [0,0] connected to Edit Fields at position [240,0].'
-                    },
-                    {
-                        title: 'Review Edit Fields Configuration',
-                        content: 'Open the Edit Fields node to see the three fields: company_name ("Acme Corp"), contact_name ("Jordan Lee"), and email ("jordan.lee@acme.example").'
-                    },
-                    {
-                        title: 'Execute the Workflow',
-                        content: 'Click "Test Workflow" to execute. Watch the data flow from the Manual Trigger through to the Edit Fields node.'
-                    },
-                    {
-                        title: 'Verify Output',
-                        content: 'Open the Edit Fields Output to see all three fields: company_name, contact_name, and email with the example values.'
-                    }
+                    { title: 'Import the Solution Workflow', content: 'Import contact_record_solution.json. Manual Trigger connected to Edit Fields.' },
+                    { title: 'Inspect the Workflow Structure', content: 'Examine the nodes: Manual Trigger at [0,0] connected to Edit Fields.' },
+                    { title: 'Review Edit Fields Configuration', content: 'See fields: company_name, contact_name, email with example values.' },
+                    { title: 'Execute the Workflow', content: 'Click "Test Workflow" to execute and watch data flow.' },
+                    { title: 'Verify Output', content: 'Open Edit Fields Output to see all three fields.' }
                 ],
                 nodes: ['Manual Trigger', 'Edit Fields'],
-                concepts: 'Edit Fields (Set) nodes can create new fields with static values or dynamic expressions. This is the foundation for data transformation in n8n workflows.',
-                file: 'contact_record_solution.json'
+                concepts: 'Edit Fields (Set) nodes can create new fields with static values or dynamic expressions. This is the foundation for data transformation.',
+                file: 'contact_record_solution.json',
+                difficulty: 'beginner',
+                module: 'data-processing'
             },
             'contact-filtered': {
                 title: 'Filtered Contact Workflow',
-                description: 'Filter out unnecessary fields by keeping only contact name and email, demonstrating how to reduce data complexity for downstream systems.',
+                description: 'Filter out unnecessary fields by keeping only contact name and email, demonstrating how to reduce data complexity.',
                 objectives: [
                     'Learn to filter and remove unwanted fields',
                     'Practice passing through specific fields from input',
@@ -1042,30 +1551,20 @@
                     'Reduce data complexity for specific use cases'
                 ],
                 steps: [
-                    {
-                        title: 'Start or Import Workflow',
-                        content: 'Either continue with your contact record workflow from the previous exercise, or create a new workflow and import contact_record_solution.json.'
-                    },
-                    {
-                        title: 'Add Second Edit Fields Node',
-                        content: 'After the existing Edit Fields node, add a second Edit Fields (Set) node and connect them.'
-                    },
-                    {
-                        title: 'Configure Filtered Fields',
-                        content: 'In the new Edit Fields node, drag only contact_name and email from the Input panel into the value boxes. Do NOT include company_name.'
-                    },
-                    {
-                        title: 'Execute and Verify',
-                        content: 'Execute the workflow and confirm only the contact name and email are retained in the output, with company_name filtered out.'
-                    }
+                    { title: 'Start or Import Workflow', content: 'Continue with contact workflow or import contact_record_solution.json.' },
+                    { title: 'Add Second Edit Fields Node', content: 'Add a second Edit Fields (Set) node after the existing one.' },
+                    { title: 'Configure Filtered Fields', content: 'Drag only contact_name and email from Input panel. Do NOT include company_name.' },
+                    { title: 'Execute and Verify', content: 'Confirm only contact name and email are retained in output.' }
                 ],
                 nodes: ['Manual Trigger', 'Edit Fields - Initial', 'Edit Fields - Filtered'],
-                concepts: 'By only defining the fields you want in Edit Fields, you can filter out unnecessary data. This is useful when downstream systems only need specific information.',
-                file: 'contact_filtered.json'
+                concepts: 'By only defining fields you want in Edit Fields, you filter out unnecessary data. Useful when downstream systems need specific information.',
+                file: 'contact_filtered.json',
+                difficulty: 'beginner',
+                module: 'data-processing'
             },
             'merging-datasets': {
                 title: 'Merging Datasets',
-                description: 'Learn to combine data from multiple sources using the Merge node to create unified datasets for downstream processing.',
+                description: 'Learn to combine data from multiple sources using the Merge node to create unified datasets.',
                 objectives: [
                     'Understand how the Merge node combines data from different branches',
                     'Learn to fetch data from multiple HTTP endpoints',
@@ -1073,34 +1572,21 @@
                     'Master different merge modes (Wait, Pass-through, etc.)'
                 ],
                 steps: [
-                    {
-                        title: 'Import the Starter Workflow',
-                        content: 'Create a new workflow and import merging_start.json. You will see multiple HTTP Request nodes and a Merge node.'
-                    },
-                    {
-                        title: 'Explore Data Sources',
-                        content: 'Execute each HTTP Request node to see the different datasets they return (products, customers, orders).'
-                    },
-                    {
-                        title: 'Connect to Merge Node',
-                        content: 'Connect all HTTP Request nodes to the Merge node to combine their outputs.'
-                    },
-                    {
-                        title: 'Configure Merge Mode',
-                        content: 'Set the Merge node to Pass-through mode to combine all inputs into a single output.'
-                    },
-                    {
-                        title: 'Execute and Verify',
-                        content: 'Execute the workflow and inspect the Merge node output to see how data from all sources is combined.'
-                    }
+                    { title: 'Import the Starter Workflow', content: 'Import merging_start.json. See multiple HTTP Request nodes and a Merge node.' },
+                    { title: 'Explore Data Sources', content: 'Execute each HTTP Request node to see different datasets.' },
+                    { title: 'Connect to Merge Node', content: 'Connect all HTTP Request nodes to the Merge node.' },
+                    { title: 'Configure Merge Mode', content: 'Set Merge node to Pass-through mode to combine all inputs.' },
+                    { title: 'Execute and Verify', content: 'Inspect Merge node output to see combined data from all sources.' }
                 ],
                 nodes: ['HTTP Request', 'HTTP Request', 'Merge', 'Edit Fields'],
-                concepts: 'The Merge node allows you to combine data from multiple branches of your workflow. This is essential when you need to bring together information from different sources.',
-                file: 'merging_start.json'
+                concepts: 'The Merge node combines data from multiple branches. Essential when bringing together information from different sources.',
+                file: 'merging_start.json',
+                difficulty: 'intermediate',
+                module: 'logic-conditions'
             },
             'nested-data': {
                 title: 'Nested Data Flattening',
-                description: 'Master the technique of flattening nested JSON structures to extract and transform deeply nested data into flat, usable formats.',
+                description: 'Master the technique of flattening nested JSON structures into flat, usable formats.',
                 objectives: [
                     'Learn to work with complex nested JSON structures',
                     'Use the Code node to transform nested data',
@@ -1108,34 +1594,21 @@
                     'Create flat, usable data structures for downstream nodes'
                 ],
                 steps: [
-                    {
-                        title: 'Import the Starter Workflow',
-                        content: 'Create a new workflow and import nested_data_start.json. You will see a Code node connected to an Edit Fields node.'
-                    },
-                    {
-                        title: 'Examine Nested Data',
-                        content: 'Execute the first Code node to see the sample nested data structure with multiple levels of nesting.'
-                    },
-                    {
-                        title: 'Write Flattening Code',
-                        content: 'In the Code node, write JavaScript to extract values from the nested structure and create a flat object.'
-                    },
-                    {
-                        title: 'Connect and Transform',
-                        content: 'Connect the Code node output to Edit Fields to further refine the flattened data.'
-                    },
-                    {
-                        title: 'Execute and Verify',
-                        content: 'Execute the workflow and confirm the output shows a flat, structured dataset extracted from the nested input.'
-                    }
+                    { title: 'Import the Starter Workflow', content: 'Import nested_data_start.json. See Code node connected to Edit Fields.' },
+                    { title: 'Examine Nested Data', content: 'Execute first Code node to see sample nested data structure.' },
+                    { title: 'Write Flattening Code', content: 'Write JavaScript to extract values and create a flat object.' },
+                    { title: 'Connect and Transform', content: 'Connect Code output to Edit Fields for further refinement.' },
+                    { title: 'Execute and Verify', content: 'Confirm output shows flat, structured dataset from nested input.' }
                 ],
                 nodes: ['Code Node', 'Edit Fields'],
-                concepts: 'Many APIs return deeply nested JSON data. The Code node allows you to write JavaScript to extract and flatten this data into a format suitable for other n8n nodes.',
-                file: 'nested_data_start.json'
+                concepts: 'Many APIs return deeply nested JSON. The Code node allows JavaScript to extract and flatten this data.',
+                file: 'nested_data_start.json',
+                difficulty: 'intermediate',
+                module: 'logic-conditions'
             },
             'feedback-classify': {
                 title: 'Customer Feedback Classifier',
-                description: 'Use AI to automatically classify customer feedback by sentiment and route positive, neutral, or negative responses to appropriate teams.',
+                description: 'Use AI to automatically classify customer feedback by sentiment and route to appropriate teams.',
                 objectives: [
                     'Learn to integrate OpenAI for sentiment analysis',
                     'Configure AI agents with specific classification tasks',
@@ -1143,34 +1616,21 @@
                     'Build automated feedback handling workflows'
                 ],
                 steps: [
-                    {
-                        title: 'Import the Workflow',
-                        content: 'Import feedback_classify_route.json into n8n. You will see a Form Trigger connected to an AI Agent and Switch node.'
-                    },
-                    {
-                        title: 'Configure API Credentials',
-                        content: 'Set up your OpenAI API credentials in n8n credentials manager and connect to the AI Agent node.'
-                    },
-                    {
-                        title: 'Review AI Instructions',
-                        content: 'Examine the AI Agent node instructions to understand how it classifies feedback into positive, neutral, or negative.'
-                    },
-                    {
-                        title: 'Execute the Workflow',
-                        content: 'Execute the workflow, submit feedback through the form, and watch the AI classify and route the response.'
-                    },
-                    {
-                        title: 'Verify Routing',
-                        content: 'Check the output to see which branch the feedback was routed to based on the AI classification.'
-                    }
+                    { title: 'Import the Workflow', content: 'Import feedback_classify_route.json. Form Trigger connected to AI Agent and Switch.' },
+                    { title: 'Configure API Credentials', content: 'Set up OpenAI API credentials in n8n credentials manager.' },
+                    { title: 'Review AI Instructions', content: 'Examine AI Agent instructions for sentiment classification.' },
+                    { title: 'Execute the Workflow', content: 'Submit feedback through form and watch AI classify and route.' },
+                    { title: 'Verify Routing', content: 'Check output to see which branch feedback was routed to.' }
                 ],
                 nodes: ['Form Trigger', 'AI Agent', 'Switch', 'Edit Fields'],
-                concepts: 'AI agents can perform complex classification tasks. Combined with the Switch node, you can create intelligent routing systems that automatically handle different types of input.',
-                file: 'feedback_classify_route.json'
+                concepts: 'AI agents perform complex classification. Combined with Switch, create intelligent routing systems.',
+                file: 'feedback_classify_route.json',
+                difficulty: 'intermediate',
+                module: 'ai-llm'
             },
             'feedback-summary': {
                 title: 'Feedback Summary Generator',
-                description: 'Generate AI-powered summaries of customer feedback to extract key insights and common themes without reading through every response.',
+                description: 'Generate AI-powered summaries of customer feedback to extract key insights and themes.',
                 objectives: [
                     'Learn to use AI for text summarization',
                     'Process multiple feedback items efficiently',
@@ -1178,34 +1638,21 @@
                     'Create summary reports with AI-generated content'
                 ],
                 steps: [
-                    {
-                        title: 'Import the Workflow',
-                        content: 'Import feedback_summary.json into n8n. You will see a Code node with sample feedback connected to an AI Agent.'
-                    },
-                    {
-                        title: 'Configure AI Credentials',
-                        content: 'Ensure your OpenAI API credentials are set up and connected to the AI Agent node.'
-                    },
-                    {
-                        title: 'Review Summary Instructions',
-                        content: 'Examine how the AI Agent is instructed to summarize feedback and identify key themes.'
-                    },
-                    {
-                        title: 'Execute the Workflow',
-                        content: 'Run the workflow and see the AI generate a concise summary of the feedback items.'
-                    },
-                    {
-                        title: 'Customize Summary Format',
-                        content: 'Modify the AI instructions to generate summaries in different formats (bullet points, categories, sentiment breakdown).'
-                    }
+                    { title: 'Import the Workflow', content: 'Import feedback_summary.json. Code node with sample feedback to AI Agent.' },
+                    { title: 'Configure AI Credentials', content: 'Ensure OpenAI API credentials are set up.' },
+                    { title: 'Review Summary Instructions', content: 'See how AI Agent summarizes feedback and identifies themes.' },
+                    { title: 'Execute the Workflow', content: 'Run workflow to see AI generate concise summary.' },
+                    { title: 'Customize Summary Format', content: 'Modify AI instructions for different formats.' }
                 ],
                 nodes: ['Code Node', 'AI Agent', 'Edit Fields'],
-                concepts: 'AI summarization can process large volumes of text and extract key points. This is valuable for quickly understanding customer feedback trends without manual review.',
-                file: 'feedback_summary.json'
+                concepts: 'AI summarization processes text and extracts key points. Valuable for understanding feedback trends.',
+                file: 'feedback_summary.json',
+                difficulty: 'intermediate',
+                module: 'ai-llm'
             },
             'onboarding-classifier': {
                 title: 'Onboarding Tier Classifier',
-                description: 'Classify new customers into appropriate service tiers (Standard, Premium, Enterprise) based on company information using AI analysis.',
+                description: 'Classify new customers into service tiers (Standard, Premium, Enterprise) using AI analysis.',
                 objectives: [
                     'Use AI to analyze company information',
                     'Classify customers into service tiers automatically',
@@ -1213,34 +1660,21 @@
                     'Integrate AI classification into business workflows'
                 ],
                 steps: [
-                    {
-                        title: 'Import the Workflow',
-                        content: 'Import onboarding_classifier.json into n8n. You will see a Manual Trigger connected to an AI Agent.'
-                    },
-                    {
-                        title: 'Configure AI Credentials',
-                        content: 'Connect your OpenAI API credentials to the AI Agent node.'
-                    },
-                    {
-                        title: 'Review Classification Criteria',
-                        content: 'Examine the AI instructions that define how company characteristics map to service tiers.'
-                    },
-                    {
-                        title: 'Execute with Sample Data',
-                        content: 'Execute the workflow with sample company data and watch the AI determine the appropriate tier.'
-                    },
-                    {
-                        title: 'Review Classification Output',
-                        content: 'Check the AI output to see the assigned tier and reasoning behind the classification.'
-                    }
+                    { title: 'Import the Workflow', content: 'Import onboarding_classifier.json. Manual Trigger connected to AI Agent.' },
+                    { title: 'Configure AI Credentials', content: 'Connect OpenAI API credentials to AI Agent node.' },
+                    { title: 'Review Classification Criteria', content: 'Examine how company characteristics map to service tiers.' },
+                    { title: 'Execute with Sample Data', content: 'Run with sample company data and watch AI determine tier.' },
+                    { title: 'Review Classification Output', content: 'Check assigned tier and reasoning.' }
                 ],
                 nodes: ['Manual Trigger', 'Edit Fields', 'AI Agent', 'Edit Fields'],
-                concepts: 'AI can analyze unstructured company information and make consistent classification decisions, reducing manual effort and ensuring standardized onboarding processes.',
-                file: 'onboarding_classifier.json'
+                concepts: 'AI analyzes company information for consistent classification, reducing manual effort.',
+                file: 'onboarding_classifier.json',
+                difficulty: 'intermediate',
+                module: 'ai-llm'
             },
             'project-health': {
                 title: 'Project Health Advisor',
-                description: 'Create a smart form-based workflow that analyzes project metrics and generates AI-powered recommendations for project health improvement.',
+                description: 'Smart form-based workflow that analyzes metrics and generates AI-powered recommendations.',
                 objectives: [
                     'Build form-based data collection workflows',
                     'Use AI to analyze project metrics',
@@ -1248,34 +1682,21 @@
                     'Combine form input with AI analysis'
                 ],
                 steps: [
-                    {
-                        title: 'Import the Starter Workflow',
-                        content: 'Import project_health_form_start.json into n8n. You will see a Form Trigger connected to a Code node and AI Agent.'
-                    },
-                    {
-                        title: 'Complete Form Configuration',
-                        content: 'Configure the Form Trigger with fields for project metrics (velocity, bug count, team size, deadline proximity).'
-                    },
-                    {
-                        title: 'Configure AI Recommendations',
-                        content: 'Set up the AI Agent with instructions to analyze the metrics and provide specific improvement recommendations.'
-                    },
-                    {
-                        title: 'Execute the Workflow',
-                        content: 'Execute the workflow, fill in the form with project metrics, and receive AI-generated recommendations.'
-                    },
-                    {
-                        title: 'Review Recommendations',
-                        content: 'Analyze the AI suggestions for improving project health based on the entered metrics.'
-                    }
+                    { title: 'Import the Starter Workflow', content: 'Import project_health_form_start.json. Form Trigger to Code to AI Agent.' },
+                    { title: 'Complete Form Configuration', content: 'Configure Form Trigger with project metrics fields.' },
+                    { title: 'Configure AI Recommendations', content: 'Set up AI Agent with analysis instructions.' },
+                    { title: 'Execute the Workflow', content: 'Fill form with metrics and receive AI recommendations.' },
+                    { title: 'Review Recommendations', content: 'Analyze AI suggestions for improvement.' }
                 ],
                 nodes: ['Form Trigger', 'Code Node', 'AI Agent', 'Edit Fields'],
-                concepts: 'Combining form-based data collection with AI analysis creates powerful advisory workflows that can provide real-time guidance based on user-provided metrics.',
-                file: 'project_health_form_start.json'
+                concepts: 'Combining forms with AI analysis creates advisory workflows for real-time guidance.',
+                file: 'project_health_form_start.json',
+                difficulty: 'intermediate',
+                module: 'ai-llm'
             },
             'sprint-snapshot': {
                 title: 'Sprint Standup Snapshot',
-                description: 'Generate AI-powered sprint standup summaries highlighting team progress, blockers, and upcoming work for efficient daily meetings.',
+                description: 'Generate AI-powered sprint standup summaries highlighting progress, blockers, and upcoming work.',
                 objectives: [
                     'Use AI to generate meeting summaries',
                     'Structure sprint data for AI consumption',
@@ -1283,34 +1704,21 @@
                     'Automate routine meeting preparation'
                 ],
                 steps: [
-                    {
-                        title: 'Import the Workflow',
-                        content: 'Import sprint_snapshot_manual_start.json into n8n. You will see Edit Fields nodes connected to an AI Agent.'
-                    },
-                    {
-                        title: 'Enter Sprint Data',
-                        content: 'Configure the Edit Fields to accept sprint data: completed items, blockers, and planned work.'
-                    },
-                    {
-                        title: 'Configure Summary AI',
-                        content: 'Set up the AI Agent to generate a structured standup summary from the provided information.'
-                    },
-                    {
-                        title: 'Execute the Workflow',
-                        content: 'Execute and provide sprint information to receive a formatted standup summary.'
-                    },
-                    {
-                        title: 'Use Generated Summary',
-                        content: 'Use the AI-generated summary as a starting point for your daily standup meeting.'
-                    }
+                    { title: 'Import the Workflow', content: 'Import sprint_snapshot_manual_start.json. Edit Fields to AI Agent.' },
+                    { title: 'Enter Sprint Data', content: 'Configure Edit Fields for sprint data input.' },
+                    { title: 'Configure Summary AI', content: 'Set up AI Agent for standup summary format.' },
+                    { title: 'Execute the Workflow', content: 'Provide sprint info and receive formatted summary.' },
+                    { title: 'Use Generated Summary', content: 'Use AI output for daily standup meeting.' }
                 ],
                 nodes: ['Manual Trigger', 'Edit Fields', 'Edit Fields', 'AI Agent'],
-                concepts: 'AI can transform structured sprint data into human-readable summaries, saving time on routine meeting preparation and ensuring consistent formats.',
-                file: 'sprint_snapshot_manual_start.json'
+                concepts: 'AI transforms structured data into human-readable summaries, saving meeting prep time.',
+                file: 'sprint_snapshot_manual_start.json',
+                difficulty: 'intermediate',
+                module: 'ai-llm'
             },
             'weather-summary': {
                 title: 'Weather Forecast Summary',
-                description: 'Build a workflow that fetches weather data, validates locations, and generates AI-powered weather summaries with personalized recommendations.',
+                description: 'Fetch weather data, validate locations, and generate AI-powered summaries with recommendations.',
                 objectives: [
                     'Integrate weather APIs with AI analysis',
                     'Validate and process API responses',
@@ -1318,47 +1726,318 @@
                     'Create personalized recommendations from data'
                 ],
                 steps: [
-                    {
-                        title: 'Import the Starter Workflow',
-                        content: 'Import weather_summary_start.json into n8n. You will see a Form Trigger, HTTP Request, and AI Agent.'
-                    },
-                    {
-                        title: 'Configure Location Input',
-                        content: 'Set up the Form Trigger with a location field for city or coordinates.'
-                    },
-                    {
-                        title: 'Set Up Weather API',
-                        content: 'Configure the HTTP Request node to fetch weather data from a public weather API.'
-                    },
-                    {
-                        title: 'Configure AI Summary',
-                        content: 'Set up the AI Agent to generate a user-friendly weather summary with recommendations.'
-                    },
-                    {
-                        title: 'Execute and Test',
-                        content: 'Execute the workflow, enter a location, and receive a comprehensive weather summary with AI recommendations.'
-                    }
+                    { title: 'Import the Starter Workflow', content: 'Import weather_summary_start.json. Form, HTTP, AI Agent.' },
+                    { title: 'Configure Location Input', content: 'Set up Form Trigger with location field.' },
+                    { title: 'Set Up Weather API', content: 'Configure HTTP Request for weather API.' },
+                    { title: 'Configure AI Summary', content: 'Set up AI Agent for weather summary.' },
+                    { title: 'Execute and Test', content: 'Enter location and receive comprehensive summary.' }
                 ],
                 nodes: ['Form Trigger', 'IF Node', 'HTTP Request', 'AI Agent', 'Edit Fields'],
-                concepts: 'Combining external APIs with AI analysis creates smart assistants that can interpret raw data and provide context-aware, personalized outputs.',
-                file: 'weather_summary_start.json'
+                concepts: 'Combining APIs with AI creates smart assistants that interpret raw data.',
+                file: 'weather_summary_start.json',
+                difficulty: 'intermediate',
+                module: 'ai-llm'
+            },
+            'error-handling': {
+                title: 'Error Handling Workflow',
+                description: 'Learn to handle errors gracefully with error nodes and retry mechanisms for robust workflows.',
+                objectives: [
+                    'Understand error handling patterns in n8n',
+                    'Learn to use Error Trigger nodes',
+                    'Implement retry logic for failing operations',
+                    'Create robust workflows that handle edge cases'
+                ],
+                steps: [
+                    { title: 'Import the Starter Workflow', content: 'Import error_handling_start.json. HTTP Request that may fail.' },
+                    { title: 'Execute and Observe Failure', content: 'Run workflow to see error handling in action.' },
+                    { title: 'Add Error Trigger', content: 'Add Error Trigger node to catch and handle errors.' },
+                    { title: 'Configure Error Handling', content: 'Set up fallback behavior when requests fail.' },
+                    { title: 'Test Error Handling', content: 'Verify workflow handles errors gracefully.' }
+                ],
+                nodes: ['Manual Trigger', 'HTTP Request', 'Success Handler', 'Error Handler'],
+                concepts: 'Error handling ensures workflows remain robust even when external services fail.',
+                file: 'error_handling_start.json',
+                difficulty: 'intermediate',
+                module: 'advanced'
+            },
+            'webhook-integration': {
+                title: 'Webhook Integration',
+                description: 'Build workflows that receive and process incoming webhook requests from external services.',
+                objectives: [
+                    'Learn to configure Webhook triggers',
+                    'Handle different webhook payload formats',
+                    'Use Switch nodes for routing based on webhook type',
+                    'Process and respond to webhooks in real-time'
+                ],
+                steps: [
+                    { title: 'Import the Starter Workflow', content: 'Import webhook_integration_start.json. Webhook Trigger configured.' },
+                    { title: 'Test Webhook Endpoint', content: 'Send test POST request to webhook URL.' },
+                    { title: 'Examine Payload Processing', content: 'Review how webhook data is processed.' },
+                    { title: 'Configure Routing', content: 'Set up Switch node to route based on type.' },
+                    { title: 'Set Up Response', content: 'Configure workflow to return appropriate response.' }
+                ],
+                nodes: ['Webhook Trigger', 'Process Webhook', 'Route by Type'],
+                concepts: 'Webhooks enable real-time integration with external services through HTTP callbacks.',
+                file: 'webhook_integration_start.json',
+                difficulty: 'intermediate',
+                module: 'advanced'
+            },
+            'api-authentication': {
+                title: 'API Authentication',
+                description: 'Implement OAuth 2.0 and API key authentication for secure external service integration.',
+                objectives: [
+                    'Learn OAuth 2.0 authentication flow',
+                    'Store and use credentials securely',
+                    'Implement token refresh logic',
+                    'Handle authentication errors gracefully'
+                ],
+                steps: [
+                    { title: 'Import the Starter Workflow', content: 'Import api_authentication_start.json. OAuth token flow.' },
+                    { title: 'Configure Credentials', content: 'Set up OAuth client credentials in n8n.' },
+                    { title: 'Execute Token Request', content: 'Run workflow to get access token.' },
+                    { title: 'Use Token for API Calls', content: 'Pass token to protected resource endpoints.' },
+                    { title: 'Handle Token Expiry', content: 'Implement token refresh logic.' }
+                ],
+                nodes: ['Manual Trigger', 'Get OAuth Token', 'Access Protected Resource', 'Display Result'],
+                concepts: 'Secure authentication enables integration with protected APIs while keeping credentials safe.',
+                file: 'api_authentication_start.json',
+                difficulty: 'advanced',
+                module: 'advanced'
+            },
+            'loops-batch': {
+                title: 'Loops and Batch Processing',
+                description: 'Process multiple items efficiently using loops and batch operations for scalable workflows.',
+                objectives: [
+                    'Understand how n8n handles multiple items',
+                    'Process items one at a time or in batches',
+                    'Aggregate results from batch operations',
+                    'Optimize performance for large datasets'
+                ],
+                steps: [
+                    { title: 'Import the Starter Workflow', content: 'Import loops_batch_start.json. Generates sample data.' },
+                    { title: 'Examine Data Generation', content: 'Review Code node that creates sample items.' },
+                    { title: 'Process Items', content: 'See how each item is processed sequentially.' },
+                    { title: 'Aggregate Results', content: 'Use Code node to aggregate batch results.' },
+                    { title: 'Optimize Performance', content: 'Learn techniques for large batch processing.' }
+                ],
+                nodes: ['Manual Trigger', 'Generate Sample Data', 'Process Each Item', 'Summarize Results'],
+                concepts: 'Loops process items sequentially. Batch operations handle multiple items efficiently.',
+                file: 'loops_batch_start.json',
+                difficulty: 'intermediate',
+                module: 'advanced'
+            },
+            'schedule-automation': {
+                title: 'Scheduled Automation',
+                description: 'Create time-based workflows that run on schedules for recurring automation tasks.',
+                objectives: [
+                    'Configure Schedule triggers',
+                    'Build workflows for daily/weekly/monthly tasks',
+                    'Aggregate data over time periods',
+                    'Create automated reporting workflows'
+                ],
+                steps: [
+                    { title: 'Import the Starter Workflow', content: 'Import schedule_automation_start.json. Schedule Trigger set.' },
+                    { title: 'Configure Schedule', content: 'Set trigger to run at desired intervals.' },
+                    { title: 'Fetch Scheduled Data', content: 'Configure HTTP Request for data retrieval.' },
+                    { title: 'Aggregate Data', content: 'Use Code node for aggregation logic.' },
+                    { title: 'Generate Reports', content: 'Format aggregated data into reports.' }
+                ],
+                nodes: ['Schedule Trigger', 'Fetch Daily Data', 'Aggregate Data', 'Format Report'],
+                concepts: 'Schedule triggers automate recurring tasks without manual intervention.',
+                file: 'schedule_automation_start.json',
+                difficulty: 'intermediate',
+                module: 'advanced'
+            },
+            'file-operations': {
+                title: 'File Operations',
+                description: 'Read, transform, and write files for data processing and backup workflows.',
+                objectives: [
+                    'Read files from filesystem',
+                    'Process and transform file contents',
+                    'Write processed data to new files',
+                    'Build data pipeline workflows'
+                ],
+                steps: [
+                    { title: 'Import the Starter Workflow', content: 'Import file_operations_start.json. Read JSON file.' },
+                    { title: 'Configure File Read', content: 'Set up Read Binary File node path.' },
+                    { title: 'Transform Data', content: 'Use Code node to process file contents.' },
+                    { title: 'Write Output', content: 'Configure Write Binary File for results.' },
+                    { title: 'Test Full Pipeline', content: 'Execute workflow to process file end-to-end.' }
+                ],
+                nodes: ['Manual Trigger', 'Read JSON File', 'Transform Data', 'Write Output File'],
+                concepts: 'File operations enable data pipelines and batch processing of file-based data.',
+                file: 'file_operations_start.json',
+                difficulty: 'beginner',
+                module: 'advanced'
             }
         };
 
         let currentWorkflow = null;
+        let currentDifficulty = 'all';
+        let completedWorkflows = JSON.parse(localStorage.getItem('n8n_completed') || '{}');
+
+        function init() {
+            // Apply theme
+            const savedTheme = localStorage.getItem('n8n_theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            updateThemeUI(savedTheme);
+
+            // Update progress display
+            updateProgress();
+            updateBadges();
+
+            // Mark completed workflows
+            markCompletedWorkflows();
+        }
+
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute('data-theme');
+            const newTheme = current === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('n8n_theme', newTheme);
+            updateThemeUI(newTheme);
+        }
+
+        function updateThemeUI(theme) {
+            document.getElementById('themeIcon').innerHTML = theme === 'dark' ? '&#9788;' : '&#9790;';
+            document.getElementById('themeText').textContent = theme === 'dark' ? 'Light Mode' : 'Dark Mode';
+        }
+
+        function toggleComplete(workflowId) {
+            const card = document.querySelector(`[onclick="openWorkflowModal('${workflowId}')"]`);
+            const statusIcon = card.querySelector('.status-icon');
+
+            if (completedWorkflows[workflowId]) {
+                delete completedWorkflows[workflowId];
+                statusIcon.classList.remove('completed');
+                statusIcon.classList.add('pending');
+                card.classList.remove('completed');
+            } else {
+                completedWorkflows[workflowId] = new Date().toISOString();
+                statusIcon.classList.remove('pending');
+                statusIcon.classList.add('completed');
+                card.classList.add('completed');
+                showToast('Exercise completed!');
+            }
+
+            localStorage.setItem('n8n_completed', JSON.stringify(completedWorkflows));
+            updateProgress();
+            updateBadges();
+        }
+
+        function markCompletedWorkflows() {
+            Object.keys(completedWorkflows).forEach(workflowId => {
+                const card = document.querySelector(`[onclick="openWorkflowModal('${workflowId}')"]`);
+                if (card) {
+                    const statusIcon = card.querySelector('.status-icon');
+                    if (statusIcon) {
+                        statusIcon.classList.remove('pending');
+                        statusIcon.classList.add('completed');
+                    }
+                    card.classList.add('completed');
+                }
+            });
+        }
+
+        function updateProgress() {
+            const total = Object.keys(workflowData).length;
+            const completed = Object.keys(completedWorkflows).length;
+            const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+            document.getElementById('completedCount').textContent = completed;
+            document.getElementById('progressPercent').textContent = percent + '%';
+
+            const circle = document.getElementById('progressCircle');
+            const circumference = 163.36;
+            circle.style.strokeDashoffset = circumference - (percent / 100) * circumference;
+        }
+
+        function updateBadges() {
+            const moduleCounts = {};
+
+            Object.values(workflowData).forEach(workflow => {
+                if (!moduleCounts[workflow.module]) {
+                    moduleCounts[workflow.module] = { total: 0, completed: 0 };
+                }
+                moduleCounts[workflow.module].total++;
+                if (completedWorkflows[Object.keys(workflowData).find(k => workflowData[k] === workflow)]) {
+                    moduleCounts[workflow.module].completed++;
+                }
+            });
+
+            Object.keys(moduleCounts).forEach(module => {
+                const badge = document.getElementById(`badge-${module}`);
+                if (badge && moduleCounts[module].completed > 0) {
+                    badge.textContent = moduleCounts[module].completed;
+                    badge.classList.add('show');
+                }
+            });
+        }
+
+        function resetProgress() {
+            if (confirm('Are you sure you want to reset all progress?')) {
+                completedWorkflows = {};
+                localStorage.setItem('n8n_completed', JSON.stringify(completedWorkflows));
+                markCompletedWorkflows();
+                updateProgress();
+                updateBadges();
+                showToast('Progress reset!');
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+
+        function filterByDifficulty(difficulty, btn) {
+            currentDifficulty = difficulty;
+
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            filterWorkflows();
+        }
+
+        function filterWorkflows() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const cards = document.querySelectorAll('.workflow-card');
+
+            cards.forEach(card => {
+                const title = card.querySelector('.workflow-card-title').textContent.toLowerCase();
+                const description = card.querySelector('.workflow-card-description').textContent.toLowerCase();
+                const tags = card.querySelectorAll('.tag');
+                const difficulty = card.getAttribute('data-difficulty');
+
+                let tagText = '';
+                tags.forEach(tag => tagText += tag.textContent.toLowerCase() + ' ');
+
+                const matchesSearch = title.includes(searchTerm) || description.includes(searchTerm) || tagText.includes(searchTerm);
+                const matchesDifficulty = currentDifficulty === 'all' || difficulty === currentDifficulty;
+
+                if (matchesSearch && matchesDifficulty) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
 
         function openModule(moduleId) {
             document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
             document.querySelectorAll('.module-content').forEach(content => content.classList.remove('active'));
 
-            document.querySelector(`[onclick="openModule('${moduleId}')"]`).classList.add('active');
+            document.querySelector(`[onclick="openModule('${moduleId}')")]`).classList.add('active');
             document.getElementById(moduleId).classList.add('active');
         }
 
         function openWorkflowModal(workflowId) {
             currentWorkflow = workflowData[workflowId];
 
-            document.getElementById('modalTitle').textContent = currentWorkflow.title;
+            document.getElementById('modalIcon').textContent = currentWorkflow.nodes[0].charAt(0);
+            document.getElementById('modalTitleText').textContent = currentWorkflow.title;
             document.getElementById('modalDescription').textContent = currentWorkflow.description;
 
             const objectivesList = document.getElementById('objectivesList');
@@ -1395,7 +2074,6 @@
             });
 
             document.getElementById('keyConcepts').textContent = currentWorkflow.concepts;
-
             loadJsonPreview(currentWorkflow.file);
 
             document.getElementById('workflowModal').classList.add('active');
@@ -1413,14 +2091,14 @@
                     document.getElementById('jsonPreview').textContent = JSON.stringify(data, null, 2);
                 })
                 .catch(error => {
-                    document.getElementById('jsonPreview').textContent = '// JSON file not found. Please download the workflow from n8n.';
+                    document.getElementById('jsonPreview').textContent = '// JSON file not found. Please download the workflow.';
                 });
         }
 
         function copyJson() {
             const jsonContent = document.getElementById('jsonPreview').textContent;
             navigator.clipboard.writeText(jsonContent).then(() => {
-                alert('JSON copied to clipboard!');
+                showToast('JSON copied to clipboard!');
             });
         }
 
@@ -1438,25 +2116,6 @@
             link.click();
         }
 
-        function filterWorkflows() {
-            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
-            const cards = document.querySelectorAll('.workflow-card');
-
-            cards.forEach(card => {
-                const title = card.querySelector('.workflow-card-title').textContent.toLowerCase();
-                const description = card.querySelector('.workflow-card-description').textContent.toLowerCase();
-                const tags = card.querySelectorAll('.tag');
-                let tagText = '';
-                tags.forEach(tag => tagText += tag.textContent.toLowerCase() + ' ');
-
-                if (title.includes(searchTerm) || description.includes(searchTerm) || tagText.includes(searchTerm)) {
-                    card.style.display = 'block';
-                } else {
-                    card.style.display = 'none';
-                }
-            });
-        }
-
         document.getElementById('workflowModal').addEventListener('click', function(e) {
             if (e.target === this) {
                 closeModal();
@@ -1468,6 +2127,9 @@
                 closeModal();
             }
         });
+
+        // Initialize on load
+        init();
     </script>
 </body>
 </html>

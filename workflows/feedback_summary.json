@@ -122,5 +122,10 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "id": "F7Zi95dJyQ7zJlSS"
+  "id": "F7Zi95dJyQ7zJlSS",
+  "tags": [
+    "ai",
+    "summarization"
+  ],
+  "difficulty": "intermediate"
 }
