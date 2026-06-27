@@ -1,0 +1,176 @@
+{
+  "updatedAt": "2026-03-20T11:40:25.022Z",
+  "createdAt": "2026-03-20T11:40:25.022Z",
+  "id": "lzjyMCqFRA0cLJ26",
+  "name": "1.2.1 - Consumer Workflow B (Starter)",
+  "description": null,
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "process-order-12",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "c1b2c3d4-1121-4000-8000-000000000001",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        240,
+        300
+      ],
+      "webhookId": "process-order-12"
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "field-status",
+              "name": "status",
+              "value": "processed",
+              "type": "string"
+            },
+            {
+              "id": "field-order-id",
+              "name": "order_id",
+              "value": "={{ $json.body.order_id }}",
+              "type": "number"
+            },
+            {
+              "id": "field-customer",
+              "name": "customer",
+              "value": "={{ $json.body.customer }}",
+              "type": "string"
+            },
+            {
+              "id": "field-amount",
+              "name": "amount",
+              "value": "={{ $json.body.amount }}",
+              "type": "number"
+            },
+            {
+              "id": "field-processed-at",
+              "name": "processed_at",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "c1b2c3d4-1121-4000-8000-000000000002",
+      "name": "Add Processing Info",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        460,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "c1b2c3d4-1121-4000-8000-000000000003",
+      "name": "Respond With Confirmation",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        680,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Add Processing Info",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Processing Info": {
+      "main": [
+        [
+          {
+            "node": "Respond With Confirmation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "staticData": null,
+  "meta": null,
+  "pinData": null,
+  "versionId": "5ec623c6-1cf0-473a-a028-ee16a7069b93",
+  "versionCounter": 1,
+  "triggerCount": 0,
+  "shared": [
+    {
+      "updatedAt": "2026-03-20T11:40:25.022Z",
+      "createdAt": "2026-03-20T11:40:25.022Z",
+      "role": "workflow:owner",
+      "workflowId": "lzjyMCqFRA0cLJ26",
+      "projectId": "25PjWWcvyWj4dHXl",
+      "project": {
+        "updatedAt": "2025-09-15T12:20:31.038Z",
+        "createdAt": "2025-09-15T12:19:10.027Z",
+        "id": "25PjWWcvyWj4dHXl",
+        "name": "Instructor DataCamp <instructor@datacamp.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "projectRelations": [
+          {
+            "updatedAt": "2025-09-15T12:19:10.027Z",
+            "createdAt": "2025-09-15T12:19:10.027Z",
+            "userId": "4adcf66f-71d9-4b45-9632-de91f25f69ae",
+            "projectId": "25PjWWcvyWj4dHXl",
+            "user": {
+              "updatedAt": "2026-03-20T09:02:52.403Z",
+              "createdAt": "2025-09-15T12:19:10.027Z",
+              "id": "4adcf66f-71d9-4b45-9632-de91f25f69ae",
+              "email": "instructor@datacamp.com",
+              "firstName": "Instructor",
+              "lastName": "DataCamp",
+              "personalizationAnswers": null,
+              "settings": {
+                "easyAIWorkflowOnboarded": true,
+                "firstSuccessfulWorkflowId": "hMV7xXe9yjErso5U",
+                "userActivated": true,
+                "userActivatedAt": 1763034727675
+              },
+              "disabled": false,
+              "mfaEnabled": false,
+              "lastActiveAt": "2026-03-20",
+              "isPending": false
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "tags": [],
+  "difficulty": "intermediate"
+}

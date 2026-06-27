@@ -30,7 +30,16 @@ const workflowMeta = {
   'api_authentication_start.json': { tags: ['oauth', 'authentication', 'http'], difficulty: 'advanced' },
   'loops_batch_start.json': { tags: ['loops', 'batch', 'code'], difficulty: 'intermediate' },
   'schedule_automation_start.json': { tags: ['schedule', 'automation', 'http'], difficulty: 'intermediate' },
-  'file_operations_start.json': { tags: ['file', 'io', 'transformation'], difficulty: 'beginner' }
+  'file_operations_start.json': { tags: ['file', 'io', 'transformation'], difficulty: 'beginner' },
+  // New intermediate workflows
+  '1.1.2_starter_webhook-validation.json': { tags: ['webhook', 'validation', 'http'], difficulty: 'intermediate' },
+  '1.1.3_starter_nested-payload-transform.json': { tags: ['webhook', 'data', 'transformation', 'nested'], difficulty: 'intermediate' },
+  '1.2.1_starter_consumer-workflow.json': { tags: ['webhook', 'producer-consumer', 'http'], difficulty: 'intermediate' },
+  '1.2.2_starter_producer-workflow.json': { tags: ['http', 'producer-consumer', 'trigger'], difficulty: 'intermediate' },
+  '1.3.2_starter_scheduled-workflow.json': { tags: ['schedule', 'trigger', 'conditional'], difficulty: 'intermediate' },
+  '2.1.1_solution_fetch-weather.json': { tags: ['http', 'api', 'weather', 'data'], difficulty: 'intermediate' },
+  '2.2.1_starter_js-code-flatten.json': { tags: ['code', 'javascript', 'transformation', 'data'], difficulty: 'intermediate' },
+  '2.2.2_starter_python-code-validate.json': { tags: ['code', 'python', 'validation', 'data'], difficulty: 'intermediate' }
 };
 
 files.forEach(file => {
@@ -38,7 +47,7 @@ files.forEach(file => {
   const content = fs.readFileSync(filePath, 'utf-8');
   const workflow = JSON.parse(content);
 
-  const meta = workflowMeta[file] || { tags: ['workflow'], difficulty: 'beginner' };
+  const meta = workflowMeta[file] || { tags: ['workflow'], difficulty: 'intermediate' };
 
   workflow.tags = workflow.tags || meta.tags;
   workflow.difficulty = workflow.difficulty || meta.difficulty;

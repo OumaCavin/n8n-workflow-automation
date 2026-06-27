@@ -1,0 +1,168 @@
+{
+  "updatedAt": "2026-03-20T11:44:24.993Z",
+  "createdAt": "2026-03-20T11:44:24.993Z",
+  "id": "jqNtpNgMIdXdbpfP",
+  "name": "2.1.1 - Fetch Weather Data (Solution)",
+  "description": null,
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "b2110001-2111-4000-8000-000000000001",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://wttr.in/Stockholm?format=j1",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "b2110002-2111-4000-8000-000000000002",
+      "name": "Fetch Weather",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "field-city",
+              "name": "city",
+              "value": "={{ $json.nearest_area[0].areaName[0].value }}",
+              "type": "string"
+            },
+            {
+              "id": "field-temp-c",
+              "name": "temp_c",
+              "value": "={{ $json.current_condition[0].temp_C }}",
+              "type": "string"
+            },
+            {
+              "id": "field-humidity",
+              "name": "humidity",
+              "value": "={{ $json.current_condition[0].humidity }}",
+              "type": "string"
+            },
+            {
+              "id": "field-description",
+              "name": "description",
+              "value": "={{ $json.current_condition[0].weatherDesc[0].value }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "b2110003-2111-4000-8000-000000000003",
+      "name": "Extract Weather Fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        680,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Fetch Weather",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Weather": {
+      "main": [
+        [
+          {
+            "node": "Extract Weather Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "staticData": null,
+  "meta": null,
+  "pinData": null,
+  "versionId": "b771d3cc-94f6-43bb-b9e7-5bcd3610458b",
+  "versionCounter": 1,
+  "triggerCount": 0,
+  "shared": [
+    {
+      "updatedAt": "2026-03-20T11:44:24.993Z",
+      "createdAt": "2026-03-20T11:44:24.993Z",
+      "role": "workflow:owner",
+      "workflowId": "jqNtpNgMIdXdbpfP",
+      "projectId": "25PjWWcvyWj4dHXl",
+      "project": {
+        "updatedAt": "2025-09-15T12:20:31.038Z",
+        "createdAt": "2025-09-15T12:19:10.027Z",
+        "id": "25PjWWcvyWj4dHXl",
+        "name": "Instructor DataCamp <instructor@datacamp.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "projectRelations": [
+          {
+            "updatedAt": "2025-09-15T12:19:10.027Z",
+            "createdAt": "2025-09-15T12:19:10.027Z",
+            "userId": "4adcf66f-71d9-4b45-9632-de91f25f69ae",
+            "projectId": "25PjWWcvyWj4dHXl",
+            "user": {
+              "updatedAt": "2026-03-20T09:02:52.403Z",
+              "createdAt": "2025-09-15T12:19:10.027Z",
+              "id": "4adcf66f-71d9-4b45-9632-de91f25f69ae",
+              "email": "instructor@datacamp.com",
+              "firstName": "Instructor",
+              "lastName": "DataCamp",
+              "personalizationAnswers": null,
+              "settings": {
+                "easyAIWorkflowOnboarded": true,
+                "firstSuccessfulWorkflowId": "hMV7xXe9yjErso5U",
+                "userActivated": true,
+                "userActivatedAt": 1763034727675
+              },
+              "disabled": false,
+              "mfaEnabled": false,
+              "lastActiveAt": "2026-03-20",
+              "isPending": false
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "tags": [],
+  "difficulty": "intermediate"
+}

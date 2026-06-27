@@ -1,0 +1,157 @@
+{
+  "updatedAt": "2026-03-20T11:48:01.465Z",
+  "createdAt": "2026-03-20T11:48:01.465Z",
+  "id": "zvnoKufQNfWuZXV8",
+  "name": "2.2.1 - JS Code Flatten (Starter)",
+  "description": null,
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "b2210001-2211-4000-8000-000000000001",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nreturn items.map(item => {\n  const data = item.json;\n  return {\n    json: {\n      city: data.nearest_area[0].areaName[0].value,\n      temp_c: data.current_condition[0].temp_C,\n      humidity: data.current_condition[0].humidity,\n      description: data.current_condition[0].weatherDesc[0].value,\n      fetched_at: new Date().toISOString()\n    }\n  };\n});"
+      },
+      "id": "b2210002-2211-4000-8000-000000000002",
+      "name": "Flatten Weather Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        460,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Flatten Weather Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "staticData": null,
+  "meta": null,
+  "pinData": {
+    "Manual Trigger": [
+      {
+        "json": {
+          "current_condition": [
+            {
+              "FeelsLikeC": "14",
+              "humidity": "62",
+              "temp_C": "16",
+              "temp_F": "61",
+              "weatherCode": "116",
+              "weatherDesc": [
+                {
+                  "value": "Partly cloudy"
+                }
+              ],
+              "windspeedKmph": "15"
+            }
+          ],
+          "nearest_area": [
+            {
+              "areaName": [
+                {
+                  "value": "Stockholm"
+                }
+              ],
+              "country": [
+                {
+                  "value": "Sweden"
+                }
+              ],
+              "latitude": "59.333",
+              "longitude": "18.050",
+              "region": [
+                {
+                  "value": "Stockholms Lan"
+                }
+              ]
+            }
+          ],
+          "weather": [
+            {
+              "avgtempC": "13",
+              "date": "2026-03-24",
+              "maxtempC": "17",
+              "mintempC": "9"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "versionId": "585323fd-4ba3-4e6f-be5a-5be4351a0749",
+  "versionCounter": 1,
+  "triggerCount": 0,
+  "shared": [
+    {
+      "updatedAt": "2026-03-20T11:48:01.465Z",
+      "createdAt": "2026-03-20T11:48:01.465Z",
+      "role": "workflow:owner",
+      "workflowId": "zvnoKufQNfWuZXV8",
+      "projectId": "25PjWWcvyWj4dHXl",
+      "project": {
+        "updatedAt": "2025-09-15T12:20:31.038Z",
+        "createdAt": "2025-09-15T12:19:10.027Z",
+        "id": "25PjWWcvyWj4dHXl",
+        "name": "Instructor DataCamp <instructor@datacamp.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "projectRelations": [
+          {
+            "updatedAt": "2025-09-15T12:19:10.027Z",
+            "createdAt": "2025-09-15T12:19:10.027Z",
+            "userId": "4adcf66f-71d9-4b45-9632-de91f25f69ae",
+            "projectId": "25PjWWcvyWj4dHXl",
+            "user": {
+              "updatedAt": "2026-03-20T09:02:52.403Z",
+              "createdAt": "2025-09-15T12:19:10.027Z",
+              "id": "4adcf66f-71d9-4b45-9632-de91f25f69ae",
+              "email": "instructor@datacamp.com",
+              "firstName": "Instructor",
+              "lastName": "DataCamp",
+              "personalizationAnswers": null,
+              "settings": {
+                "easyAIWorkflowOnboarded": true,
+                "firstSuccessfulWorkflowId": "hMV7xXe9yjErso5U",
+                "userActivated": true,
+                "userActivatedAt": 1763034727675
+              },
+              "disabled": false,
+              "mfaEnabled": false,
+              "lastActiveAt": "2026-03-20",
+              "isPending": false
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "tags": [],
+  "difficulty": "intermediate"
+}

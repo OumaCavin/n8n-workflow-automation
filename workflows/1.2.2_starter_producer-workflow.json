@@ -1,0 +1,82 @@
+{
+  "updatedAt": "2026-03-20T11:42:09.358Z",
+  "createdAt": "2026-03-20T11:42:09.358Z",
+  "id": "YYlEwf4pdMfhsqRz",
+  "name": "1.2.2 - Producer Workflow A (Starter)",
+  "description": null,
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "c1b2c3d4-1121-4000-8000-000000000010",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "<PASTE_WORKFLOW_B_PRODUCTION_WEBHOOK_URL_HERE>",
+        "sendBody": true,
+        "specifyBody": "keypair",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "order_id",
+              "value": "5012"
+            },
+            {
+              "name": "customer",
+              "value": "Acme Corp"
+            },
+            {
+              "name": "amount",
+              "value": "249.99"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c1b2c3d4-1121-4000-8000-000000000012",
+      "name": "Send to Workflow B",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Send to Workflow B",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "staticData": null,
+  "meta": null,
+  "pinData": null,
+  "versionId": "944e8dd0-ef91-443d-b89b-0d7bcc5db12f",
+  "versionCounter": 1,
+  "triggerCount": 0,
+  "shared": [],
+  "tags": [],
+  "difficulty": "intermediate"
+}
