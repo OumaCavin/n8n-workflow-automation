@@ -1,5 +1,16 @@
 # n8n Workflow Automation Guide
 
+![n8n Workflow Automation](https://docs.n8n.io/~gitbook/image?url=https%3A%2F%2F2446198290-files.gitbook.io%2F%7E%2Ffiles%2Fv0%2Fb%2Fgitbook-x-prod.appspot.com%2Fo%2Fspaces%252FCxSeOtVxqqhfxMSac0AV%252Fuploads%252Fgit-blob-289bd849cb70d5b09e7d12b4bcd9787d4cd4905e%252Ftutorial-first.png%3Falt%3Dmedia&width=768&dpr=3&quality=100&sign=78bdf0a3&sv=2)
+
+[![n8n](https://img.shields.io/badge/n8n-Workflow%20Automation-EA4BAA?style=for-the-badge&logo=n8n&logoColor=white)](https://n8n.io/)
+[![Node.js](https://img.shields.io/badge/Node.js-18.x-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/)
+[![JavaScript](https://img.shields.io/badge/JavaScript-ES6+-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
+[![OpenAI](https://img.shields.io/badge/OpenAI-API-412991?style=for-the-badge&logo=openai&logoColor=white)](https://openai.com/)
+[![API](https://img.shields.io/badge/REST-API-6BA539?style=for-the-badge&logo=api&logoColor=white)](https://restfulapi.net/)
+[![MIT License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
+
+---
+
 A comprehensive guide to n8n workflow automation with hands-on examples and exercises for building automated workflows using triggers, logic, APIs, and AI.
 
 ## Overview
