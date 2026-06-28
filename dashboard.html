@@ -856,7 +856,7 @@
 
         <div class="stats-grid">
             <div class="stat-card">
-                <div class="stat-number" id="totalWorkflows">20</div>
+                <div class="stat-number" id="totalWorkflows">30</div>
                 <div class="stat-label">Total Workflows</div>
             </div>
             <div class="stat-card">
@@ -993,6 +993,75 @@
                         <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('event_signup_timestamp')">Download</button>
                     </div>
                 </div>
+
+                <div class="workflow-card" data-workflow-id="webhook-validation" onclick="openWorkflowModal('webhook-validation')" data-difficulty="intermediate" role="article" aria-label="Webhook Validation workflow">
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('webhook-validation')" title="Mark as completed">
+                            <span>&#10003;</span>
+                        </div>
+                    </div>
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">V</div>
+                        <span class="difficulty-badge difficulty-intermediate">Intermediate</span>
+                    </div>
+                    <h3 class="workflow-card-title">Webhook Validation</h3>
+                    <p class="workflow-card-description">Build a workflow that validates incoming webhook data before processing using IF nodes.</p>
+                    <div class="workflow-tags">
+                        <span class="tag trigger">Webhook</span>
+                        <span class="tag processing">Validation</span>
+                        <span class="tag processing">IF Node</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('1.1.2_starter_webhook-validation')">Download</button>
+                    </div>
+                </div>
+
+                <div class="workflow-card" data-workflow-id="consumer-workflow" onclick="openWorkflowModal('consumer-workflow')" data-difficulty="intermediate" role="article" aria-label="Consumer Workflow Pattern workflow">
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('consumer-workflow')" title="Mark as completed">
+                            <span>&#10003;</span>
+                        </div>
+                    </div>
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">C</div>
+                        <span class="difficulty-badge difficulty-intermediate">Intermediate</span>
+                    </div>
+                    <h3 class="workflow-card-title">Consumer Workflow Pattern</h3>
+                    <p class="workflow-card-description">Build a consumer workflow that receives data from a producer workflow via HTTP requests.</p>
+                    <div class="workflow-tags">
+                        <span class="tag trigger">Webhook</span>
+                        <span class="tag api">HTTP Request</span>
+                        <span class="tag processing">Code Node</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('1.2.1_starter_consumer-workflow')">Download</button>
+                    </div>
+                </div>
+
+                <div class="workflow-card" data-workflow-id="producer-workflow" onclick="openWorkflowModal('producer-workflow')" data-difficulty="intermediate" role="article" aria-label="Producer Workflow Pattern workflow">
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('producer-workflow')" title="Mark as completed">
+                            <span>&#10003;</span>
+                        </div>
+                    </div>
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">P</div>
+                        <span class="difficulty-badge difficulty-intermediate">Intermediate</span>
+                    </div>
+                    <h3 class="workflow-card-title">Producer Workflow Pattern</h3>
+                    <p class="workflow-card-description">Build a producer workflow that sends data to external systems or other workflows via HTTP.</p>
+                    <div class="workflow-tags">
+                        <span class="tag trigger">Manual Trigger</span>
+                        <span class="tag api">HTTP Request</span>
+                        <span class="tag processing">Code Node</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('1.2.2_starter_producer-workflow')">Download</button>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -1039,6 +1108,98 @@
                     <div class="workflow-card-actions">
                         <button class="btn btn-primary">Start Exercise</button>
                         <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('contact_filtered')">Download</button>
+                    </div>
+                </div>
+
+                <div class="workflow-card" data-workflow-id="nested-payload-transform" onclick="openWorkflowModal('nested-payload-transform')" data-difficulty="intermediate" role="article" aria-label="Nested Payload Transform workflow">
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('nested-payload-transform')" title="Mark as completed">
+                            <span>&#10003;</span>
+                        </div>
+                    </div>
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">N</div>
+                        <span class="difficulty-badge difficulty-intermediate">Intermediate</span>
+                    </div>
+                    <h3 class="workflow-card-title">Nested Payload Transform</h3>
+                    <p class="workflow-card-description">Transform deeply nested JSON payloads into flat structures using dot notation expressions.</p>
+                    <div class="workflow-tags">
+                        <span class="tag trigger">Webhook</span>
+                        <span class="tag processing">JSON</span>
+                        <span class="tag processing">Dot Notation</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('1.1.3_starter_nested-payload-transform')">Download</button>
+                    </div>
+                </div>
+
+                <div class="workflow-card" data-workflow-id="fetch-weather" onclick="openWorkflowModal('fetch-weather')" data-difficulty="intermediate" role="article" aria-label="Fetch Weather Data workflow">
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('fetch-weather')" title="Mark as completed">
+                            <span>&#10003;</span>
+                        </div>
+                    </div>
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">W</div>
+                        <span class="difficulty-badge difficulty-intermediate">Intermediate</span>
+                    </div>
+                    <h3 class="workflow-card-title">Fetch Weather Data</h3>
+                    <p class="workflow-card-description">Fetch weather data from an API, extract key information, and format it for downstream use.</p>
+                    <div class="workflow-tags">
+                        <span class="tag trigger">Manual Trigger</span>
+                        <span class="tag api">HTTP Request</span>
+                        <span class="tag processing">API Integration</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('2.1.1_solution_fetch-weather')">Download</button>
+                    </div>
+                </div>
+
+                <div class="workflow-card" data-workflow-id="js-code-flatten" onclick="openWorkflowModal('js-code-flatten')" data-difficulty="intermediate" role="article" aria-label="JavaScript Code Flatten workflow">
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('js-code-flatten')" title="Mark as completed">
+                            <span>&#10003;</span>
+                        </div>
+                    </div>
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">J</div>
+                        <span class="difficulty-badge difficulty-intermediate">Intermediate</span>
+                    </div>
+                    <h3 class="workflow-card-title">JavaScript Code Flatten</h3>
+                    <p class="workflow-card-description">Use JavaScript Code nodes to flatten complex nested data structures into flat arrays.</p>
+                    <div class="workflow-tags">
+                        <span class="tag processing">Code Node</span>
+                        <span class="tag processing">JavaScript</span>
+                        <span class="tag processing">Data Transform</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('2.2.1_starter_js-code-flatten')">Download</button>
+                    </div>
+                </div>
+
+                <div class="workflow-card" data-workflow-id="python-code-validate" onclick="openWorkflowModal('python-code-validate')" data-difficulty="intermediate" role="article" aria-label="Python Code Validate workflow">
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('python-code-validate')" title="Mark as completed">
+                            <span>&#10003;</span>
+                        </div>
+                    </div>
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">Y</div>
+                        <span class="difficulty-badge difficulty-intermediate">Intermediate</span>
+                    </div>
+                    <h3 class="workflow-card-title">Python Code Validate</h3>
+                    <p class="workflow-card-description">Use Python Code nodes to validate and transform data with Python expressions.</p>
+                    <div class="workflow-tags">
+                        <span class="tag processing">Code Node</span>
+                        <span class="tag processing">Python</span>
+                        <span class="tag processing">Validation</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('2.2.2_starter_python-code-validate')">Download</button>
                     </div>
                 </div>
             </div>
@@ -1350,6 +1511,29 @@
                     <div class="workflow-card-actions">
                         <button class="btn btn-primary">Start Exercise</button>
                         <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('schedule_automation_start')">Download</button>
+                    </div>
+                </div>
+
+                <div class="workflow-card" data-workflow-id="scheduled-workflow" onclick="openWorkflowModal('scheduled-workflow')" data-difficulty="intermediate" role="article" aria-label="Scheduled Workflow with Logic workflow">
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('scheduled-workflow')" title="Mark as completed">
+                            <span>&#10003;</span>
+                        </div>
+                    </div>
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">T</div>
+                        <span class="difficulty-badge difficulty-intermediate">Intermediate</span>
+                    </div>
+                    <h3 class="workflow-card-title">Scheduled Workflow with Logic</h3>
+                    <p class="workflow-card-description">Create time-triggered workflows with conditional logic based on business hours and schedules.</p>
+                    <div class="workflow-tags">
+                        <span class="tag trigger">Schedule</span>
+                        <span class="tag processing">IF Node</span>
+                        <span class="tag processing">Business Hours</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('1.3.2_starter_scheduled-workflow')">Download</button>
                     </div>
                 </div>
 
@@ -1869,6 +2053,182 @@
                 file: 'file_operations_start.json',
                 difficulty: 'beginner',
                 module: 'advanced'
+            },
+            'webhook-validation': {
+                title: 'Webhook Validation',
+                description: 'Build a workflow that receives HTTP requests and validates incoming webhook data before processing.',
+                objectives: [
+                    'Learn to configure Webhook triggers with validation',
+                    'Use the IF node to validate incoming data',
+                    'Handle invalid requests gracefully',
+                    'Process only validated webhook payloads'
+                ],
+                steps: [
+                    { title: 'Import the Starter Workflow', content: 'Import 1.1.2_starter_webhook-validation.json. Webhook trigger configured.' },
+                    { title: 'Examine Validation Gate', content: 'Review the IF node that validates required fields.' },
+                    { title: 'Test with Valid Data', content: 'Send a POST request with all required fields.' },
+                    { title: 'Test with Invalid Data', content: 'Send a request missing required fields and observe rejection.' },
+                    { title: 'Review Processing Path', content: 'Check the data processing nodes after validation passes.' }
+                ],
+                nodes: ['Webhook Trigger', 'IF (Validation)', 'Edit Fields'],
+                concepts: 'Validation gates ensure only properly formatted data enters your workflow, preventing errors downstream.',
+                file: '1.1.2_starter_webhook-validation.json',
+                difficulty: 'intermediate',
+                module: 'triggers'
+            },
+            'nested-payload-transform': {
+                title: 'Nested Payload Transform',
+                description: 'Transform deeply nested JSON payloads into flat, usable structures using dot notation expressions.',
+                objectives: [
+                    'Extract values from nested JSON structures',
+                    'Use dot notation to access deeply nested properties',
+                    'Build flat data structures from complex inputs',
+                    'Handle arrays within nested objects'
+                ],
+                steps: [
+                    { title: 'Import the Starter Workflow', content: 'Import 1.1.3_starter_nested-payload-transform.json.' },
+                    { title: 'Examine Input Data', content: 'Review the nested JSON structure from the webhook.' },
+                    { title: 'Configure Edit Fields', content: 'Use dot notation (e.g., $json.data.user.name) to extract values.' },
+                    { title: 'Execute and Verify', content: 'Check output shows flat, structured data.' },
+                    { title: 'Handle Missing Fields', content: 'Add default values for optional nested fields.' }
+                ],
+                nodes: ['Webhook Trigger', 'Edit Fields', 'Edit Fields'],
+                concepts: 'Dot notation expressions allow you to navigate complex JSON structures and extract specific values.',
+                file: '1.1.3_starter_nested-payload-transform.json',
+                difficulty: 'intermediate',
+                module: 'data-processing'
+            },
+            'consumer-workflow': {
+                title: 'Consumer Workflow Pattern',
+                description: 'Build a consumer workflow that receives data from a producer workflow via HTTP requests.',
+                objectives: [
+                    'Understand producer-consumer workflow patterns',
+                    'Configure a Webhook to receive external data',
+                    'Process incoming data from another workflow',
+                    'Chain workflows for complex processing'
+                ],
+                steps: [
+                    { title: 'Import the Consumer Workflow', content: 'Import 1.2.1_starter_consumer-workflow.json.' },
+                    { title: 'Note the Webhook URL', content: 'Copy the webhook URL from the trigger node.' },
+                    { title: 'Configure Producer', content: 'Set the producer workflow to POST to this URL.' },
+                    { title: 'Execute Producer', content: 'Run the producer workflow to send data.' },
+                    { title: 'Verify Consumer Receives', content: 'Check consumer workflow output for received data.' }
+                ],
+                nodes: ['Webhook Trigger', 'Edit Fields', 'Code Node'],
+                concepts: 'Producer-consumer patterns enable workflow chaining and distributed processing across multiple workflows.',
+                file: '1.2.1_starter_consumer-workflow.json',
+                difficulty: 'intermediate',
+                module: 'triggers'
+            },
+            'producer-workflow': {
+                title: 'Producer Workflow Pattern',
+                description: 'Build a producer workflow that sends data to external systems or other workflows via HTTP requests.',
+                objectives: [
+                    'Learn to send data via HTTP POST requests',
+                    'Format payloads for external consumption',
+                    'Configure destinations for workflow output',
+                    'Build event-driven architectures'
+                ],
+                steps: [
+                    { title: 'Import the Producer Workflow', content: 'Import 1.2.2_starter_producer-workflow.json.' },
+                    { title: 'Configure HTTP Request', content: 'Set up POST request with target URL.' },
+                    { title: 'Format Payload', content: 'Use Edit Fields to shape the output data.' },
+                    { title: 'Execute and Send', content: 'Run workflow and verify data transmission.' },
+                    { title: 'Check Consumer Response', content: 'Verify data was received by the target system.' }
+                ],
+                nodes: ['Manual Trigger', 'Code Node', 'HTTP Request'],
+                concepts: 'Producer workflows generate and transmit data, enabling event-driven architectures and workflow integration.',
+                file: '1.2.2_starter_producer-workflow.json',
+                difficulty: 'intermediate',
+                module: 'triggers'
+            },
+            'scheduled-workflow': {
+                title: 'Scheduled Workflow with Logic',
+                description: 'Create time-triggered workflows with conditional logic based on business hours and schedules.',
+                objectives: [
+                    'Configure Schedule triggers with complex timing',
+                    'Add conditional logic based on time',
+                    'Run different processes during business hours',
+                    'Schedule automation for recurring tasks'
+                ],
+                steps: [
+                    { title: 'Import the Starter Workflow', content: 'Import 1.3.2_starter_scheduled-workflow.json.' },
+                    { title: 'Configure Schedule', content: 'Set trigger to run at specific intervals.' },
+                    { title: 'Add Business Hours Logic', content: 'Use IF node to check if within business hours.' },
+                    { title: 'Configure Different Paths', content: 'Set up different processing for business vs. after-hours.' },
+                    { title: 'Test the Schedule', content: 'Execute and observe conditional routing.' }
+                ],
+                nodes: ['Schedule Trigger', 'IF (Business Hours)', 'Process During Hours', 'Process After Hours'],
+                concepts: 'Scheduled workflows with conditional logic enable intelligent automation that adapts to time-based requirements.',
+                file: '1.3.2_starter_scheduled-workflow.json',
+                difficulty: 'intermediate',
+                module: 'advanced'
+            },
+            'fetch-weather': {
+                title: 'Fetch Weather Data',
+                description: 'Fetch weather data from an API, extract key information, and format it for downstream use.',
+                objectives: [
+                    'Integrate weather APIs with HTTP Request nodes',
+                    'Extract specific data points from API responses',
+                    'Handle API authentication if required',
+                    'Format weather data for display or further processing'
+                ],
+                steps: [
+                    { title: 'Import the Solution Workflow', content: 'Import 2.1.1_solution_fetch-weather.json.' },
+                    { title: 'Configure API Credentials', content: 'Set up API key or authentication if needed.' },
+                    { title: 'Execute and Fetch', content: 'Run workflow to retrieve weather data.' },
+                    { title: 'Extract Key Data', content: 'Review Edit Fields for data extraction logic.' },
+                    { title: 'Adapt for Different Locations', content: 'Modify parameters for different cities.' }
+                ],
+                nodes: ['Manual Trigger', 'HTTP Request', 'Edit Fields'],
+                concepts: 'HTTP Request nodes can fetch real-time data from APIs, enabling dynamic, data-driven workflows.',
+                file: '2.1.1_solution_fetch-weather.json',
+                difficulty: 'intermediate',
+                module: 'data-processing'
+            },
+            'js-code-flatten': {
+                title: 'JavaScript Code Flatten',
+                description: 'Use JavaScript Code nodes to flatten complex nested data structures into flat arrays.',
+                objectives: [
+                    'Write JavaScript to process JSON data',
+                    'Flatten nested arrays and objects',
+                    'Transform complex structures into simple formats',
+                    'Handle edge cases in data transformation'
+                ],
+                steps: [
+                    { title: 'Import the Starter Workflow', content: 'Import 2.2.1_starter_js-code-flatten.json.' },
+                    { title: 'Review Input Data', content: 'Examine the nested data structure.' },
+                    { title: 'Write Flattening Code', content: 'Write JavaScript to extract and flatten data.' },
+                    { title: 'Execute and Test', content: 'Run workflow and verify flattened output.' },
+                    { title: 'Optimize Code', content: 'Refactor for better performance and readability.' }
+                ],
+                nodes: ['Code Node (Input)', 'Code Node (Flatten)', 'Edit Fields'],
+                concepts: 'Code nodes provide unlimited flexibility for data transformation using JavaScript.',
+                file: '2.2.1_starter_js-code-flatten.json',
+                difficulty: 'intermediate',
+                module: 'data-processing'
+            },
+            'python-code-validate': {
+                title: 'Python Code Validate',
+                description: 'Use Python Code nodes to validate and transform data with Python expressions.',
+                objectives: [
+                    'Write Python code in n8n Code nodes',
+                    'Validate data against business rules',
+                    'Transform data using Python libraries',
+                    'Handle errors in Python code execution'
+                ],
+                steps: [
+                    { title: 'Import the Starter Workflow', content: 'Import 2.2.2_starter_python-code-validate.json.' },
+                    { title: 'Review Validation Rules', content: 'Examine the Python validation logic.' },
+                    { title: 'Execute Validation', content: 'Run workflow and check validation results.' },
+                    { title: 'Test Edge Cases', content: 'Submit invalid data to verify error handling.' },
+                    { title: 'Extend Validation', content: 'Add more validation rules as needed.' }
+                ],
+                nodes: ['Manual Trigger', 'Code Node (Python)', 'IF (Validation)'],
+                concepts: 'Python Code nodes enable data validation and transformation using familiar Python syntax.',
+                file: '2.2.2_starter_python-code-validate.json',
+                difficulty: 'intermediate',
+                module: 'data-processing'
             }
         };
 
@@ -2029,7 +2389,7 @@
             document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
             document.querySelectorAll('.module-content').forEach(content => content.classList.remove('active'));
 
-            document.querySelector(`[onclick="openModule('${moduleId}')")]`).classList.add('active');
+            document.querySelector(`.tab-button[onclick="openModule('${moduleId}')"]`).classList.add('active');
             document.getElementById(moduleId).classList.add('active');
         }
 
