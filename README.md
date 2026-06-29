@@ -11,11 +11,22 @@
 
 ---
 
-A comprehensive guide to n8n workflow automation with hands-on examples and exercises for building automated workflows using triggers, logic, APIs, and AI.
+A comprehensive guide to n8n workflow automation with 30+ hands-on examples and exercises for building automated workflows using triggers, logic, APIs, and AI.
 
 ## Overview
 
 This repository contains practical exercises and workflow examples designed to help you master n8n workflow automation. Each example demonstrates key concepts and patterns that you can apply to your own automation projects.
+
+## Interactive Dashboard
+
+Access the live interactive dashboard at: **https://bdn213npk0tq.space.minimax.io**
+
+The dashboard provides:
+- Browse all workflows by module (Getting Started, Triggers, Data Processing, Logic, AI/LLM, Advanced)
+- Filter by difficulty level (Beginner, Intermediate, Advanced)
+- Track your progress with localStorage persistence
+- Dark/Light theme toggle
+- Step-by-step instructions for each workflow
 
 ## Getting Started
 
@@ -210,6 +221,150 @@ Build weather workflows with AI analysis:
 - HTTP Request for weather API data
 - AI Agent for personalized summaries
 - Location validation and recommendations
+
+## Intermediate Workflows
+
+### 15. Webhook Validation
+
+**File:** `workflows/1.1.2_starter_webhook-validation.json`
+
+Build a workflow that validates incoming webhook data before processing:
+- Webhook Trigger for receiving HTTP requests
+- IF node for validation checks
+- Handle invalid requests gracefully
+- Process only validated payloads
+
+### 16. Nested Payload Transform
+
+**File:** `workflows/1.1.3_starter_nested-payload-transform.json`
+
+Transform deeply nested JSON into flat structures:
+- Webhook Trigger receiving nested JSON
+- Use dot notation expressions (e.g., `$json.data.user.name`)
+- Build flat data structures from complex inputs
+- Handle arrays within nested objects
+
+### 17. Consumer Workflow Pattern
+
+**File:** `workflows/1.2.1_starter_consumer-workflow.json`
+
+Build a workflow that receives data from other workflows:
+- Webhook Trigger listening for incoming data
+- Process data from producer workflows
+- Chain workflows for complex processing
+- Inter-workflow HTTP communication
+
+### 18. Producer Workflow Pattern
+
+**File:** `workflows/1.2.2_starter_producer-workflow.json`
+
+Build a workflow that sends data to external systems:
+- Manual Trigger for on-demand execution
+- Code node for data preparation
+- HTTP Request to POST data to external endpoints
+- Event-driven architecture patterns
+
+### 19. Scheduled Workflow with Logic
+
+**File:** `workflows/1.3.2_starter_scheduled-workflow.json`
+
+Create time-triggered workflows with business hours logic:
+- Schedule Trigger for recurring execution
+- IF node for time-based conditions
+- Different processing paths for business/after-hours
+- Intelligent automation based on time requirements
+
+### 20. Fetch Weather Data
+
+**File:** `workflows/2.1.1_solution_fetch-weather.json`
+
+Fetch and format weather data from APIs:
+- Manual Trigger for on-demand fetching
+- HTTP Request to weather API
+- Extract key information from responses
+- Format data for downstream processing
+
+### 21. JavaScript Code Flatten
+
+**File:** `workflows/2.2.1_starter_js-code-flatten.json`
+
+Use JavaScript to flatten complex nested structures:
+- Code node with custom JavaScript
+- Flatten nested arrays and objects
+- Transform complex structures into simple formats
+- Handle edge cases in data transformation
+
+### 22. Python Code Validate
+
+**File:** `workflows/2.2.2_starter_python-code-validate.json`
+
+Validate and transform data using Python:
+- Code node with Python code
+- Validate data against business rules
+- Transform data using Python libraries
+- Handle errors in Python execution
+
+## Advanced Workflows
+
+### 23. Error Handling Workflow
+
+**File:** `workflows/error_handling_start.json`
+
+Learn robust error handling patterns:
+- Manual Trigger to test error scenarios
+- HTTP Request that may fail
+- Error Trigger to catch and handle failures
+- Retry logic for resilient workflows
+
+### 24. Webhook Integration
+
+**File:** `workflows/webhook_integration_start.json`
+
+Build webhook-based integrations:
+- Webhook Trigger with unique endpoint URL
+- Process incoming HTTP requests
+- Switch node for routing based on type
+- Respond to webhooks in real-time
+
+### 25. API Authentication
+
+**File:** `workflows/api_authentication_start.json`
+
+Implement secure API authentication:
+- OAuth 2.0 token flow
+- Credential management in n8n
+- Token refresh handling
+- Secure external API integration
+
+### 26. Loops and Batch Processing
+
+**File:** `workflows/loops_batch_start.json`
+
+Process multiple items efficiently:
+- Generate sample data with Code node
+- Process items in loops
+- Batch operations for scalability
+- Aggregate results from iterations
+
+### 27. Schedule Automation
+
+**File:** `workflows/schedule_automation_start.json`
+
+Create recurring automation workflows:
+- Schedule Trigger with configurable intervals
+- Fetch data on a schedule
+- Aggregate data over time periods
+- Automated reporting workflows
+
+### 28. File Operations
+
+**File:** `workflows/file_operations_start.json`
+
+Read, transform, and write files:
+- Read Binary File for file input
+- Code node for data transformation
+- Write Binary File for output
+- Data pipeline workflows
 
 ## Key Concepts
 
