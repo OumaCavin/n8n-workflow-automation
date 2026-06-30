@@ -1,0 +1,186 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    name: Run Test Suite
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Run tests
+        run: npm test
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: |
+            test-output/
+          retention-days: 7
+
+  validate-workflows:
+    name: Validate Workflow JSON Files
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Validate workflow files
+        run: |
+          echo "Validating workflow JSON files..."
+          node -e "
+            const fs = require('fs');
+            const path = require('path');
+            const workflowsDir = './workflows';
+            const files = fs.readdirSync(workflowsDir).filter(f => f.endsWith('.json'));
+            console.log('Found ' + files.length + ' workflow files');
+
+            let validCount = 0;
+            let invalidCount = 0;
+
+            files.forEach(file => {
+              try {
+                const content = fs.readFileSync(path.join(workflowsDir, file), 'utf-8');
+                const workflow = JSON.parse(content);
+
+                // Check for required fields
+                if (!workflow.name || !workflow.nodes) {
+                  console.error('Missing required fields in: ' + file);
+                  invalidCount++;
+                  return;
+                }
+
+                // Check for metadata
+                if (!workflow.tags || !workflow.difficulty) {
+                  console.warn('Missing metadata in: ' + file);
+                }
+
+                validCount++;
+              } catch (err) {
+                console.error('Invalid JSON in: ' + file + ' - ' + err.message);
+                invalidCount++;
+              }
+            });
+
+            console.log('Valid: ' + validCount + ', Invalid: ' + invalidCount);
+
+            if (invalidCount > 0) {
+              process.exit(1);
+            }
+          "
+
+  validate-dashboard:
+    name: Validate Dashboard HTML
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate dashboard structure
+        run: |
+          echo "Validating dashboard.html structure..."
+          node -e "
+            const fs = require('fs');
+            const content = fs.readFileSync('./dashboard.html', 'utf-8');
+
+            // Check for required functions
+            const requiredFunctions = [
+              'toggleComplete',
+              'updateProgress',
+              'filterWorkflows',
+              'openModule',
+              'openWorkflowModal',
+              'showToast',
+              'toggleTheme',
+              'downloadWorkflow'
+            ];
+
+            let missing = [];
+            requiredFunctions.forEach(fn => {
+              if (!content.includes('function ' + fn)) {
+                missing.push(fn);
+              }
+            });
+
+            if (missing.length > 0) {
+              console.error('Missing functions: ' + missing.join(', '));
+              process.exit(1);
+            }
+
+            // Check for workflow cards
+            const cardCount = (content.match(/data-workflow-id=/g) || []).length;
+            console.log('Found ' + cardCount + ' workflow cards in dashboard');
+
+            // Check for module tabs
+            const modules = ['getting-started', 'triggers', 'data-processing', 'logic-conditions', 'ai-llm', 'advanced'];
+            modules.forEach(mod => {
+              if (!content.includes('id=\"' + mod + '\"')) {
+                console.error('Missing module: ' + mod);
+                process.exit(1);
+              }
+            });
+
+            console.log('Dashboard validation passed!');
+          "
+
+  deploy-preview:
+    name: Deploy Preview
+    runs-on: ubuntu-latest
+    needs: [test, validate-workflows, validate-dashboard]
+    if: github.event_name == 'pull_request'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v4
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: './dist'
+
+  summary:
+    name: Build Summary
+    runs-on: ubuntu-latest
+    needs: [test, validate-workflows, validate-dashboard]
+    if: always()
+
+    steps:
+      - name: Summary
+        run: |
+          echo "## CI/CD Build Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "- Tests: ${{ needs.test.result }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Workflow Validation: ${{ needs.validate-workflows.result }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Dashboard Validation: ${{ needs.validate-dashboard.result }}" >> $GITHUB_STEP_SUMMARY
