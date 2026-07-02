@@ -1,0 +1,89 @@
+{
+  "name": "Multi-Source Merge Pattern",
+  "nodes": [
+    {
+      "parameters": {
+        "jsCode": "// Simulate fetching leads from website form\nreturn {\n  json: {\n    source: 'website',\n    leads: [\n      { name: 'Alice Johnson', email: 'alice@example.com', interest: 'Enterprise' },\n      { name: 'Bob Smith', email: 'bob@example.com', interest: 'Professional' }\n    ]\n  }\n};"
+      },
+      "id": "code-leads-website",
+      "name": "Fetch Website Leads",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [250, 150]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Simulate fetching leads from social media\nreturn {\n  json: {\n    source: 'social',\n    leads: [\n      { name: 'Carol White', email: 'carol@example.com', interest: 'Starter' },\n      { name: 'David Brown', email: 'david@example.com', interest: 'Professional' }\n    ]\n  }\n};"
+      },
+      "id": "code-leads-social",
+      "name": "Fetch Social Leads",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [250, 400]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Simulate fetching leads from referral program\nreturn {\n  json: {\n    source: 'referral',\n    leads: [\n      { name: 'Emma Davis', email: 'emma@example.com', interest: 'Enterprise' }\n    ]\n  }\n};"
+      },
+      "id": "code-leads-referral",
+      "name": "Fetch Referral Leads",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [250, 650]
+    },
+    {
+      "parameters": {
+        "mode": "waitForAll",
+        "mergeType": "union",
+        "uniqueKey": "={{ $json.email }}",
+        "options": {}
+      },
+      "id": "merge-leads",
+      "name": "Merge All Leads",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 2.1,
+      "position": [690, 400]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Deduplicate and enrich leads\nconst items = $input.all();\nconst seen = new Set();\nconst uniqueLeads = [];\n\nitems.forEach(item => {\n  const lead = item.json;\n  if (!seen.has(lead.email)) {\n    seen.add(lead.email);\n    // Add enrichment\n    uniqueLeads.push({\n      ...lead,\n      score: lead.interest === 'Enterprise' ? 100 : lead.interest === 'Professional' ? 50 : 25,\n      qualified: lead.interest === 'Enterprise',\n      importedAt: new Date().toISOString()\n    });\n  }\n});\n\nreturn uniqueLeads.map(lead => ({ json: lead }));"
+      },
+      "id": "code-deduplicate",
+      "name": "Deduplicate and Score",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [910, 400]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Classify leads by score\nconst leads = $input.all().map(i => i.json);\nconst qualified = leads.filter(l => l.qualified);\nconst unqualified = leads.filter(l => !l.qualified);\n\nreturn [\n  ...qualified.map(l => ({ json: { ...l, category: 'high_priority' } })),\n  ...unqualified.map(l => ({ json: { ...l, category: 'follow_up' } }))\n];"
+      },
+      "id": "code-classify",
+      "name": "Classify Leads",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1130, 400]
+    }
+  ],
+  "connections": {
+    "Fetch Website Leads": {
+      "main": [[{"node": "Merge All Leads", "type": "main", "index": 0}]]
+    },
+    "Fetch Social Leads": {
+      "main": [[{"node": "Merge All Leads", "type": "main", "index": 1}]]
+    },
+    "Fetch Referral Leads": {
+      "main": [[{"node": "Merge All Leads", "type": "main", "index": 0}]]
+    },
+    "Merge All Leads": {
+      "main": [[{"node": "Deduplicate and Score", "type": "main", "index": 0}]]
+    },
+    "Deduplicate and Score": {
+      "main": [[{"node": "Classify Leads", "type": "main", "index": 0}]]
+    }
+  },
+  "settings": {},
+  "tags": ["logic", "merge", "deduplication", "lead-management"],
+  "difficulty": "advanced",
+  "description": "Learn to merge data from multiple sources and deduplicate records"
+}

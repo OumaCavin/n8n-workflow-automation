@@ -1,0 +1,110 @@
+{
+  "name": "Wait and Delay Pattern",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger-wait",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Generate a task with deadline\nconst now = new Date();\nconst deadline = new Date(now.getTime() + 24 * 60 * 60 * 1000); // 24 hours from now\n\nreturn {\n  json: {\n    taskId: 'TASK-' + Math.floor(Math.random() * 10000),\n    title: 'Review document',\n    assignedTo: 'team@company.com',\n    priority: ['low', 'medium', 'high'][Math.floor(Math.random() * 3)],\n    createdAt: now.toISOString(),\n    deadline: deadline.toISOString(),\n    status: 'pending'\n  }\n};"
+      },
+      "id": "code-create-task",
+      "name": "Create Task",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [470, 300]
+    },
+    {
+      "parameters": {
+        "amount": 1,
+        "unit": "hours"
+      },
+      "id": "wait-initial",
+      "name": "Wait Before Reminder",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [690, 300]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "reminderType",
+              "value": "=First Reminder"
+            },
+            {
+              "name": "message",
+              "value": "=Task deadline approaching in 23 hours"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "edit-reminder-1",
+      "name": "Send First Reminder",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3,
+      "position": [910, 300]
+    },
+    {
+      "parameters": {
+        "amount": 12,
+        "unit": "hours"
+      },
+      "id": "wait-second",
+      "name": "Wait for Final Notice",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [1130, 300]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "reminderType",
+              "value": "=Final Reminder"
+            },
+            {
+              "name": "message",
+              "value": "=Task deadline is in 1 hour - URGENT"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "edit-reminder-2",
+      "name": "Send Final Reminder",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3,
+      "position": [1350, 300]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [[{"node": "Create Task", "type": "main", "index": 0}]]
+    },
+    "Create Task": {
+      "main": [[{"node": "Wait Before Reminder", "type": "main", "index": 0}]]
+    },
+    "Wait Before Reminder": {
+      "main": [[{"node": "Send First Reminder", "type": "main", "index": 0}]]
+    },
+    "Send First Reminder": {
+      "main": [[{"node": "Wait for Final Notice", "type": "main", "index": 0}]]
+    },
+    "Wait for Final Notice": {
+      "main": [[{"node": "Send Final Reminder", "type": "main", "index": 0}]]
+    }
+  },
+  "settings": {},
+  "tags": ["logic", "wait", "delay", "reminders", "scheduling"],
+  "difficulty": "intermediate",
+  "description": "Learn to use Wait nodes for delayed task reminders and follow-ups"
+}

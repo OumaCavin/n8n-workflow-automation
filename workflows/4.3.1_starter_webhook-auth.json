@@ -1,0 +1,109 @@
+{
+  "name": "Webhook Authentication Handler",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "secure-webhook",
+        "respondWith": "json",
+        "responseCode": 200,
+        "options": {}
+      },
+      "id": "webhook-trigger-auth",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [250, 300],
+      "webhookId": "secure-webhook-handler"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extract and validate API key from headers\nconst headers = $input.first().json.headers || {};\nconst apiKey = headers['x-api-key'] || headers['authorization']?.replace('Bearer ', '');\n\n// Valid API keys for demo (in production, use a database)\nconst validKeys = ['demo-key-001', 'demo-key-002', 'test-key-123'];\n\nreturn {\n  json: {\n    apiKey: apiKey,\n    isValid: validKeys.includes(apiKey),\n    timestamp: new Date().toISOString(),\n    ipAddress: headers['x-forwarded-for'] || 'unknown'\n  }\n};"
+      },
+      "id": "code-validate-auth",
+      "name": "Validate API Key",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [470, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "condition-valid",
+              "leftValue": "={{ $json.isValid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if-auth-check",
+      "name": "Check Authentication",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [690, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Process authenticated request\nconst data = $input.first().json;\nconst payload = data.body || {};\n\n// Process and return success response\nreturn {\n  json: {\n    success: true,\n    message: 'Request authenticated and processed',\n    requestId: 'REQ-' + Math.floor(Math.random() * 1000000),\n    processedAt: new Date().toISOString(),\n    data: {\n      received: payload,\n      customerId: payload.customerId || 'N/A'\n    }\n  }\n};"
+      },
+      "id": "code-process-request",
+      "name": "Process Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [910, 200]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Return unauthorized response\nreturn {\n  json: {\n    success: false,\n    error: 'Unauthorized',\n    message: 'Invalid or missing API key',\n    timestamp: new Date().toISOString()\n  }\n};"
+      },
+      "id": "code-unauthorized",
+      "name": "Return Unauthorized",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [910, 450]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Log the request attempt for security audit\nconst data = $input.first().json;\n\nreturn {\n  json: {\n    event: 'auth_attempt',\n    apiKeyPrefix: data.apiKey?.substring(0, 4) + '****',\n    ipAddress: data.ipAddress,\n    success: false,\n    timestamp: data.timestamp\n  }\n};"
+      },
+      "id": "code-log-attempt",
+      "name": "Log Security Event",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1130, 450]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [[{"node": "Validate API Key", "type": "main", "index": 0}]]
+    },
+    "Validate API Key": {
+      "main": [[{"node": "Check Authentication", "type": "main", "index": 0}]]
+    },
+    "Check Authentication": {
+      "main": [
+        [{"node": "Process Request", "type": "main", "index": 0}],
+        [{"node": "Return Unauthorized", "type": "main", "index": 0}]
+      ]
+    },
+    "Return Unauthorized": {
+      "main": [[{"node": "Log Security Event", "type": "main", "index": 0}]]
+    }
+  },
+  "settings": {},
+  "tags": ["advanced", "webhook", "authentication", "security", "api"],
+  "difficulty": "advanced",
+  "description": "Build a secure webhook handler with API key authentication and audit logging"
+}

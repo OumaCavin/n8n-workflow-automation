@@ -1,0 +1,71 @@
+{
+  "name": "Advanced JSON Transformation",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger-transform",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Generate complex nested API response\nreturn {\n  json: {\n    responseId: 'RES-' + Math.floor(Math.random() * 100000),\n    timestamp: new Date().toISOString(),\n    data: {\n      users: [\n        {\n          id: 1,\n          name: 'John Doe',\n          email: 'john@example.com',\n          orders: [\n            { orderId: 'ORD-001', amount: 99.99, items: ['Widget A', 'Widget B'] },\n            { orderId: 'ORD-002', amount: 149.99, items: ['Gadget X'] }\n          ]\n        },\n        {\n          id: 2,\n          name: 'Jane Smith',\n          email: 'jane@example.com',\n          orders: [\n            { orderId: 'ORD-003', amount: 299.99, items: ['Premium Bundle'] }\n          ]\n        }\n      ],\n      metadata: {\n        totalUsers: 2,\n        totalOrders: 3,\n        currency: 'USD'\n      }\n    }\n  }\n};"
+      },
+      "id": "code-source-data",
+      "name": "Fetch Source Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [470, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Transform nested structure to flat summary\nconst data = $input.first().json.data;\nconst summary = [];\n\ndata.users.forEach(user => {\n  user.orders.forEach(order => {\n    summary.push({\n      userId: user.id,\n      userName: user.name,\n      userEmail: user.email,\n      orderId: order.orderId,\n      orderAmount: order.amount,\n      itemCount: order.items.length,\n      items: order.items.join(', '),\n      currency: data.metadata.currency\n    });\n  });\n});\n\nreturn summary.map(s => ({ json: s }));"
+      },
+      "id": "code-flatten-data",
+      "name": "Flatten to Summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [690, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Calculate aggregations\nconst orders = $input.all().map(i => i.json);\n\nconst summary = {\n  totalOrders: orders.length,\n  totalRevenue: orders.reduce((sum, o) => sum + o.orderAmount, 0),\n  averageOrderValue: orders.reduce((sum, o) => sum + o.orderAmount, 0) / orders.length,\n  totalItems: orders.reduce((sum, o) => sum + o.itemCount, 0),\n  uniqueCustomers: [...new Set(orders.map(o => o.userId))].length,\n  topCustomer: orders.reduce((top, o) => \n    !top || o.orderAmount > top.orderAmount ? o : top, null)?.userName\n};\n\nreturn { json: summary };"
+      },
+      "id": "code-aggregate",
+      "name": "Calculate Aggregations",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [910, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Format for export\nconst input = $input.first().json;\nconst orders = $input.all();\n\nreturn {\n  json: {\n    reportGenerated: new Date().toISOString(),\n    summary: input,\n    orders: orders.map(o => o.json),\n    exportFormat: 'summary-with-details',\n    version: '1.0'\n  }\n};"
+      },
+      "id": "code-format-export",
+      "name": "Format for Export",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1130, 300]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [[{"node": "Fetch Source Data", "type": "main", "index": 0}]]
+    },
+    "Fetch Source Data": {
+      "main": [[{"node": "Flatten to Summary", "type": "main", "index": 0}]]
+    },
+    "Flatten to Summary": {
+      "main": [[{"node": "Calculate Aggregations", "type": "main", "index": 0}]]
+    },
+    "Calculate Aggregations": {
+      "main": [[{"node": "Format for Export", "type": "main", "index": 0}]]
+    }
+  },
+  "settings": {},
+  "tags": ["advanced", "data-transformation", "aggregation", "json", "code"],
+  "difficulty": "advanced",
+  "description": "Transform complex nested JSON into flat structures with aggregations"
+}

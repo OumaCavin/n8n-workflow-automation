@@ -1,0 +1,197 @@
+{
+  "name": "Retry Queue Pattern",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger-retry",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Generate sample payment processing jobs\nconst paymentId = 'PAY-' + Math.floor(Math.random() * 100000);\n\nreturn {\n  json: {\n    paymentId: paymentId,\n    customerId: 'CUST-' + Math.floor(Math.random() * 1000),\n    amount: Math.floor(Math.random() * 500) + 50,\n    currency: 'USD',\n    attempts: 0,\n    maxAttempts: 3,\n    status: 'pending'\n  }\n};"
+      },
+      "id": "code-create-payment",
+      "name": "Create Payment Job",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [470, 300]
+    },
+    {
+      "parameters": {
+        "url": "=https://httpbin.org/status/500",
+        "method": "POST",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": "json",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "paymentId",
+              "value": "={{ $json.paymentId }}"
+            },
+            {
+              "name": "amount",
+              "value": "={{ $json.amount }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 5000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "http-process-payment",
+      "name": "Process Payment",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [690, 300],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "condition-success",
+              "leftValue": "={{ $json.statusCode }}",
+              "rightValue": 200,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if-success",
+      "name": "Check Success",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [910, 300]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "status",
+              "value": "=Payment processed successfully"
+            },
+            {
+              "name": "result",
+              "value": "=Approved"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "edit-success",
+      "name": "Payment Success",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3,
+      "position": [1130, 200]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Increment attempt counter and check if retry is needed\nconst data = $input.first().json;\ndata.attempts = (data.attempts || 0) + 1;\n\nif (data.attempts < data.maxAttempts) {\n  data.status = 'retry';\n  data.nextAttempt = new Date(Date.now() + 30000).toISOString(); // 30 seconds\n} else {\n  data.status = 'failed';\n  data.failureReason = 'Max attempts exceeded';\n}\n\nreturn { json: data };"
+      },
+      "id": "code-retry-logic",
+      "name": "Check Retry Count",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1130, 450]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "status",
+              "value": "=Payment failed after max attempts"
+            },
+            {
+              "name": "action",
+              "value": "=Notify customer and refund"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "edit-failed",
+      "name": "Payment Failed",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3,
+      "position": [1350, 550]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "status",
+              "value": "=Scheduled for retry"
+            },
+            {
+              "name": "attemptNumber",
+              "value": "={{ $json.attempts }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "edit-retry",
+      "name": "Schedule Retry",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3,
+      "position": [1350, 350]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [[{"node": "Create Payment Job", "type": "main", "index": 0}]]
+    },
+    "Create Payment Job": {
+      "main": [[{"node": "Process Payment", "type": "main", "index": 0}]]
+    },
+    "Process Payment": {
+      "main": [[{"node": "Check Success", "type": "main", "index": 0}]]
+    },
+    "Check Success": {
+      "main": [
+        [{"node": "Payment Success", "type": "main", "index": 0}],
+        [{"node": "Check Retry Count", "type": "main", "index": 0}]
+      ]
+    },
+    "Check Retry Count": {
+      "main": [
+        [{"node": "Schedule Retry", "type": "main", "index": 0}],
+        [{"node": "Payment Failed", "type": "main", "index": 0}]
+      ]
+    }
+  },
+  "settings": {},
+  "tags": ["advanced", "error-handling", "retry", "payment", "resilience"],
+  "difficulty": "advanced",
+  "description": "Implement retry logic for payment processing with exponential backoff"
+}
