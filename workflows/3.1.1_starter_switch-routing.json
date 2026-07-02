@@ -1,0 +1,215 @@
+{
+  "name": "Switch Routing Pattern",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger-switch",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Generate sample order data\nconst orderStatuses = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'];\nconst randomStatus = orderStatuses[Math.floor(Math.random() * orderStatuses.length)];\n\nreturn {\n  json: {\n    orderId: 'ORD-' + Math.floor(Math.random() * 10000),\n    customerName: 'Customer ' + Math.floor(Math.random() * 100),\n    amount: Math.floor(Math.random() * 1000) + 50,\n    status: randomStatus,\n    createdAt: new Date().toISOString()\n  }\n};"
+      },
+      "id": "code-generate-order",
+      "name": "Generate Sample Order",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [470, 300]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "rules": {
+            "conditions": {
+              "options": {
+                "caseSensitive": true,
+                "leftValue": "",
+                "typeValidation": "strict"
+              },
+              "conditions": [
+                {
+                  "id": "rule-status-pending",
+                  "leftValue": "={{ $json.status }}",
+                  "rightValue": "pending",
+                  "operator": {
+                    "type": "string",
+                    "operation": "equals"
+                  }
+                },
+                {
+                  "id": "rule-status-processing",
+                  "leftValue": "={{ $json.status }}",
+                  "rightValue": "processing",
+                  "operator": {
+                    "type": "string",
+                    "operation": "equals"
+                  }
+                },
+                {
+                  "id": "rule-status-shipped",
+                  "leftValue": "={{ $json.status }}",
+                  "rightValue": "shipped",
+                  "operator": {
+                    "type": "string",
+                    "operation": "equals"
+                  }
+                },
+                {
+                  "id": "rule-status-delivered",
+                  "leftValue": "={{ $json.status }}",
+                  "rightValue": "delivered",
+                  "operator": {
+                    "type": "string",
+                    "operation": "equals"
+                  }
+                }
+              ],
+              "combinator": "or"
+            },
+            "type": "expression"
+          }
+        },
+        "fallbackOutputs": ["cancelled"]
+      },
+      "id": "switch-status",
+      "name": "Route by Status",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 2,
+      "position": [690, 300]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "action",
+              "value": "=Send payment reminder"
+            },
+            {
+              "name": "nextStep",
+              "value": "=Awaiting payment processing"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "edit-pending",
+      "name": "Handle Pending",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3,
+      "position": [510, 100]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "action",
+              "value": "=Start fulfillment"
+            },
+            {
+              "name": "nextStep",
+              "value": "=Preparing shipment"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "edit-processing",
+      "name": "Handle Processing",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3,
+      "position": [510, 250]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "action",
+              "value": "=Send tracking info"
+            },
+            {
+              "name": "nextStep",
+              "value": "=In transit"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "edit-shipped",
+      "name": "Handle Shipped",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3,
+      "position": [510, 400]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "action",
+              "value": "=Send delivery confirmation"
+            },
+            {
+              "name": "nextStep",
+              "value": "=Order complete"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "edit-delivered",
+      "name": "Handle Delivered",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3,
+      "position": [510, 550]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "action",
+              "value": "=Initiate refund process"
+            },
+            {
+              "name": "nextStep",
+              "value": "=Refund pending"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "edit-cancelled",
+      "name": "Handle Cancelled",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3,
+      "position": [510, 700]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [[{"node": "Generate Sample Order", "type": "main", "index": 0}]]
+    },
+    "Generate Sample Order": {
+      "main": [[{"node": "Route by Status", "type": "main", "index": 0}]]
+    },
+    "Route by Status": {
+      "main": [
+        [{"node": "Handle Pending", "type": "main", "index": 0}],
+        [{"node": "Handle Processing", "type": "main", "index": 0}],
+        [{"node": "Handle Shipped", "type": "main", "index": 0}],
+        [{"node": "Handle Delivered", "type": "main", "index": 0}],
+        [{"node": "Handle Cancelled", "type": "main", "index": 0}]
+      ]
+    }
+  },
+  "settings": {},
+  "tags": ["logic", "switch", "routing", "conditions"],
+  "difficulty": "intermediate",
+  "description": "Learn to use the Switch node for conditional routing based on order status"
+}

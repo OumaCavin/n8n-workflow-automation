@@ -856,7 +856,7 @@
 
         <div class="stats-grid">
             <div class="stat-card">
-                <div class="stat-number" id="totalWorkflows">30</div>
+                <div class="stat-number" id="totalWorkflows">36</div>
                 <div class="stat-label">Total Workflows</div>
             </div>
             <div class="stat-card">
@@ -1252,6 +1252,75 @@
                         <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('nested_data_start')">Download</button>
                     </div>
                 </div>
+
+                <div class="workflow-card" data-workflow-id="switch-routing" onclick="openWorkflowModal('switch-routing')" data-difficulty="intermediate" role="article" aria-label="Switch Routing Pattern workflow">
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('switch-routing')" title="Mark as completed">
+                            <span>&#10003;</span>
+                        </div>
+                    </div>
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">S</div>
+                        <span class="difficulty-badge difficulty-intermediate">Intermediate</span>
+                    </div>
+                    <h3 class="workflow-card-title">Switch Routing Pattern</h3>
+                    <p class="workflow-card-description">Learn to use the Switch node for conditional routing based on order status and other criteria.</p>
+                    <div class="workflow-tags">
+                        <span class="tag processing">Switch Node</span>
+                        <span class="tag processing">Conditional Routing</span>
+                        <span class="tag processing">Code Node</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('3.1.1_starter_switch-routing')">Download</button>
+                    </div>
+                </div>
+
+                <div class="workflow-card" data-workflow-id="wait-delay" onclick="openWorkflowModal('wait-delay')" data-difficulty="intermediate" role="article" aria-label="Wait and Delay Pattern workflow">
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('wait-delay')" title="Mark as completed">
+                            <span>&#10003;</span>
+                        </div>
+                    </div>
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">W</div>
+                        <span class="difficulty-badge difficulty-intermediate">Intermediate</span>
+                    </div>
+                    <h3 class="workflow-card-title">Wait and Delay Pattern</h3>
+                    <p class="workflow-card-description">Learn to use Wait nodes for delayed task reminders, follow-ups, and scheduled notifications.</p>
+                    <div class="workflow-tags">
+                        <span class="tag trigger">Wait Node</span>
+                        <span class="tag processing">Scheduling</span>
+                        <span class="tag processing">Reminders</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('3.2.1_starter_wait-delay')">Download</button>
+                    </div>
+                </div>
+
+                <div class="workflow-card" data-workflow-id="multi-source-merge" onclick="openWorkflowModal('multi-source-merge')" data-difficulty="advanced" role="article" aria-label="Multi-Source Merge Pattern workflow">
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('multi-source-merge')" title="Mark as completed">
+                            <span>&#10003;</span>
+                        </div>
+                    </div>
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">M</div>
+                        <span class="difficulty-badge difficulty-advanced">Advanced</span>
+                    </div>
+                    <h3 class="workflow-card-title">Multi-Source Merge Pattern</h3>
+                    <p class="workflow-card-description">Merge data from multiple sources, deduplicate records, and score leads by priority.</p>
+                    <div class="workflow-tags">
+                        <span class="tag processing">Merge Node</span>
+                        <span class="tag processing">Deduplication</span>
+                        <span class="tag processing">Lead Scoring</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('3.3.1_starter_multi-source-merge')">Download</button>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -1557,6 +1626,75 @@
                     <div class="workflow-card-actions">
                         <button class="btn btn-primary">Start Exercise</button>
                         <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('file_operations_start')">Download</button>
+                    </div>
+                </div>
+
+                <div class="workflow-card" data-workflow-id="retry-queue" onclick="openWorkflowModal('retry-queue')" data-difficulty="advanced" role="article" aria-label="Retry Queue Pattern workflow">
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('retry-queue')" title="Mark as completed">
+                            <span>&#10003;</span>
+                        </div>
+                    </div>
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">R</div>
+                        <span class="difficulty-badge difficulty-advanced">Advanced</span>
+                    </div>
+                    <h3 class="workflow-card-title">Retry Queue Pattern</h3>
+                    <p class="workflow-card-description">Implement retry logic for payment processing with exponential backoff and failure handling.</p>
+                    <div class="workflow-tags">
+                        <span class="tag processing">Error Handling</span>
+                        <span class="tag processing">Retry Logic</span>
+                        <span class="tag api">HTTP Request</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('4.1.1_solution_retry-queue')">Download</button>
+                    </div>
+                </div>
+
+                <div class="workflow-card" data-workflow-id="json-transform" onclick="openWorkflowModal('json-transform')" data-difficulty="advanced" role="article" aria-label="Advanced JSON Transformation workflow">
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('json-transform')" title="Mark as completed">
+                            <span>&#10003;</span>
+                        </div>
+                    </div>
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">J</div>
+                        <span class="difficulty-badge difficulty-advanced">Advanced</span>
+                    </div>
+                    <h3 class="workflow-card-title">Advanced JSON Transformation</h3>
+                    <p class="workflow-card-description">Transform complex nested JSON into flat structures with aggregations and calculated summaries.</p>
+                    <div class="workflow-tags">
+                        <span class="tag processing">Code Node</span>
+                        <span class="tag processing">Data Transform</span>
+                        <span class="tag processing">Aggregation</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('4.2.1_starter_json-transform')">Download</button>
+                    </div>
+                </div>
+
+                <div class="workflow-card" data-workflow-id="webhook-auth" onclick="openWorkflowModal('webhook-auth')" data-difficulty="advanced" role="article" aria-label="Webhook Authentication Handler workflow">
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('webhook-auth')" title="Mark as completed">
+                            <span>&#10003;</span>
+                        </div>
+                    </div>
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">A</div>
+                        <span class="difficulty-badge difficulty-advanced">Advanced</span>
+                    </div>
+                    <h3 class="workflow-card-title">Webhook Authentication Handler</h3>
+                    <p class="workflow-card-description">Build secure webhook handlers with API key authentication and security audit logging.</p>
+                    <div class="workflow-tags">
+                        <span class="tag trigger">Webhook</span>
+                        <span class="tag processing">Authentication</span>
+                        <span class="tag processing">Security</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('4.3.1_starter_webhook-auth')">Download</button>
                     </div>
                 </div>
             </div>
@@ -2229,6 +2367,146 @@
                 file: '2.2.2_starter_python-code-validate.json',
                 difficulty: 'intermediate',
                 module: 'data-processing'
+            },
+            'switch-routing': {
+                title: 'Switch Routing Pattern',
+                description: 'Learn to use the Switch node for conditional routing based on order status and other criteria.',
+                objectives: [
+                    'Master the Switch node for multi-branch routing',
+                    'Configure conditions based on data values',
+                    'Route orders to appropriate processing paths',
+                    'Handle default cases when no conditions match'
+                ],
+                steps: [
+                    { title: 'Import the Starter Workflow', content: 'Import 3.1.1_starter_switch-routing.json. Manual Trigger generates sample orders.' },
+                    { title: 'Examine Order Data', content: 'Review the Code node output showing order status, amount, and customer data.' },
+                    { title: 'Add Switch Node', content: 'Connect Manual Trigger to a Switch node after the data generation.' },
+                    { title: 'Configure Routing Rules', content: 'Set up conditions: pending -> pending-queue, processing -> processor, completed -> completed-list.' },
+                    { title: 'Connect Output Branches', content: 'Connect each Switch output to appropriate processing nodes.' },
+                    { title: 'Execute and Verify', content: 'Run workflow multiple times with different order statuses to verify routing.' }
+                ],
+                nodes: ['Manual Trigger', 'Code Node (Generate Order)', 'Switch (Route by Status)', 'Process Pending', 'Process Orders', 'Archive Completed'],
+                concepts: 'The Switch node evaluates conditions and routes data to different branches, enabling parallel processing paths based on data values.',
+                file: '3.1.1_starter_switch-routing.json',
+                difficulty: 'intermediate',
+                module: 'logic-conditions'
+            },
+            'wait-delay': {
+                title: 'Wait and Delay Pattern',
+                description: 'Learn to use Wait nodes for delayed task reminders, follow-ups, and scheduled notifications.',
+                objectives: [
+                    'Understand the Wait node functionality',
+                    'Create time-based delay workflows',
+                    'Build reminder and follow-up systems',
+                    'Use Wait nodes for scheduled notifications'
+                ],
+                steps: [
+                    { title: 'Import the Starter Workflow', content: 'Import 3.2.1_starter_wait-delay.json. Manual Trigger creates task with deadline.' },
+                    { title: 'Examine Task Data', content: 'Review the Code node that generates sample tasks with deadlines.' },
+                    { title: 'Add First Wait Node', content: 'Connect to Wait node set for 1 hour delay before first reminder.' },
+                    { title: 'Add First Reminder', content: 'Add Edit Fields node to set reminder message for initial follow-up.' },
+                    { title: 'Add Second Wait Node', content: 'Add another Wait node for 12-hour delay before final notice.' },
+                    { title: 'Add Final Reminder', content: 'Configure urgent reminder message for final notification.' },
+                    { title: 'Execute and Observe Delays', content: 'Test workflow to observe the timed delay behavior.' }
+                ],
+                nodes: ['Manual Trigger', 'Code Node (Create Task)', 'Wait Node (1 hour)', 'Edit Fields (First Reminder)', 'Wait Node (12 hours)', 'Edit Fields (Final Reminder)'],
+                concepts: 'Wait nodes pause workflow execution for specified durations, enabling time-based automation like reminders and follow-ups.',
+                file: '3.2.1_starter_wait-delay.json',
+                difficulty: 'intermediate',
+                module: 'logic-conditions'
+            },
+            'multi-source-merge': {
+                title: 'Multi-Source Merge Pattern',
+                description: 'Merge data from multiple sources, deduplicate records, and score leads by priority.',
+                objectives: [
+                    'Fetch data from multiple independent sources in parallel',
+                    'Use the Merge node to combine parallel data streams',
+                    'Implement deduplication logic to remove duplicates',
+                    'Score and classify records based on attributes'
+                ],
+                steps: [
+                    { title: 'Import the Starter Workflow', content: 'Import 3.3.1_starter_multi-source-merge.json. Three parallel branches fetch from different sources.' },
+                    { title: 'Examine Data Sources', content: 'Review Code nodes simulating website, social media, and referral leads.' },
+                    { title: 'Connect to Merge Node', content: 'Connect all three sources to the Merge node in waitForAll mode.' },
+                    { title: 'Configure Deduplication', content: 'Set uniqueKey to email field to identify duplicate leads.' },
+                    { title: 'Add Scoring Logic', content: 'Write Code to score leads by interest level (Enterprise=100, Professional=50, Starter=25).' },
+                    { title: 'Execute and Verify', content: 'Run workflow to see deduplicated, scored leads output.' }
+                ],
+                nodes: ['Code Node (Website)', 'Code Node (Social)', 'Code Node (Referral)', 'Merge Node', 'Code Node (Deduplicate & Score)', 'Classify Leads'],
+                concepts: 'Merging multiple sources requires careful deduplication to avoid duplicate records. Scoring enables prioritization of high-value leads.',
+                file: '3.3.1_starter_multi-source-merge.json',
+                difficulty: 'advanced',
+                module: 'logic-conditions'
+            },
+            'retry-queue': {
+                title: 'Retry Queue Pattern',
+                description: 'Implement retry logic for payment processing with exponential backoff and failure handling.',
+                objectives: [
+                    'Implement automatic retry logic for failing operations',
+                    'Track attempt counts for each job',
+                    'Handle permanent failures after max retries',
+                    'Build resilient payment processing workflows'
+                ],
+                steps: [
+                    { title: 'Import the Starter Workflow', content: 'Import 4.1.1_solution_retry-queue.json. Manual Trigger creates payment jobs.' },
+                    { title: 'Examine Payment Processing', content: 'Review the HTTP Request node that simulates payment API calls.' },
+                    { title: 'Check Success Condition', content: 'Use IF node to check if statusCode equals 200 for success.' },
+                    { title: 'Add Retry Logic', content: 'Configure Code node to increment attempts and schedule retry if under max.' },
+                    { title: 'Handle Permanent Failure', content: 'Set up notification and refund process for max attempt exceeded.' },
+                    { title: 'Execute and Test', content: 'Run workflow multiple times to observe retry behavior.' }
+                ],
+                nodes: ['Manual Trigger', 'Code Node (Create Payment)', 'HTTP Request (Process)', 'IF (Check Success)', 'Code Node (Retry Logic)', 'Payment Success', 'Payment Failed'],
+                concepts: 'Retry patterns improve reliability by automatically retrying failed operations. Tracking attempts prevents infinite loops.',
+                file: '4.1.1_solution_retry-queue.json',
+                difficulty: 'advanced',
+                module: 'advanced'
+            },
+            'json-transform': {
+                title: 'Advanced JSON Transformation',
+                description: 'Transform complex nested JSON into flat structures with aggregations and calculated summaries.',
+                objectives: [
+                    'Flatten deeply nested JSON structures',
+                    'Use JavaScript for complex data transformations',
+                    'Calculate aggregations from transformed data',
+                    'Format data for export and reporting'
+                ],
+                steps: [
+                    { title: 'Import the Starter Workflow', content: 'Import 4.2.1_starter_json-transform.json. Code node generates complex nested API response.' },
+                    { title: 'Examine Nested Data', content: 'Review the sample data with users, orders, and metadata structure.' },
+                    { title: 'Flatten to Summary', content: 'Write Code to iterate users and orders, creating flat summary records.' },
+                    { title: 'Calculate Aggregations', content: 'Use Code node to compute totalOrders, totalRevenue, averageOrderValue.' },
+                    { title: 'Format for Export', content: 'Configure final node to structure output as report-ready format.' },
+                    { title: 'Execute and Review', content: 'Run workflow to see flat transformed data with calculated summaries.' }
+                ],
+                nodes: ['Manual Trigger', 'Code Node (Fetch Source)', 'Code Node (Flatten)', 'Code Node (Aggregate)', 'Code Node (Format Export)'],
+                concepts: 'Transforming nested JSON to flat structures makes data easier to analyze. Aggregations provide quick insights without complex queries.',
+                file: '4.2.1_starter_json-transform.json',
+                difficulty: 'advanced',
+                module: 'advanced'
+            },
+            'webhook-auth': {
+                title: 'Webhook Authentication Handler',
+                description: 'Build secure webhook handlers with API key authentication and security audit logging.',
+                objectives: [
+                    'Validate incoming API keys from request headers',
+                    'Implement authentication checks before processing',
+                    'Return appropriate HTTP responses for auth failures',
+                    'Log security events for audit purposes'
+                ],
+                steps: [
+                    { title: 'Import the Starter Workflow', content: 'Import 4.3.1_starter_webhook-auth.json. Webhook Trigger receives incoming requests.' },
+                    { title: 'Extract API Key', content: 'Review Code node that extracts x-api-key or Bearer token from headers.' },
+                    { title: 'Validate Key', content: 'Check if extracted key matches valid API keys array.' },
+                    { title: 'Add Authentication Check', content: 'Use IF node to branch based on isValid flag from validation.' },
+                    { title: 'Process Authenticated Requests', content: 'Configure success path to process and return data.' },
+                    { title: 'Handle Unauthorized', content: 'Configure failure path to log attempt and return 401 response.' },
+                    { title: 'Test Authentication', content: 'Test with valid and invalid API keys to verify security.' }
+                ],
+                nodes: ['Webhook Trigger', 'Code Node (Validate API Key)', 'IF (Check Auth)', 'Code Node (Process)', 'Code Node (Unauthorized)', 'Code Node (Log Event)'],
+                concepts: 'API key authentication validates requests before processing. Logging security events enables audit trails for monitoring suspicious activity.',
+                file: '4.3.1_starter_webhook-auth.json',
+                difficulty: 'advanced',
+                module: 'advanced'
             }
         };
 
