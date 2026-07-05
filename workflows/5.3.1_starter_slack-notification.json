@@ -1,0 +1,57 @@
+{
+  "name": "Slack Team Notification Workflow",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "webhook-trigger-slack",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [100, 300],
+      "webhookId": "slack-notifications"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse incoming webhook payload\nconst data = $input.first().json;\n\nconst eventTypes = {\n  'new_signup': { emoji: ':tada:', color: 'good', title: 'New User Signup!' },\n  'payment': { emoji: ':moneybag:', color: 'good', title: 'Payment Received' },\n  'error': { emoji: ':warning:', color: 'danger', title: 'System Error Detected' },\n  'deploy': { emoji: ':rocket:', color: '#439FE0', title: 'Deployment Complete' }\n};\n\nconst event = eventTypes[data.event_type] || { emoji: ':bell:', color: 'warning', title: 'Notification' };\n\nreturn {\n  json: {\n    ...data,\n    emoji: event.emoji,\n    color: event.color,\n    eventTitle: event.title,\n    timestamp: new Date().toISOString()\n  }\n};"
+      },
+      "id": "code-process-event",
+      "name": "Process Event",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [300, 300]
+    },
+    {
+      "parameters": {
+        "channel": "={{ $env.SLACK_CHANNEL || '#team-notifications' }}",
+        "text": "={{ $json.emoji }} *{{ $json.eventTitle }}*\n\n{{ $json.message || 'Event occurred at ' + $json.timestamp }}",
+        "attachments": [{
+          "fields": [{
+            "title": "Event Type",
+            "value": "={{ $json.event_type }}",
+            "short": true
+          }, {
+            "title": "Timestamp",
+            "value": "={{ $json.timestamp }}",
+            "short": true
+          }]
+        }]
+      },
+      "id": "slack-message",
+      "name": "Send Slack Message",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 1,
+      "position": [500, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [[{ "node": "Process Event", "type": "main", "index": 0 }]]
+    },
+    "Process Event": {
+      "main": [[{ "node": "Send Slack Message", "type": "main", "index": 0 }]]
+    }
+  },
+  "tags": ["slack", "notification", "webhook", "integration"],
+  "difficulty": "beginner",
+  "description": "Send Slack notifications for team events via webhook integration"
+}

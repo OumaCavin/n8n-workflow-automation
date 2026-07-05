@@ -764,6 +764,23 @@
             background: #d97706;
         }
 
+        .btn-export, .btn-import {
+            background: var(--info-color);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-export:hover, .btn-import:hover {
+            background: #2563eb;
+        }
+
         .toast {
             position: fixed;
             bottom: 2rem;
@@ -848,6 +865,12 @@
                     <span id="themeIcon">&#9790;</span>
                     <span id="themeText">Dark Mode</span>
                 </button>
+                <button class="btn-export" onclick="exportProgress()" title="Export your progress to a file">
+                    <span>&#8595;</span> Export
+                </button>
+                <button class="btn-import" onclick="importProgress()" title="Import progress from a file">
+                    <span>&#8593;</span> Import
+                </button>
                 <button class="reset-progress" onclick="resetProgress()">
                     <span>&#8635;</span> Reset
                 </button>
@@ -856,7 +879,7 @@
 
         <div class="stats-grid">
             <div class="stat-card">
-                <div class="stat-number" id="totalWorkflows">36</div>
+                <div class="stat-number" id="totalWorkflows">40</div>
                 <div class="stat-label">Total Workflows</div>
             </div>
             <div class="stat-card">
@@ -896,6 +919,7 @@
             <button class="tab-button" onclick="openModule('logic-conditions')" tabindex="0">Logic & Conditions<span class="badge" id="badge-logic-conditions">0</span></button>
             <button class="tab-button" onclick="openModule('ai-llm')" tabindex="0">AI/LLM Integration<span class="badge" id="badge-ai-llm">0</span></button>
             <button class="tab-button" onclick="openModule('advanced')" tabindex="0">Advanced Workflows<span class="badge" id="badge-advanced">0</span></button>
+            <button class="tab-button" onclick="openModule('realworld')" tabindex="0">Real-World<span class="badge" id="badge-realworld">0</span></button>
         </div>
 
         <div id="getting-started" class="module-content active">
@@ -1695,6 +1719,102 @@
                     <div class="workflow-card-actions">
                         <button class="btn btn-primary">Start Exercise</button>
                         <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('4.3.1_starter_webhook-auth')">Download</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="realworld" class="module-content">
+            <div class="module-grid">
+                <div class="workflow-card" data-workflow-id="email-notification" onclick="openWorkflowModal('email-notification')" data-difficulty="intermediate" role="article" aria-label="Email Notification Workflow">
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('email-notification')" title="Mark as completed">
+                            <span>&#10003;</span>
+                        </div>
+                    </div>
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">E</div>
+                        <span class="difficulty-badge difficulty-intermediate">Intermediate</span>
+                    </div>
+                    <h3 class="workflow-card-title">Email Notification Workflow</h3>
+                    <p class="workflow-card-description">Send automated email notifications based on order status changes with conditional routing.</p>
+                    <div class="workflow-tags">
+                        <span class="tag trigger">Email</span>
+                        <span class="tag processing">Automation</span>
+                        <span class="tag processing">Switch</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('5.1.1_starter_email-notification')">Download</button>
+                    </div>
+                </div>
+
+                <div class="workflow-card" data-workflow-id="crm-contact-sync" onclick="openWorkflowModal('crm-contact-sync')" data-difficulty="advanced" role="article" aria-label="CRM Contact Sync Workflow">
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('crm-contact-sync')" title="Mark as completed">
+                            <span>&#10003;</span>
+                        </div>
+                    </div>
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">C</div>
+                        <span class="difficulty-badge difficulty-advanced">Advanced</span>
+                    </div>
+                    <h3 class="workflow-card-title">CRM Contact Sync Workflow</h3>
+                    <p class="workflow-card-description">Automatically sync new website form submissions to your CRM system with validation.</p>
+                    <div class="workflow-tags">
+                        <span class="tag trigger">Schedule</span>
+                        <span class="tag api">CRM Integration</span>
+                        <span class="tag processing">Validation</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('5.2.1_starter_crm-contact-sync')">Download</button>
+                    </div>
+                </div>
+
+                <div class="workflow-card" data-workflow-id="slack-notification" onclick="openWorkflowModal('slack-notification')" data-difficulty="beginner" role="article" aria-label="Slack Team Notification Workflow">
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('slack-notification')" title="Mark as completed">
+                            <span>&#10003;</span>
+                        </div>
+                    </div>
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">S</div>
+                        <span class="difficulty-badge difficulty-beginner">Beginner</span>
+                    </div>
+                    <h3 class="workflow-card-title">Slack Team Notification Workflow</h3>
+                    <p class="workflow-card-description">Send Slack notifications for team events via webhook integration.</p>
+                    <div class="workflow-tags">
+                        <span class="tag trigger">Webhook</span>
+                        <span class="tag api">Slack</span>
+                        <span class="tag processing">Notification</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('5.3.1_starter_slack-notification')">Download</button>
+                    </div>
+                </div>
+
+                <div class="workflow-card" data-workflow-id="database-backup" onclick="openWorkflowModal('database-backup')" data-difficulty="advanced" role="article" aria-label="Database Backup Automation Workflow">
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('database-backup')" title="Mark as completed">
+                            <span>&#10003;</span>
+                        </div>
+                    </div>
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">D</div>
+                        <span class="difficulty-badge difficulty-advanced">Advanced</span>
+                    </div>
+                    <h3 class="workflow-card-title">Database Backup Automation Workflow</h3>
+                    <p class="workflow-card-description">Automated daily database backup with CSV export and Slack notifications.</p>
+                    <div class="workflow-tags">
+                        <span class="tag trigger">Schedule</span>
+                        <span class="tag processing">Database</span>
+                        <span class="tag api">Backup</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('5.4.1_starter_database-backup')">Download</button>
                     </div>
                 </div>
             </div>
@@ -2507,6 +2627,100 @@
                 file: '4.3.1_starter_webhook-auth.json',
                 difficulty: 'advanced',
                 module: 'advanced'
+            },
+            'email-notification': {
+                title: 'Email Notification Workflow',
+                description: 'Send automated email notifications based on order status changes with conditional routing.',
+                objectives: [
+                    'Configure Email Send nodes with dynamic content',
+                    'Use Switch nodes for conditional routing based on status',
+                    'Personalize email content with order data',
+                    'Handle different notification scenarios'
+                ],
+                steps: [
+                    { title: 'Import the Starter Workflow', content: 'Import 5.1.1_starter_email-notification.json. Manual Trigger generates sample orders.' },
+                    { title: 'Examine Order Data', content: 'Review the Code node output showing orders with different statuses.' },
+                    { title: 'Add Switch Node', content: 'Connect to Switch node configured to route by order status.' },
+                    { title: 'Configure Routing Rules', content: 'Set up conditions: shipped, delivered, processing.' },
+                    { title: 'Configure Email Nodes', content: 'Set up different email templates for each status.' },
+                    { title: 'Execute and Test', content: 'Run workflow to see orders routed to appropriate email notifications.' }
+                ],
+                nodes: ['Manual Trigger', 'Code Node (Generate Orders)', 'Switch (Route by Status)', 'Send Shipped Email', 'Send Delivered Email', 'Send Processing Email'],
+                concepts: 'Conditional routing enables sending different notifications based on status. Personalization makes emails more engaging.',
+                file: '5.1.1_starter_email-notification.json',
+                difficulty: 'intermediate',
+                module: 'realworld'
+            },
+            'crm-contact-sync': {
+                title: 'CRM Contact Sync Workflow',
+                description: 'Automatically sync new website form submissions to your CRM system with validation.',
+                objectives: [
+                    'Schedule periodic data fetches from external sources',
+                    'Validate email addresses before processing',
+                    'Enrich contact data with additional fields',
+                    'Create CRM contacts via API integration'
+                ],
+                steps: [
+                    { title: 'Import the Starter Workflow', content: 'Import 5.2.1_starter_crm-contact-sync.json. Schedule Trigger configured.' },
+                    { title: 'Review Data Fetch', content: 'See Code node that simulates fetching new contacts.' },
+                    { title: 'Add Validation Logic', content: 'Review email validation in the Validate & Enrich node.' },
+                    { title: 'Configure Switch Node', content: 'Set up routing based on email validity.' },
+                    { title: 'Prepare CRM Record', content: 'Review Code node that formats data for CRM API.' },
+                    { title: 'Configure HTTP Request', content: 'Set up POST request to create contact in CRM.' },
+                    { title: 'Execute and Verify', content: 'Run workflow and verify contacts created in CRM.' }
+                ],
+                nodes: ['Schedule Trigger', 'Code Node (Fetch New Contacts)', 'Code Node (Validate & Enrich)', 'Switch (Check Validity)', 'Code Node (Prepare CRM Record)', 'HTTP Request (Create CRM Contact)'],
+                concepts: 'Validation prevents invalid data from entering your CRM. API integration automates data sync without manual entry.',
+                file: '5.2.1_starter_crm-contact-sync.json',
+                difficulty: 'advanced',
+                module: 'realworld'
+            },
+            'slack-notification': {
+                title: 'Slack Team Notification Workflow',
+                description: 'Send Slack notifications for team events via webhook integration.',
+                objectives: [
+                    'Configure Webhook triggers for external events',
+                    'Process webhook payloads with Code nodes',
+                    'Send formatted messages to Slack channels',
+                    'Use emojis and attachments for rich notifications'
+                ],
+                steps: [
+                    { title: 'Import the Starter Workflow', content: 'Import 5.3.1_starter_slack-notification.json. Webhook Trigger configured.' },
+                    { title: 'Copy Webhook URL', content: 'Copy the webhook URL from the trigger node.' },
+                    { title: 'Test Webhook', content: 'Send a test POST request with event data.' },
+                    { title: 'Review Event Processing', content: 'See how Code node parses event type and formats message.' },
+                    { title: 'Configure Slack Message', content: 'Review Slack node with dynamic text and attachments.' },
+                    { title: 'Send Test Notification', content: 'Execute workflow and verify Slack message received.' }
+                ],
+                nodes: ['Webhook Trigger', 'Code Node (Process Event)', 'Slack Message'],
+                concepts: 'Webhooks enable real-time notifications from external systems. Rich formatting makes Slack messages more useful.',
+                file: '5.3.1_starter_slack-notification.json',
+                difficulty: 'beginner',
+                module: 'realworld'
+            },
+            'database-backup': {
+                title: 'Database Backup Automation Workflow',
+                description: 'Automated daily database backup with CSV export and Slack notifications.',
+                objectives: [
+                    'Schedule automated database queries',
+                    'Convert query results to CSV format',
+                    'Write backup files to storage',
+                    'Send notifications on backup completion'
+                ],
+                steps: [
+                    { title: 'Import the Starter Workflow', content: 'Import 5.4.1_starter_database-backup.json. Schedule Trigger runs daily.' },
+                    { title: 'Review Backup Metadata', content: 'See Code node generating backup filename and metadata.' },
+                    { title: 'Configure Database Query', content: 'Set up PostgreSQL node with backup query.' },
+                    { title: 'Add CSV Conversion', content: 'Review Code node converting data to CSV format.' },
+                    { title: 'Configure File Write', content: 'Set up Write Binary File node for backup storage.' },
+                    { title: 'Add Notification', content: 'Configure Slack node for backup completion notification.' },
+                    { title: 'Execute and Verify', content: 'Run workflow and verify backup file created.' }
+                ],
+                nodes: ['Schedule Trigger', 'Code Node (Generate Backup Metadata)', 'PostgreSQL (Query Database)', 'Code Node (Convert to CSV)', 'Switch (Check Data Exists)', 'Write Binary File', 'Slack (Notify Success)'],
+                concepts: 'Automated backups ensure data safety. CSV format makes data portable and easy to restore across systems.',
+                file: '5.4.1_starter_database-backup.json',
+                difficulty: 'advanced',
+                module: 'realworld'
             }
         };
 
@@ -2621,6 +2835,92 @@
                 updateBadges();
                 showToast('Progress reset!');
             }
+        }
+
+        function exportProgress() {
+            const progressData = {
+                version: '1.0',
+                exportedAt: new Date().toISOString(),
+                completedWorkflows: completedWorkflows,
+                theme: localStorage.getItem('n8n_theme') || 'light',
+                totalCompleted: Object.keys(completedWorkflows).length,
+                totalWorkflows: Object.keys(workflowData).length
+            };
+
+            const dataStr = JSON.stringify(progressData, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `n8n-progress-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast(`Progress exported! ${Object.keys(completedWorkflows).length} completed`);
+        }
+
+        function importProgress() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    try {
+                        const importedData = JSON.parse(event.target.result);
+
+                        if (!importedData.completedWorkflows || typeof importedData.completedWorkflows !== 'object') {
+                            showToast('Invalid progress file format');
+                            return;
+                        }
+
+                        const validWorkflows = Object.keys(workflowData);
+                        const importedKeys = Object.keys(importedData.completedWorkflows);
+                        let validCount = 0;
+                        let invalidCount = 0;
+
+                        importedKeys.forEach(key => {
+                            if (validWorkflows.includes(key)) {
+                                completedWorkflows[key] = importedData.completedWorkflows[key];
+                                validCount++;
+                            } else {
+                                invalidCount++;
+                            }
+                        });
+
+                        localStorage.setItem('n8n_completed', JSON.stringify(completedWorkflows));
+
+                        if (importedData.theme) {
+                            localStorage.setItem('n8n_theme', importedData.theme);
+                            document.documentElement.setAttribute('data-theme', importedData.theme);
+                            updateThemeUI(importedData.theme);
+                        }
+
+                        markCompletedWorkflows();
+                        updateProgress();
+                        updateBadges();
+
+                        let message = `Imported ${validCount} completed workflows`;
+                        if (invalidCount > 0) {
+                            message += ` (${invalidCount} skipped - not in current version)`;
+                        }
+                        showToast(message);
+                    } catch (error) {
+                        showToast('Failed to import progress file');
+                        console.error('Import error:', error);
+                    }
+                };
+                reader.readAsText(file);
+            };
+
+            input.click();
         }
 
         function showToast(message) {
