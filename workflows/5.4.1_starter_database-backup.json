@@ -1,0 +1,118 @@
+{
+  "name": "Database Backup Automation Workflow",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "schedule-trigger-backup",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [100, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Generate backup metadata\nconst timestamp = new Date().toISOString().replace(/[:.]/g, '-');\nconst date = timestamp.split('T')[0];\n\nreturn {\n  json: {\n    backupName: 'db_backup_' + date,\n    timestamp: timestamp,\n    date: date,\n    retentionDays: 30,\n    compressionLevel: 9\n  }\n};"
+      },
+      "id": "code-backup-meta",
+      "name": "Generate Backup Metadata",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [300, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Simulate database data\nconst users = [\n  { id: 1, name: 'Alice', email: 'alice@example.com', created_at: '2024-01-15' },\n  { id: 2, name: 'Bob', email: 'bob@example.com', created_at: '2024-01-16' },\n  { id: 3, name: 'Carol', email: 'carol@example.com', created_at: '2024-01-17' }\n];\n\nreturn users.map(user => ({ json: user }));"
+      },
+      "id": "postgres-query",
+      "name": "Query Database",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [500, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Convert data to CSV format\nconst items = $input.all();\nconst data = items.map(item => item.json);\n\nif (data.length === 0) {\n  return { json: { csv: 'No data to backup', rowCount: 0 } };\n}\n\nconst headers = Object.keys(data[0]);\nconst csvRows = [headers.join(',')];\n\ndata.forEach(row => {\n  const values = headers.map(header => {\n    const val = row[header];\n    if (val === null || val === undefined) return '';\n    if (typeof val === 'string' && (val.includes(',') || val.includes('\"') || val.includes('\\n'))) {\n      return '\"' + val.replace(/\"/g, '\"\"') + '\"';\n    }\n    return val;\n  });\n  csvRows.push(values.join(','));\n});\n\nconst backup = $input.first().json;\n\nreturn {\n  json: {\n    csv: csvRows.join('\\n'),\n    rowCount: data.length,\n    backupName: backup.backupName,\n    timestamp: backup.timestamp\n  }\n};"
+      },
+      "id": "code-convert-csv",
+      "name": "Convert to CSV",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [700, 300]
+    },
+    {
+      "parameters": {
+        "dataType": "number",
+        "value": "={{ $json.rowCount }}",
+        "rules": {
+          "rules": [
+            {
+              "operation": "greater",
+              "value2": 0
+            }
+          ]
+        }
+      },
+      "id": "switch-has-data",
+      "name": "Check Data Exists",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 2,
+      "position": [900, 300]
+    },
+    {
+      "parameters": {
+        "fileName": "/backups/{{ $json.backupName }}.csv"
+      },
+      "id": "write-file",
+      "name": "Save Backup File",
+      "type": "n8n-nodes-base.writeBinaryFile",
+      "typeVersion": 1,
+      "position": [1100, 200]
+    },
+    {
+      "parameters": {
+        "message": "Database backup completed successfully. Backup file created with {{ $json.rowCount }} records."
+      },
+      "id": "slack-notify",
+      "name": "Notify Success",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 1,
+      "position": [1300, 200]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Log no data scenario\nreturn { json: { skipped: true, reason: 'No data to backup' } };"
+      },
+      "id": "code-log-empty",
+      "name": "Log Empty Backup",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1100, 400]
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [[{ "node": "Generate Backup Metadata", "type": "main", "index": 0 }]]
+    },
+    "Generate Backup Metadata": {
+      "main": [[{ "node": "Query Database", "type": "main", "index": 0 }]]
+    },
+    "Query Database": {
+      "main": [[{ "node": "Convert to CSV", "type": "main", "index": 0 }]]
+    },
+    "Convert to CSV": {
+      "main": [[{ "node": "Check Data Exists", "type": "main", "index": 0 }]]
+    },
+    "Check Data Exists": {
+      "main": [
+        [{ "node": "Save Backup File", "type": "main", "index": 0 }],
+        [{ "node": "Log Empty Backup", "type": "main", "index": 0 }]
+      ]
+    },
+    "Save Backup File": {
+      "main": [[{ "node": "Notify Success", "type": "main", "index": 0 }]]
+    }
+  },
+  "tags": ["database", "backup", "automation", "scheduled"],
+  "difficulty": "advanced",
+  "description": "Automated daily database backup with CSV export and Slack notifications"
+}

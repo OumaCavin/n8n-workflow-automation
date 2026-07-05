@@ -1,0 +1,101 @@
+{
+  "name": "Email Notification Workflow",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger-email",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [100, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Generate sample order data\nconst orders = [\n  { id: 'ORD-001', customer: 'Alice Johnson', email: 'alice@example.com', total: 149.99, status: 'shipped' },\n  { id: 'ORD-002', customer: 'Bob Smith', email: 'bob@example.com', total: 89.50, status: 'processing' },\n  { id: 'ORD-003', customer: 'Carol Davis', email: 'carol@example.com', total: 234.00, status: 'delivered' }\n];\n\nreturn orders.map(order => ({ json: order }));"
+      },
+      "id": "code-generate-orders",
+      "name": "Generate Sample Orders",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [300, 300]
+    },
+    {
+      "parameters": {
+        "dataType": "string",
+        "value": "={{ $json.status }}",
+        "rules": {
+          "rules": [
+            {
+              "operation": "equals",
+              "value2": "shipped"
+            },
+            {
+              "operation": "equals",
+              "value2": "delivered"
+            },
+            {
+              "operation": "equals",
+              "value2": "processing"
+            }
+          ]
+        }
+      },
+      "id": "switch-status",
+      "name": "Route by Status",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 2,
+      "position": [500, 300]
+    },
+    {
+      "parameters": {
+        "subject": "Your Order Has Been Shipped!",
+        "body": "Great news! Your order has been shipped."
+      },
+      "id": "email-shipped",
+      "name": "Send Shipped Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 1,
+      "position": [700, 150]
+    },
+    {
+      "parameters": {
+        "subject": "Your Order Has Been Delivered!",
+        "body": "Your order has been delivered!"
+      },
+      "id": "email-delivered",
+      "name": "Send Delivered Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 1,
+      "position": [700, 300]
+    },
+    {
+      "parameters": {
+        "subject": "Your Order is Being Prepared",
+        "body": "Your order is now being processed."
+      },
+      "id": "email-processing",
+      "name": "Send Processing Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 1,
+      "position": [700, 450]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [[{ "node": "Generate Sample Orders", "type": "main", "index": 0 }]]
+    },
+    "Generate Sample Orders": {
+      "main": [[{ "node": "Route by Status", "type": "main", "index": 0 }]]
+    },
+    "Route by Status": {
+      "main": [
+        [{ "node": "Send Shipped Email", "type": "main", "index": 0 }],
+        [{ "node": "Send Delivered Email", "type": "main", "index": 0 }],
+        [{ "node": "Send Processing Email", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "tags": ["email", "notification", "automation", "e-commerce"],
+  "difficulty": "intermediate",
+  "description": "Send automated email notifications based on order status changes"
+}

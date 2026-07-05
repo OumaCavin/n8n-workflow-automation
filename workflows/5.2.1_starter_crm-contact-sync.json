@@ -1,0 +1,118 @@
+{
+  "name": "CRM Contact Sync Workflow",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "schedule-trigger-crm",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [100, 300],
+      "parameters": {
+        "rule": {
+          "interval": [[{
+            "field": "hours",
+            "hoursInterval": [[{"hours": 1}]]
+          }]]
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Simulate new submissions from website form\nconst newContacts = [\n  { firstName: 'John', lastName: 'Doe', email: 'john.doe@example.com', company: 'Tech Corp', source: 'website' },\n  { firstName: 'Jane', lastName: 'Smith', email: 'jane.smith@example.com', company: 'Startup Inc', source: 'website' },\n  { firstName: 'Mike', lastName: 'Brown', email: 'mike.brown@example.com', company: 'Enterprise LLC', source: 'website' }\n];\n\nreturn newContacts.map(contact => ({ json: contact }));"
+      },
+      "id": "code-fetch-new",
+      "name": "Fetch New Contacts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [300, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Validate email format\nconst items = $input.all();\n\nreturn items.map(item => {\n  const email = item.json.email;\n  const isValid = /^[\\w-\\.]+@([\\w-]+\\.)+[\\w-]{2,4}$/.test(email);\n  \n  return {\n    json: {\n      ...item.json,\n      isValidEmail: isValid,\n      fullName: item.json.firstName + ' ' + item.json.lastName,\n      createdAt: new Date().toISOString()\n    }\n  };\n});"
+      },
+      "id": "code-validate",
+      "name": "Validate & Enrich",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [500, 300]
+    },
+    {
+      "parameters": {
+        "dataType": "boolean",
+        "value": "={{ $json.isValidEmail }}",
+        "rules": {
+          "rules": [
+            {
+              "operation": "equals",
+              "value2": true
+            },
+            {
+              "operation": "equals",
+              "value2": false
+            }
+          ]
+        }
+      },
+      "id": "switch-validity",
+      "name": "Check Validity",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 2,
+      "position": [700, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Prepare CRM record\nconst item = $input.first().json;\n\nreturn {\n  json: {\n    action: 'create_contact',\n    first_name: item.firstName,\n    last_name: item.lastName,\n    email: item.email,\n    company: item.company,\n    lead_source: item.source,\n    full_name: item.fullName,\n    tags: ['new-lead', 'website-signup'],\n    notes: 'Created from ' + item.source + ' on ' + item.createdAt\n  }\n};"
+      },
+      "id": "code-prepare-crm",
+      "name": "Prepare CRM Record",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [900, 200]
+    },
+    {
+      "parameters": {
+        "url": "https://api.crm.example.com/contacts",
+        "method": "POST"
+      },
+      "id": "http-crm-create",
+      "name": "Create CRM Contact",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [1100, 200]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Log invalid contact\nconst item = $input.first().json;\nconsole.log('Invalid contact skipped:', item.email);\n\nreturn { json: { skipped: true, reason: 'invalid_email', email: item.email } };"
+      },
+      "id": "code-invalid-log",
+      "name": "Log Invalid Contact",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [900, 400]
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [[{ "node": "Fetch New Contacts", "type": "main", "index": 0 }]]
+    },
+    "Fetch New Contacts": {
+      "main": [[{ "node": "Validate & Enrich", "type": "main", "index": 0 }]]
+    },
+    "Validate & Enrich": {
+      "main": [[{ "node": "Check Validity", "type": "main", "index": 0 }]]
+    },
+    "Check Validity": {
+      "main": [
+        [{ "node": "Prepare CRM Record", "type": "main", "index": 0 }],
+        [{ "node": "Log Invalid Contact", "type": "main", "index": 0 }]
+      ]
+    },
+    "Prepare CRM Record": {
+      "main": [[{ "node": "Create CRM Contact", "type": "main", "index": 0 }]]
+    }
+  },
+  "tags": ["crm", "integration", "lead-management", "automation"],
+  "difficulty": "advanced",
+  "description": "Automatically sync new website form submissions to your CRM system"
+}
