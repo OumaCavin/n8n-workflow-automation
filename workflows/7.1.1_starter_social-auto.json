@@ -1,0 +1,156 @@
+{
+  "name": "Social Media Auto-Poster",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [[{
+            "field": "hours",
+            "hoursInterval": [[{"hours": 4}]]
+          }]]
+        }
+      },
+      "id": "schedule-trigger-social",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [100, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Simulate fetching content from Google Sheets\n// In production, this would read from Google Sheets API\nconst contentCalendar = [\n  { platform: 'twitter', content: 'Excited to announce our new feature! Check it out #automation #product', scheduledTime: new Date().toISOString() },\n  { platform: 'linkedin', content: 'We just published our latest case study on workflow automation. Read how businesses are saving hours every week. Link in bio!', scheduledTime: new Date().toISOString() },\n  { platform: 'twitter', content: 'Tip: Start your day by automating your repetitive tasks. What will you automate today?', scheduledTime: new Date().toISOString() }\n];\n\nreturn contentCalendar.map(item => ({ json: item }));"
+      },
+      "id": "code-fetch-content",
+      "name": "Fetch Content Calendar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [300, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Prepare post for Twitter\nconst item = $input.first().json;\n\nreturn {\n  json: {\n    platform: 'twitter',\n    status: item.content,\n    originalContent: item.content,\n    hashtags: item.content.match(/#\\w+/g) || [],\n    characterCount: item.content.length,\n    scheduledFor: item.scheduledTime\n  }\n};"
+      },
+      "id": "code-prepare-twitter",
+      "name": "Prepare Twitter Post",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [500, 150]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Prepare post for LinkedIn\nconst item = $input.first().json;\n\nreturn {\n  json: {\n    platform: 'linkedin',\n    text: item.content,\n    originalContent: item.content,\n    visibility: 'PUBLIC',\n    scheduledFor: item.scheduledTime\n  }\n};"
+      },
+      "id": "code-prepare-linkedin",
+      "name": "Prepare LinkedIn Post",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [500, 450]
+    },
+    {
+      "parameters": {
+        "dataType": "string",
+        "value": "={{ $json.platform }}",
+        "rules": {
+          "rules": [
+            { "operation": "equals", "value2": "twitter" },
+            { "operation": "equals", "value2": "linkedin" }
+          ]
+        }
+      },
+      "id": "switch-twitter",
+      "name": "Route Twitter",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 2,
+      "position": [300, 150]
+    },
+    {
+      "parameters": {
+        "dataType": "string",
+        "value": "={{ $json.platform }}",
+        "rules": {
+          "rules": [
+            { "operation": "equals", "value2": "linkedin" },
+            { "operation": "equals", "value2": "twitter" }
+          ]
+        }
+      },
+      "id": "switch-linkedin",
+      "name": "Route LinkedIn",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 2,
+      "position": [300, 450]
+    },
+    {
+      "parameters": {
+        "url": "https://api.twitter.com/2/tweets",
+        "method": "POST",
+        "options": {}
+      },
+      "id": "http-twitter",
+      "name": "Post to Twitter",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [700, 150]
+    },
+    {
+      "parameters": {
+        "url": "https://api.linkedin.com/v2/ugcPosts",
+        "method": "POST",
+        "options": {}
+      },
+      "id": "http-linkedin",
+      "name": "Post to LinkedIn",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [700, 450]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Log successful posts\nconst item = $input.first().json;\nconsole.log('Post published to', item.platform, ':', item.originalContent);\nreturn { json: { success: true, platform: item.platform, timestamp: new Date().toISOString() } };"
+      },
+      "id": "code-log-success",
+      "name": "Log Success",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [900, 300]
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [[{ "node": "Fetch Content Calendar", "type": "main", "index": 0 }]]
+    },
+    "Fetch Content Calendar": {
+      "main": [[{ "node": "Route Twitter", "type": "main", "index": 0 }]]
+    },
+    "Fetch Content Calendar": {
+      "main": [[{ "node": "Route LinkedIn", "type": "main", "index": 0 }]]
+    },
+    "Route Twitter": {
+      "main": [
+        [{ "node": "Prepare Twitter Post", "type": "main", "index": 0 }],
+        []
+      ]
+    },
+    "Route LinkedIn": {
+      "main": [
+        [{ "node": "Prepare LinkedIn Post", "type": "main", "index": 0 }],
+        []
+      ]
+    },
+    "Prepare Twitter Post": {
+      "main": [[{ "node": "Post to Twitter", "type": "main", "index": 0 }]]
+    },
+    "Prepare LinkedIn Post": {
+      "main": [[{ "node": "Post to LinkedIn", "type": "main", "index": 0 }]]
+    },
+    "Post to Twitter": {
+      "main": [[{ "node": "Log Success", "type": "main", "index": 0 }]]
+    },
+    "Post to LinkedIn": {
+      "main": [[{ "node": "Log Success", "type": "main", "index": 0 }]]
+    }
+  },
+  "tags": ["marketing", "social-media", "automation", "twitter", "linkedin"],
+  "difficulty": "intermediate",
+  "description": "Automatically post content to Twitter and LinkedIn based on a content calendar"
+}

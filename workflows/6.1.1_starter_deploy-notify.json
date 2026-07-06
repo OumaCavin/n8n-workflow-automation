@@ -1,0 +1,71 @@
+{
+  "name": "Deployment Notification System",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "webhook-trigger-deploy",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [100, 300],
+      "webhookId": "deploy-notifications"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse deployment webhook payload\nconst data = $input.first().json;\n\nconst deploymentTypes = {\n  'production': { emoji: ':rocket:', color: 'danger', message: 'Production Deployment' },\n  'staging': { emoji: ':package:', color: 'warning', message: 'Staging Deployment' },\n  'development': { emoji: ':hammer:', color: 'good', message: 'Development Update' }\n};\n\nconst env = data.environment || 'development';\nconst deploy = deploymentTypes[env] || deploymentTypes.development;\n\nreturn {\n  json: {\n    ...data,\n    environment: env,\n    emoji: deploy.emoji,\n    color: deploy.color,\n    deployType: deploy.message,\n    timestamp: new Date().toISOString(),\n    deployer: data.user || 'CI/CD System'\n  }\n};"
+      },
+      "id": "code-process-deploy",
+      "name": "Process Deployment Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [300, 300]
+    },
+    {
+      "parameters": {
+        "channel": "={{ $env.SLACK_CHANNEL || '#deployments' }}",
+        "text": "={{ $json.emoji }} *{{ $json.deployType }}*\n\n*Repository:* {{ $json.repository || 'Unknown' }}\n*Branch:* {{ $json.branch || 'Unknown' }}\n*Commit:* {{ $json.commit || 'N/A' }}\n*Deployed by:* {{ $json.deployer }}\n*Time:* {{ $json.timestamp }}",
+        "attachments": [{
+          "fields": [{
+            "title": "Environment",
+            "value": "={{ $json.environment }}",
+            "short": true
+          }, {
+            "title": "Status",
+            "value": "Success",
+            "short": true
+          }]
+        }]
+      },
+      "id": "slack-notify",
+      "name": "Slack Notification",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 1,
+      "position": [500, 300]
+    },
+    {
+      "parameters": {
+        "subject": "Deployment Notification: {{ $json.deployType }}",
+        "body": "A deployment has been completed.\n\nEnvironment: {{ $json.environment }}\nRepository: {{ $json.repository }}\nBranch: {{ $json.branch }}\nDeployed by: {{ $json.deployer }}\nTime: {{ $json.timestamp }}"
+      },
+      "id": "email-notify",
+      "name": "Email Notification",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 1,
+      "position": [500, 500]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [[{ "node": "Process Deployment Data", "type": "main", "index": 0 }]]
+    },
+    "Process Deployment Data": {
+      "main": [[{ "node": "Slack Notification", "type": "main", "index": 0 }]]
+    },
+    "Process Deployment Data": {
+      "main": [[{ "node": "Email Notification", "type": "main", "index": 0 }]]
+    }
+  },
+  "tags": ["devops", "deployment", "notifications", "slack"],
+  "difficulty": "intermediate",
+  "description": "Automate deployment notifications to Slack and email when code is deployed to production"
+}

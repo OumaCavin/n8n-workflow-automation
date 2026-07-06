@@ -1,0 +1,110 @@
+{
+  "name": "CI/CD Pipeline Trigger",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "webhook-trigger-cicd",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [100, 300],
+      "webhookId": "github-cicd"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse GitHub webhook event\nconst data = $input.first().json;\n\nconst eventType = data.headers['x-github-event'] || 'unknown';\nconst action = data.action || '';\n\n// Map GitHub events to display info\nconst eventInfo = {\n  'push': { emoji: ':arrow_up:', message: 'Code Pushed', color: '#10b981' },\n  'pull_request': { emoji: ':twisted_rightwards_arrows:', message: 'Pull Request', color: '#3b82f6' },\n  'merge': { emoji: ':tada:', message: 'Branch Merged', color: '#8b5cf6' },\n  'workflow_run': { emoji: ':gear:', message: 'Workflow Run', color: '#f59e0b' }\n};\n\nconst info = eventInfo[eventType] || { emoji: ':bell:', message: eventType, color: '#6b7280' };\n\nreturn {\n  json: {\n    ...data.body || {},\n    event: eventType,\n    action: action,\n    emoji: info.emoji,\n    message: info.message,\n    color: info.color,\n    repository: data.body?.repository?.full_name || 'Unknown',\n    branch: data.body?.ref || 'Unknown',\n    sender: data.body?.sender?.login || 'Unknown',\n    timestamp: new Date().toISOString()\n  }\n};"
+      },
+      "id": "code-parse-github",
+      "name": "Parse GitHub Event",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [300, 300]
+    },
+    {
+      "parameters": {
+        "dataType": "string",
+        "value": "={{ $json.event }}",
+        "rules": {
+          "rules": [
+            { "operation": "equals", "value2": "push" },
+            { "operation": "equals", "value2": "pull_request" },
+            { "operation": "equals", "value2": "workflow_run" }
+          ]
+        }
+      },
+      "id": "switch-event-type",
+      "name": "Route by Event Type",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 2,
+      "position": [500, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Trigger automated tests\nreturn { json: { tests: 'running', repository: $input.first().json.repository, branch: $input.first().json.branch } };"
+      },
+      "id": "code-trigger-tests",
+      "name": "Run Tests",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [700, 150]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Review PR\nreturn { json: { pr_review: 'initiated', repository: $input.first().json.repository, action: $input.first().json.action } };"
+      },
+      "id": "code-review-pr",
+      "name": "Review PR",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [700, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Process workflow status\nreturn { json: { workflow: 'processed', repository: $input.first().json.repository, status: $input.first().json.action } };"
+      },
+      "id": "code-process-workflow",
+      "name": "Process Workflow",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [700, 450]
+    },
+    {
+      "parameters": {
+        "channel": "={{ $env.SLACK_CHANNEL || '#ci-cd' }}",
+        "text": "={{ $json.emoji }} *{{ $json.message }}*\n\n*Repository:* {{ $json.repository }}\n*Branch:* {{ $json.branch }}\n*By:* {{ $json.sender }}\n*Time:* {{ $json.timestamp }}"
+      },
+      "id": "slack-notify",
+      "name": "Notify",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 1,
+      "position": [900, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [[{ "node": "Parse GitHub Event", "type": "main", "index": 0 }]]
+    },
+    "Parse GitHub Event": {
+      "main": [[{ "node": "Route by Event Type", "type": "main", "index": 0 }]]
+    },
+    "Route by Event Type": {
+      "main": [
+        [{ "node": "Run Tests", "type": "main", "index": 0 }],
+        [{ "node": "Review PR", "type": "main", "index": 0 }],
+        [{ "node": "Process Workflow", "type": "main", "index": 0 }]
+      ]
+    },
+    "Run Tests": {
+      "main": [[{ "node": "Notify", "type": "main", "index": 0 }]]
+    },
+    "Review PR": {
+      "main": [[{ "node": "Notify", "type": "main", "index": 0 }]]
+    },
+    "Process Workflow": {
+      "main": [[{ "node": "Notify", "type": "main", "index": 0 }]]
+    }
+  },
+  "tags": ["devops", "ci-cd", "github", "automation"],
+  "difficulty": "intermediate",
+  "description": "Trigger automated tests and deployments based on GitHub webhook events"
+}

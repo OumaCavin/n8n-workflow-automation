@@ -1,0 +1,132 @@
+{
+  "name": "Email Campaign Automation",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "trigger-form-signup",
+      "name": "Form Trigger",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 1.1,
+      "position": [100, 300],
+      "webhookId": "email-campaign-signup"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Enrich subscriber data\nconst data = $input.first().json;\n\nreturn {\n  json: {\n    ...data,\n    firstName: data.firstName || data.name || 'Subscriber',\n    email: data.email,\n    signupDate: new Date().toISOString(),\n    campaign: 'product-launch',\n    source: data.source || 'website',\n    interests: data.interests || []\n  }\n};"
+      },
+      "id": "code-enrich-subscriber",
+      "name": "Enrich Subscriber Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [300, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Day 1: Welcome email content\nconst data = $input.first().json;\n\nreturn {\n  json: {\n    ...data,\n    emailType: 'welcome',\n    subject: 'Welcome to the Product Launch!',\n    body: `Hi ${data.firstName},\\n\\nWelcome aboard! We're thrilled to have you join us for our upcoming product launch.\\n\\nGet ready for exclusive early access and special offers!\\n\\nBest,\\nThe Team`,\n    delay: 0\n  }\n};"
+      },
+      "id": "code-day1-email",
+      "name": "Day 1: Welcome",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [500, 100]
+    },
+    {
+      "parameters": {
+        "waitAmount": 3,
+        "waitUnit": "days"
+      },
+      "id": "wait-3-days",
+      "name": "Wait 3 Days",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1,
+      "position": [700, 100]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Day 4: Feature teaser\nconst data = $input.first().json;\n\nreturn {\n  json: {\n    ...data,\n    emailType: 'teaser',\n    subject: 'Sneak Peek: Something Exciting is Coming!',\n    body: `Hi ${data.firstName},\\n\\nWe wanted to give you an exclusive sneak peek of what's coming...\\n\\n[Feature Preview Content]\\n\\nStay tuned for the big reveal!\\n\\nBest,\\nThe Team`,\n    delay: 3\n  }\n};"
+      },
+      "id": "code-day4-email",
+      "name": "Day 4: Teaser",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [900, 100]
+    },
+    {
+      "parameters": {
+        "waitAmount": 4,
+        "waitUnit": "days"
+      },
+      "id": "wait-4-more-days",
+      "name": "Wait 4 More Days",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1,
+      "position": [1100, 100]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Day 8: Launch day!\nconst data = $input.first().json;\n\nreturn {\n  json: {\n    ...data,\n    emailType: 'launch',\n    subject: '🚀 It\\'s LIVE! Check Out Our New Product',\n    body: `Hi ${data.firstName},\\n\\nThe wait is over! Our new product is now available.\\n\\n[Launch Announcement Content]\\n\\nUse code EARLYBIRD for 20% off your first purchase!\\n\\nBest,\\nThe Team`,\n    delay: 7\n  }\n};"
+      },
+      "id": "code-day8-launch",
+      "name": "Day 8: Launch",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1300, 100]
+    },
+    {
+      "parameters": {
+        "subject": "={{ $json.subject }}",
+        "body": "={{ $json.body }}"
+      },
+      "id": "send-email",
+      "name": "Send Campaign Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 1,
+      "position": [1500, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Log campaign progress\nconst data = $input.first().json;\nconsole.log('Campaign email sent:', data.emailType, 'to', data.email);\nreturn { json: { sent: true, type: data.emailType, email: data.email, timestamp: new Date().toISOString() } };"
+      },
+      "id": "code-log-campaign",
+      "name": "Log Campaign",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1700, 300]
+    }
+  ],
+  "connections": {
+    "Form Trigger": {
+      "main": [[{ "node": "Enrich Subscriber Data", "type": "main", "index": 0 }]]
+    },
+    "Enrich Subscriber Data": {
+      "main": [[{ "node": "Day 1: Welcome", "type": "main", "index": 0 }]]
+    },
+    "Day 1: Welcome": {
+      "main": [[{ "node": "Wait 3 Days", "type": "main", "index": 0 }]]
+    },
+    "Wait 3 Days": {
+      "main": [[{ "node": "Day 4: Teaser", "type": "main", "index": 0 }]]
+    },
+    "Day 4: Teaser": {
+      "main": [[{ "node": "Wait 4 More Days", "type": "main", "index": 0 }]]
+    },
+    "Wait 4 More Days": {
+      "main": [[{ "node": "Day 8: Launch", "type": "main", "index": 0 }]]
+    },
+    "Day 1: Welcome": {
+      "main": [[{ "node": "Send Campaign Email", "type": "main", "index": 0 }]]
+    },
+    "Day 4: Teaser": {
+      "main": [[{ "node": "Send Campaign Email", "type": "main", "index": 0 }]]
+    },
+    "Day 8: Launch": {
+      "main": [[{ "node": "Send Campaign Email", "type": "main", "index": 0 }]]
+    },
+    "Send Campaign Email": {
+      "main": [[{ "node": "Log Campaign", "type": "main", "index": 0 }]]
+    }
+  },
+  "tags": ["marketing", "email", "automation", "campaign", "drip"],
+  "difficulty": "advanced",
+  "description": "Create automated email drip campaigns with personalization and A/B testing"
+}

@@ -1,0 +1,120 @@
+{
+  "name": "Leave Request Management",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "form-trigger-leave",
+      "name": "Form Trigger",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 1.1,
+      "position": [100, 300],
+      "webhookId": "leave-request",
+      "formFields": {
+        "values": [
+          { "fieldName": "employeeName", "fieldType": "text" },
+          { "fieldName": "employeeEmail", "fieldType": "email" },
+          { "fieldName": "managerEmail", "fieldType": "email" },
+          { "fieldName": "leaveType", "fieldType": "text" },
+          { "fieldName": "startDate", "fieldType": "date" },
+          { "fieldName": "endDate", "fieldType": "date" },
+          { "fieldName": "reason", "fieldType": "text" }
+        ]
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Validate and process leave request\nconst data = $input.first().json;\n\n// Calculate days\nconst start = new Date(data.startDate);\nconst end = new Date(data.endDate);\nconst diffTime = Math.abs(end - start);\nconst days = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;\n\n// Validate dates\nconst today = new Date();\ntoday.setHours(0, 0, 0, 0);\n\nlet validation = { valid: true, errors: [] };\n\nif (start < today) {\n  validation.valid = false;\n  validation.errors.push('Start date cannot be in the past');\n}\n\nif (end < start) {\n  validation.valid = false;\n  validation.errors.push('End date cannot be before start date');\n}\n\nreturn {\n  json: {\n    ...data,\n    daysRequested: days,\n    requestId: 'LV-' + Date.now(),\n    submittedAt: new Date().toISOString(),\n    validation: validation,\n    status: validation.valid ? 'pending_approval' : 'rejected'\n  }\n};"
+      },
+      "id": "code-process-request",
+      "name": "Process Leave Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [300, 300]
+    },
+    {
+      "parameters": {
+        "dataType": "boolean",
+        "value": "={{ $json.validation.valid }}",
+        "rules": {
+          "rules": [
+            { "operation": "equals", "value2": true }
+          ]
+        }
+      },
+      "id": "switch-validation",
+      "name": "Validate Request",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 2,
+      "position": [500, 300]
+    },
+    {
+      "parameters": {
+        "subject": "Leave Request: {{ $json.employeeName }} - {{ $json.leaveType }}",
+        "body": "Hello,\\n\\nA new leave request has been submitted:\\n\\n*Employee:* {{ $json.employeeName }}\\n*Type:* {{ $json.leaveType }}\\n*From:* {{ $json.startDate }}\\n*To:* {{ $json.endDate }}\\n*Days:* {{ $json.daysRequested }}\\n*Reason:* {{ $json.reason }}\\n\\nPlease review and approve/reject this request.\\n\\nRequest ID: {{ $json.requestId }}"
+      },
+      "id": "email-manager-approval",
+      "name": "Request Manager Approval",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 1,
+      "position": [700, 200]
+    },
+    {
+      "parameters": {
+        "subject": "Leave Request Confirmation - {{ $json.requestId }}",
+        "body": "Hi {{ $json.employeeName }},\\n\\nYour leave request has been submitted successfully.\\n\\n*Request Details:*\\nType: {{ $json.leaveType }}\\nFrom: {{ $json.startDate }}\\nTo: {{ $json.endDate }}\\nDays: {{ $json.daysRequested }}\\n\\nYour manager has been notified and will review your request shortly.\\n\\nRequest ID: {{ $json.requestId }}\\n\\nBest regards,\\nHR Team"
+      },
+      "id": "email-confirmation",
+      "name": "Send Confirmation",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 1,
+      "position": [900, 200]
+    },
+    {
+      "parameters": {
+        "subject": "Leave Request Rejected - {{ $json.requestId }}",
+        "body": "Hi {{ $json.employeeName }},\\n\\nUnfortunately, your leave request could not be processed:\\n\\n{{ $json.validation.errors.join('\\n') }}\\n\\nPlease submit a new request with corrected information.\\n\\nRequest ID: {{ $json.requestId }}"
+      },
+      "id": "email-rejection",
+      "name": "Notify Rejection",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 1,
+      "position": [700, 400]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Log processed request\nconst data = $input.first().json;\nconsole.log('Leave request processed:', data.requestId, 'Status:', data.status);\nreturn { json: { logged: true, requestId: data.requestId, status: data.status } };"
+      },
+      "id": "code-log-request",
+      "name": "Log Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1100, 300]
+    }
+  ],
+  "connections": {
+    "Form Trigger": {
+      "main": [[{ "node": "Process Leave Request", "type": "main", "index": 0 }]]
+    },
+    "Process Leave Request": {
+      "main": [[{ "node": "Validate Request", "type": "main", "index": 0 }]]
+    },
+    "Validate Request": {
+      "main": [
+        [{ "node": "Request Manager Approval", "type": "main", "index": 0 }],
+        [{ "node": "Notify Rejection", "type": "main", "index": 0 }]
+      ]
+    },
+    "Request Manager Approval": {
+      "main": [[{ "node": "Send Confirmation", "type": "main", "index": 0 }]]
+    },
+    "Send Confirmation": {
+      "main": [[{ "node": "Log Request", "type": "main", "index": 0 }]]
+    },
+    "Notify Rejection": {
+      "main": [[{ "node": "Log Request", "type": "main", "index": 0 }]]
+    }
+  },
+  "tags": ["hr", "leave", "automation", "approval", "workflow"],
+  "difficulty": "beginner",
+  "description": "Automate leave request approval workflow with manager notifications"
+}
