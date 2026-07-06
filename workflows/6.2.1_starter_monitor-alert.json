@@ -1,0 +1,114 @@
+{
+  "name": "Server Monitoring & Alerts",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [[{
+            "field": "minutes",
+            "minutesInterval": [[{"minutes": 5}]]
+          }]]
+        }
+      },
+      "id": "schedule-trigger-monitor",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [100, 300]
+    },
+    {
+      "parameters": {
+        "url": "={{ $env.METRICS_API_URL || 'https://api.example.com/metrics' }}",
+        "method": "GET",
+        "options": {}
+      },
+      "id": "http-fetch-metrics",
+      "name": "Fetch Server Metrics",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [300, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extract and evaluate server metrics\nconst data = $input.first().json;\n\n// Thresholds\nconst THRESHOLDS = {\n  cpu: 80,\n  memory: 85,\n  disk: 90,\n  responseTime: 1000\n};\n\nconst alerts = [];\n\n// Check CPU\nif (data.cpu && data.cpu > THRESHOLDS.cpu) {\n  alerts.push({\n    metric: 'CPU',\n    value: data.cpu,\n    threshold: THRESHOLDS.cpu,\n    severity: data.cpu > 95 ? 'critical' : 'warning'\n  });\n}\n\n// Check Memory\nif (data.memory && data.memory > THRESHOLDS.memory) {\n  alerts.push({\n    metric: 'Memory',\n    value: data.memory,\n    threshold: THRESHOLDS.memory,\n    severity: data.memory > 95 ? 'critical' : 'warning'\n  });\n}\n\n// Check Disk\nif (data.disk && data.disk > THRESHOLDS.disk) {\n  alerts.push({\n    metric: 'Disk',\n    value: data.disk,\n    threshold: THRESHOLDS.disk,\n    severity: 'warning'\n  });\n}\n\n// Check Response Time\nif (data.responseTime && data.responseTime > THRESHOLDS.responseTime) {\n  alerts.push({\n    metric: 'Response Time',\n    value: data.responseTime,\n    threshold: THRESHOLDS.responseTime,\n    severity: 'warning'\n  });\n}\n\nreturn {\n  json: {\n    server: data.server || 'Unknown',\n    timestamp: new Date().toISOString(),\n    hasAlerts: alerts.length > 0,\n    alerts: alerts,\n    metrics: {\n      cpu: data.cpu || 0,\n      memory: data.memory || 0,\n      disk: data.disk || 0,\n      responseTime: data.responseTime || 0\n    }\n  }\n};"
+      },
+      "id": "code-evaluate-metrics",
+      "name": "Evaluate Metrics",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [500, 300]
+    },
+    {
+      "parameters": {
+        "dataType": "boolean",
+        "value": "={{ $json.hasAlerts }}",
+        "rules": {
+          "rules": [
+            {
+              "operation": "equals",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "switch-alert-check",
+      "name": "Check Alerts",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 2,
+      "position": [700, 300]
+    },
+    {
+      "parameters": {
+        "channel": "={{ $env.SLACK_CHANNEL || '#alerts' }}",
+        "text": ":warning: *Server Alert!*\n\n*Server:* {{ $json.server }}\n*Time:* {{ $json.timestamp }}\n\n*Alerts:*\n{{ $json.alerts.map(a => '• ' + a.metric + ': ' + a.value + '% (threshold: ' + a.threshold + '%)').join('\\n') }}",
+        "attachments": [{
+          "color": "danger",
+          "fields": [{
+            "title": "Alert Count",
+            "value": "={{ $json.alerts.length }}",
+            "short": true
+          }, {
+            "title": "Max Severity",
+            "value": "={{ $json.alerts[0].severity }}",
+            "short": true
+          }]
+        }]
+      },
+      "id": "slack-alert",
+      "name": "Send Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 1,
+      "position": [900, 200]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Log healthy status\nreturn { json: { status: 'healthy', server: $input.first().json.server, timestamp: new Date().toISOString() } };"
+      },
+      "id": "code-log-healthy",
+      "name": "Log Healthy Status",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [900, 400]
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [[{ "node": "Fetch Server Metrics", "type": "main", "index": 0 }]]
+    },
+    "Fetch Server Metrics": {
+      "main": [[{ "node": "Evaluate Metrics", "type": "main", "index": 0 }]]
+    },
+    "Evaluate Metrics": {
+      "main": [[{ "node": "Check Alerts", "type": "main", "index": 0 }]]
+    },
+    "Check Alerts": {
+      "main": [
+        [{ "node": "Send Alert", "type": "main", "index": 0 }],
+        [{ "node": "Log Healthy Status", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "tags": ["devops", "monitoring", "alerts", "server"],
+  "difficulty": "advanced",
+  "description": "Monitor server health metrics and send alerts when thresholds are exceeded"
+}

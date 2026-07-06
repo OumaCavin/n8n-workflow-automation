@@ -1,0 +1,104 @@
+{
+  "name": "Employee Survey Collection",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [[{
+            "field": "months",
+            "monthsInterval": [[{"months": 3}]]
+          }]]
+        }
+      },
+      "id": "schedule-trigger-survey",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [100, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Simulate fetching employee list\n// In production, this would fetch from HR system\nconst employees = [\n  { id: 1, name: 'Alice Johnson', email: 'alice@company.com', department: 'Engineering' },\n  { id: 2, name: 'Bob Smith', email: 'bob@company.com', department: 'Marketing' },\n  { id: 3, name: 'Carol Davis', email: 'carol@company.com', department: 'Sales' },\n  { id: 4, name: 'David Brown', email: 'david@company.com', department: 'Engineering' },\n  { id: 5, name: 'Emma Wilson', email: 'emma@company.com', department: 'HR' }\n];\n\nreturn employees.map(emp => ({ json: emp }));"
+      },
+      "id": "code-fetch-employees",
+      "name": "Fetch Employee List",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [300, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Generate survey form URL for each employee\nconst data = $input.first().json;\nconst surveyId = 'satisfaction-' + Date.now();\nconst baseUrl = 'https://forms.company.com/survey/' + surveyId;\n\nreturn {\n  json: {\n    ...data,\n    surveyId: surveyId,\n    surveyUrl: baseUrl + '?employee=' + encodeURIComponent(data.email),\n    surveySent: false,\n    department: data.department\n  }\n};"
+      },
+      "id": "code-generate-survey",
+      "name": "Generate Survey Links",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [500, 300]
+    },
+    {
+      "parameters": {
+        "subject": "Quarterly Satisfaction Survey - Your Feedback Matters!",
+        "body": "Dear {{ $json.name }},\\n\\nWe value your opinion! Please take a few minutes to complete our quarterly employee satisfaction survey.\\n\\nYour feedback helps us improve the workplace for everyone.\\n\\n*Survey Link:* {{ $json.surveyUrl }}\\n\\nThank you for your participation!\\n\\nBest regards,\\nHR Team"
+      },
+      "id": "email-survey",
+      "name": "Send Survey Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 1,
+      "position": [700, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Track survey sent\nconst data = $input.first().json;\nreturn { json: { ...data, surveySent: true, sentAt: new Date().toISOString() } };"
+      },
+      "id": "code-mark-sent",
+      "name": "Mark Survey Sent",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [900, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Aggregate department responses\nconst responses = [\n  { department: 'Engineering', satisfaction: 4.2, participation: 85 },\n  { department: 'Marketing', satisfaction: 3.8, participation: 70 },\n  { department: 'Sales', satisfaction: 4.0, participation: 75 },\n  { department: 'HR', satisfaction: 4.5, participation: 90 }\n];\n\nconst avgSatisfaction = responses.reduce((acc, r) => acc + r.satisfaction, 0) / responses.length;\nconst avgParticipation = responses.reduce((acc, r) => acc + r.participation, 0) / responses.length;\n\nreturn {\n  json: {\n    overallSatisfaction: avgSatisfaction.toFixed(2),\n    overallParticipation: avgParticipation.toFixed(1),\n    byDepartment: responses,\n    generatedAt: new Date().toISOString()\n  }\n};"
+      },
+      "id": "code-aggregate-results",
+      "name": "Aggregate Results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [500, 500]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Generate summary report\nconst data = $input.first().json;\n\nreturn {\n  json: {\n    reportType: 'satisfaction_survey',\n    title: 'Q3 Employee Satisfaction Report',\n    summary: `Overall Satisfaction: ${data.overallSatisfaction}/5\\nParticipation Rate: ${data.overallParticipation}%`,\n    highlights: data.byDepartment.map(d => `${d.department}: ${d.satisfaction}/5 (${d.participation}% participation)`),\n    recommendations: data.overallSatisfaction < 4 ? 'Focus on improving employee satisfaction scores' : 'Continue current practices'\n  }\n};"
+      },
+      "id": "code-generate-report",
+      "name": "Generate Report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [700, 500]
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [[{ "node": "Fetch Employee List", "type": "main", "index": 0 }]]
+    },
+    "Fetch Employee List": {
+      "main": [[{ "node": "Generate Survey Links", "type": "main", "index": 0 }]]
+    },
+    "Generate Survey Links": {
+      "main": [[{ "node": "Send Survey Email", "type": "main", "index": 0 }]]
+    },
+    "Send Survey Email": {
+      "main": [[{ "node": "Mark Survey Sent", "type": "main", "index": 0 }]]
+    },
+    "Schedule Trigger": {
+      "main": [[{ "node": "Aggregate Results", "type": "main", "index": 0 }]]
+    },
+    "Aggregate Results": {
+      "main": [[{ "node": "Generate Report", "type": "main", "index": 0 }]]
+    }
+  },
+  "tags": ["hr", "survey", "automation", "feedback", "analytics"],
+  "difficulty": "intermediate",
+  "description": "Automate employee satisfaction surveys and collect responses for analysis"
+}

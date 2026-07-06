@@ -1,0 +1,128 @@
+{
+  "name": "Lead Scoring System",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "webhook-lead-inbound",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [100, 300],
+      "webhookId": "lead-scoring"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extract lead data\nconst data = $input.first().json;\n\nreturn {\n  json: {\n    leadId: data.id || data.leadId,\n    email: data.email,\n    name: data.name || `${data.firstName || ''} ${data.lastName || ''}`.trim(),\n    company: data.company || '',\n    jobTitle: data.jobTitle || '',\n    source: data.source || 'unknown',\n    engagement: {\n      websiteVisits: data.websiteVisits || 0,\n      emailOpens: data.emailOpens || 0,\n      formSubmissions: data.formSubmissions || 0,\n      contentDownloads: data.contentDownloads || 0\n    },\n    timestamp: new Date().toISOString()\n  }\n};"
+      },
+      "id": "code-extract-lead",
+      "name": "Extract Lead Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [300, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Calculate lead score based on engagement\nconst data = $input.first().json;\n\nlet score = 0;\nconst factors = [];\n\n// Demographic scoring\nif (data.company) { score += 10; factors.push({ factor: 'Company', points: 10 }); }\nif (data.jobTitle.toLowerCase().includes('director') || data.jobTitle.toLowerCase().includes('manager') || data.jobTitle.toLowerCase().includes('vp') || data.jobTitle.toLowerCase().includes('head')) {\n  score += 20; factors.push({ factor: 'Senior Title', points: 20 });\n}\n\n// Engagement scoring\nconst engagement = data.engagement;\nif (engagement.websiteVisits > 5) { score += 15; factors.push({ factor: 'High Website Visits', points: 15 }); }\nelse if (engagement.websiteVisits > 2) { score += 10; factors.push({ factor: 'Medium Website Visits', points: 10 }); }\n\nif (engagement.emailOpens > 10) { score += 15; factors.push({ factor: 'High Email Engagement', points: 15 }); }\nelse if (engagement.emailOpens > 3) { score += 10; factors.push({ factor: 'Medium Email Engagement', points: 10 }); }\n\nif (engagement.formSubmissions > 2) { score += 20; factors.push({ factor: 'Multiple Forms', points: 20 }); }\nelse if (engagement.formSubmissions > 0) { score += 15; factors.push({ factor: 'Form Submit', points: 15 }); }\n\nif (engagement.contentDownloads > 0) { score += 10; factors.push({ factor: 'Content Download', points: 10 }); }\n\n// Source scoring\nconst sourceScores = { 'referral': 25, 'organic': 15, 'paid': 10, 'social': 5 };\nconst sourceBonus = sourceScores[data.source] || 0;\nif (sourceBonus) { score += sourceBonus; factors.push({ factor: 'Source', points: sourceBonus }); }\n\n// Determine tier\nlet tier = 'cold';\nif (score >= 70) tier = 'hot';\nelse if (score >= 40) tier = 'warm';\nelse if (score >= 20) tier = 'qualified';\n\n\nreturn {\n  json: {\n    ...data,\n    totalScore: score,\n    tier: tier,\n    scoringFactors: factors,\n    scoredAt: new Date().toISOString()\n  }\n};"
+      },
+      "id": "code-calculate-score",
+      "name": "Calculate Lead Score",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [500, 300]
+    },
+    {
+      "parameters": {
+        "dataType": "string",
+        "value": "={{ $json.tier }}",
+        "rules": {
+          "rules": [
+            { "operation": "equals", "value2": "hot" },
+            { "operation": "equals", "value2": "warm" },
+            { "operation": "equals", "value2": "qualified" }
+          ]
+        }
+      },
+      "id": "switch-tier",
+      "name": "Route by Tier",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 2,
+      "position": [700, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Prepare hot lead alert\nconst data = $input.first().json;\n\nreturn {\n  json: {\n    action: 'immediate_alert',\n    priority: 'critical',\n    message: `HOT LEAD! Score: ${data.totalScore}`,\n    lead: {\n      name: data.name,\n      email: data.email,\n      company: data.company,\n      score: data.totalScore,\n      tier: data.tier\n    }\n  }\n};"
+      },
+      "id": "code-hot-lead",
+      "name": "Hot Lead Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [900, 100]
+    },
+    {
+      "parameters": {
+        "channel": "={{ $env.SLACK_CHANNEL || '#sales-hotleads' }}",
+        "text": ":fire: *HOT LEAD ALERT!*\n\n*Name:* {{ $json.lead.name }}\n*Company:* {{ $json.lead.company }}\n*Score:* {{ $json.lead.score }}\n*Email:* {{ $json.lead.email }}",
+        "attachments": [{\n          "color": "danger",\n          "fields": [{\n            "title": "Priority", "value": "={{ $json.priority }}", "short": true\n          }, {\n            "title": "Tier", "value": "={{ $json.lead.tier }}", "short": true\n          }]\n        }]\n      },
+      "id": "slack-alert-hot",
+      "name": "Slack Hot Lead Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 1,
+      "position": [1100, 100]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Prepare CRM record for warm leads\nconst data = $input.first().json;\n\nreturn {\n  json: {\n    action: 'create_crm_record',\n    leadData: {\n      name: data.name,\n      email: data.email,\n      company: data.company,\n      score: data.totalScore,\n      tier: data.tier,\n      assignedTo: 'sales-team'\n    }\n  }\n};"
+      },
+      "id": "code-warm-lead",
+      "name": "Warm Lead CRM",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [900, 300]
+    },
+    {
+      "parameters": {
+        "url": "={{ $env.CRM_API_URL || 'https://api.crm.example.com/leads' }}",
+        "method": "POST"
+      },
+      "id": "http-crm-create",
+      "name": "Create CRM Lead",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [1100, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Log qualified lead\nreturn { json: { action: 'logged', tier: $input.first().json.tier, timestamp: new Date().toISOString() } };"
+      },
+      "id": "code-qualified",
+      "name": "Log Qualified Lead",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [900, 500]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [[{ "node": "Extract Lead Data", "type": "main", "index": 0 }]]
+    },
+    "Extract Lead Data": {
+      "main": [[{ "node": "Calculate Lead Score", "type": "main", "index": 0 }]]
+    },
+    "Calculate Lead Score": {
+      "main": [[{ "node": "Route by Tier", "type": "main", "index": 0 }]]
+    },
+    "Route by Tier": {
+      "main": [
+        [{ "node": "Hot Lead Alert", "type": "main", "index": 0 }],\n        [{ "node": "Warm Lead CRM", "type": "main", "index": 0 }],\n        [{ "node": "Log Qualified Lead", "type": "main", "index": 0 }]\n      ]
+    },
+    "Hot Lead Alert": {
+      "main": [[{ "node": "Slack Hot Lead Alert", "type": "main", "index": 0 }]]
+    },
+    "Warm Lead CRM": {
+      "main": [[{ "node": "Create CRM Lead", "type": "main", "index": 0 }]]
+    }
+  },
+  "tags": ["marketing", "lead-scoring", "crm", "automation", "sales"],
+  "difficulty": "advanced",
+  "description": "Automatically score and prioritize leads based on engagement and demographic data"
+}

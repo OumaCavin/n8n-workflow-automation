@@ -1,0 +1,96 @@
+{
+  "name": "Employee Onboarding Automation",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "form-trigger-onboarding",
+      "name": "Form Trigger",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 1.1,
+      "position": [100, 300],
+      "webhookId": "employee-onboarding",
+      "formFields": {
+        "values": [
+          { "fieldName": "firstName", "fieldType": "text" },
+          { "fieldName": "lastName", "fieldType": "text" },
+          { "fieldName": "email", "fieldType": "email" },
+          { "fieldName": "department", "fieldType": "text" },
+          { "fieldName": "startDate", "fieldType": "date" },
+          { "fieldName": "managerEmail", "fieldType": "email" }
+        ]
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Process new employee data\nconst data = $input.first().json;\n\nconst onboardingTasks = [\n  { task: 'Set up workstation', day: 1, assignedTo: 'IT Support' },\n  { task: 'Create email account', day: 1, assignedTo: 'IT Support' },\n  { task: 'Add to Slack channels', day: 1, assignedTo: 'IT Support' },\n  { task: 'Schedule orientation meeting', day: 1, assignedTo: 'HR' },\n  { task: 'Provide welcome kit', day: 1, assignedTo: 'HR' },\n  { task: 'Security training', day: 3, assignedTo: 'Security Team' },\n  { task: 'Department introduction', day: 3, assignedTo: 'Manager' },\n  { task: 'Tool setup training', day: 5, assignedTo: 'IT Support' }\n];\n\nreturn {\n  json: {\n    employee: {\n      firstName: data.firstName,\n      lastName: data.lastName,\n      fullName: `${data.firstName} ${data.lastName}`,\n      email: data.email,\n      department: data.department,\n      startDate: data.startDate,\n      managerEmail: data.managerEmail\n    },\n    tasks: onboardingTasks,\n    createdAt: new Date().toISOString()\n  }\n};"
+      },
+      "id": "code-process-onboarding",
+      "name": "Process New Employee",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [300, 300]
+    },
+    {
+      "parameters": {
+        "subject": "Welcome to the Team, {{ $json.employee.firstName }}!",
+        "body": "Hi {{ $json.employee.fullName }},\\n\\nWelcome to our company! We're excited to have you join our {{ $json.employee.department }} team starting {{ $json.employee.startDate }}.\\n\\nYour onboarding tasks have been created and your manager will be in touch soon.\\n\\nBest regards,\\nHR Team"
+      },
+      "id": "email-welcome",
+      "name": "Send Welcome Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 1,
+      "position": [500, 200]
+    },
+    {
+      "parameters": {
+        "subject": "New Employee Onboarding: {{ $json.employee.fullName }}",
+        "body": "Hello,\\n\\nA new employee is joining our team.\\n\\n*Employee Details:*\\nName: {{ $json.employee.fullName }}\\nDepartment: {{ $json.employee.department }}\\nStart Date: {{ $json.employee.startDate }}\\n\\nPlease ensure all onboarding tasks are completed.\\n\\nBest regards,\\nAutomated Onboarding System"
+      },
+      "id": "email-manager",
+      "name": "Notify Manager",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 1,
+      "position": [500, 400]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Prepare Google Sheets entry\nconst data = $input.first().json;\n\nreturn {\n  json: {\n    action: 'add_to_sheet',\n    spreadsheetId: '={{ $env.ONBOARDING_SHEET_ID || \"spreadsheet_id\" }}',\n    row: {\n      name: data.employee.fullName,\n      email: data.employee.email,\n      department: data.employee.department,\n      startDate: data.employee.startDate,\n      manager: data.employee.managerEmail,\n      status: 'In Progress',\n      createdAt: data.createdAt\n    }\n  }\n};"
+      },
+      "id": "code-prepare-sheet",
+      "name": "Prepare Tracking Entry",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [500, 600]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Log onboarding started\nconst data = $input.first().json;\nconsole.log('Onboarding started for:', data.employee.fullName, 'in', data.employee.department);\nreturn { json: { success: true, employee: data.employee.fullName, tasksCreated: data.tasks.length } };"
+      },
+      "id": "code-log-start",
+      "name": "Log Onboarding Start",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [700, 600]
+    }
+  ],
+  "connections": {
+    "Form Trigger": {
+      "main": [[{ "node": "Process New Employee", "type": "main", "index": 0 }]]
+    },
+    "Process New Employee": {
+      "main": [[{ "node": "Send Welcome Email", "type": "main", "index": 0 }]]
+    },
+    "Process New Employee": {
+      "main": [[{ "node": "Notify Manager", "type": "main", "index": 0 }]]
+    },
+    "Process New Employee": {
+      "main": [[{ "node": "Prepare Tracking Entry", "type": "main", "index": 0 }]]
+    },
+    "Prepare Tracking Entry": {
+      "main": [[{ "node": "Log Onboarding Start", "type": "main", "index": 0 }]]
+    }
+  },
+  "tags": ["hr", "onboarding", "automation", "employee"],
+  "difficulty": "intermediate",
+  "description": "Streamline new employee onboarding with automated task assignments and notifications"
+}
