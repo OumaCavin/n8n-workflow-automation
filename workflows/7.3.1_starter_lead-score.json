@@ -12,7 +12,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Extract lead data\nconst data = $input.first().json;\n\nreturn {\n  json: {\n    leadId: data.id || data.leadId,\n    email: data.email,\n    name: data.name || `${data.firstName || ''} ${data.lastName || ''}`.trim(),\n    company: data.company || '',\n    jobTitle: data.jobTitle || '',\n    source: data.source || 'unknown',\n    engagement: {\n      websiteVisits: data.websiteVisits || 0,\n      emailOpens: data.emailOpens || 0,\n      formSubmissions: data.formSubmissions || 0,\n      contentDownloads: data.contentDownloads || 0\n    },\n    timestamp: new Date().toISOString()\n  }\n};"
+        "jsCode": "// Extract lead data from incoming webhook payload\nconst data = $input.first().json;\n\nreturn {\n  json: {\n    leadId: data.id || data.leadId,\n    email: data.email,\n    name: data.name || `${data.firstName || ''} ${data.lastName || ''}`.trim(),\n    company: data.company || '',\n    jobTitle: data.jobTitle || '',\n    source: data.source || 'unknown',\n    engagement: {\n      websiteVisits: data.websiteVisits || 0,\n      emailOpens: data.emailOpens || 0,\n      formSubmissions: data.formSubmissions || 0,\n      contentDownloads: data.contentDownloads || 0\n    },\n    timestamp: new Date().toISOString()\n  }\n};"
       },
       "id": "code-extract-lead",
       "name": "Extract Lead Data",
@@ -22,7 +22,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Calculate lead score based on engagement\nconst data = $input.first().json;\n\nlet score = 0;\nconst factors = [];\n\n// Demographic scoring\nif (data.company) { score += 10; factors.push({ factor: 'Company', points: 10 }); }\nif (data.jobTitle.toLowerCase().includes('director') || data.jobTitle.toLowerCase().includes('manager') || data.jobTitle.toLowerCase().includes('vp') || data.jobTitle.toLowerCase().includes('head')) {\n  score += 20; factors.push({ factor: 'Senior Title', points: 20 });\n}\n\n// Engagement scoring\nconst engagement = data.engagement;\nif (engagement.websiteVisits > 5) { score += 15; factors.push({ factor: 'High Website Visits', points: 15 }); }\nelse if (engagement.websiteVisits > 2) { score += 10; factors.push({ factor: 'Medium Website Visits', points: 10 }); }\n\nif (engagement.emailOpens > 10) { score += 15; factors.push({ factor: 'High Email Engagement', points: 15 }); }\nelse if (engagement.emailOpens > 3) { score += 10; factors.push({ factor: 'Medium Email Engagement', points: 10 }); }\n\nif (engagement.formSubmissions > 2) { score += 20; factors.push({ factor: 'Multiple Forms', points: 20 }); }\nelse if (engagement.formSubmissions > 0) { score += 15; factors.push({ factor: 'Form Submit', points: 15 }); }\n\nif (engagement.contentDownloads > 0) { score += 10; factors.push({ factor: 'Content Download', points: 10 }); }\n\n// Source scoring\nconst sourceScores = { 'referral': 25, 'organic': 15, 'paid': 10, 'social': 5 };\nconst sourceBonus = sourceScores[data.source] || 0;\nif (sourceBonus) { score += sourceBonus; factors.push({ factor: 'Source', points: sourceBonus }); }\n\n// Determine tier\nlet tier = 'cold';\nif (score >= 70) tier = 'hot';\nelse if (score >= 40) tier = 'warm';\nelse if (score >= 20) tier = 'qualified';\n\n\nreturn {\n  json: {\n    ...data,\n    totalScore: score,\n    tier: tier,\n    scoringFactors: factors,\n    scoredAt: new Date().toISOString()\n  }\n};"
+        "jsCode": "// Calculate lead score based on engagement and demographics\nconst data = $input.first().json;\n\nlet score = 0;\nconst factors = [];\n\n// Demographic scoring\nif (data.company) {\n  score += 10;\n  factors.push({ factor: 'Company', points: 10 });\n}\n\nif (data.jobTitle && (\n  data.jobTitle.toLowerCase().includes('director') ||\n  data.jobTitle.toLowerCase().includes('manager') ||\n  data.jobTitle.toLowerCase().includes('vp') ||\n  data.jobTitle.toLowerCase().includes('head') ||\n  data.jobTitle.toLowerCase().includes('cto') ||\n  data.jobTitle.toLowerCase().includes('ceo')\n)) {\n  score += 20;\n  factors.push({ factor: 'Senior Title', points: 20 });\n}\n\n// Engagement scoring\nconst engagement = data.engagement || {};\n\nif (engagement.websiteVisits > 5) {\n  score += 15;\n  factors.push({ factor: 'High Website Visits', points: 15 });\n} else if (engagement.websiteVisits > 2) {\n  score += 10;\n  factors.push({ factor: 'Medium Website Visits', points: 10 });\n}\n\nif (engagement.emailOpens > 10) {\n  score += 15;\n  factors.push({ factor: 'High Email Engagement', points: 15 });\n} else if (engagement.emailOpens > 3) {\n  score += 10;\n  factors.push({ factor: 'Medium Email Engagement', points: 10 });\n}\n\nif (engagement.formSubmissions > 2) {\n  score += 20;\n  factors.push({ factor: 'Multiple Forms', points: 20 });\n} else if (engagement.formSubmissions > 0) {\n  score += 15;\n  factors.push({ factor: 'Form Submit', points: 15 });\n}\n\nif (engagement.contentDownloads > 0) {\n  score += 10;\n  factors.push({ factor: 'Content Download', points: 10 });\n}\n\n// Source scoring\nconst sourceScores = {\n  'referral': 25,\n  'organic': 15,\n  'paid': 10,\n  'social': 5\n};\n\nconst sourceBonus = sourceScores[data.source] || 0;\nif (sourceBonus) {\n  score += sourceBonus;\n  factors.push({ factor: 'Source', points: sourceBonus });\n}\n\n// Determine tier\nlet tier = 'cold';\nif (score >= 70) tier = 'hot';\nelse if (score >= 40) tier = 'warm';\nelse if (score >= 20) tier = 'qualified';\n\nreturn {\n  json: {\n    ...data,\n    totalScore: score,\n    tier: tier,\n    scoringFactors: factors,\n    scoredAt: new Date().toISOString()\n  }\n};"
       },
       "id": "code-calculate-score",
       "name": "Calculate Lead Score",
@@ -62,7 +62,19 @@
       "parameters": {
         "channel": "={{ $env.SLACK_CHANNEL || '#sales-hotleads' }}",
         "text": ":fire: *HOT LEAD ALERT!*\n\n*Name:* {{ $json.lead.name }}\n*Company:* {{ $json.lead.company }}\n*Score:* {{ $json.lead.score }}\n*Email:* {{ $json.lead.email }}",
-        "attachments": [{\n          "color": "danger",\n          "fields": [{\n            "title": "Priority", "value": "={{ $json.priority }}", "short": true\n          }, {\n            "title": "Tier", "value": "={{ $json.lead.tier }}", "short": true\n          }]\n        }]\n      },
+        "attachments": [{
+          "color": "danger",
+          "fields": [{
+            "title": "Priority",
+            "value": "={{ $json.priority }}",
+            "short": true
+          }, {
+            "title": "Tier",
+            "value": "={{ $json.lead.tier }}",
+            "short": true
+          }]
+        }]
+      },
       "id": "slack-alert-hot",
       "name": "Slack Hot Lead Alert",
       "type": "n8n-nodes-base.slack",
@@ -82,7 +94,10 @@
     {
       "parameters": {
         "url": "={{ $env.CRM_API_URL || 'https://api.crm.example.com/leads' }}",
-        "method": "POST"
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.leadData }}"
       },
       "id": "http-crm-create",
       "name": "Create CRM Lead",
@@ -92,37 +107,61 @@
     },
     {
       "parameters": {
-        "jsCode": "// Log qualified lead\nreturn { json: { action: 'logged', tier: $input.first().json.tier, timestamp: new Date().toISOString() } };"
+        "jsCode": "// Log qualified lead to database\nconst data = $input.first().json;\n\nreturn {\n  json: {\n    action: 'logged',\n    tier: data.tier,\n    score: data.totalScore,\n    timestamp: new Date().toISOString()\n  }\n};"
       },
       "id": "code-qualified",
       "name": "Log Qualified Lead",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [900, 500]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Log cold leads with lower priority\nconst data = $input.first().json;\n\nreturn {\n  json: {\n    action: 'cold_lead_logged',\n    tier: 'cold',\n    score: data.totalScore || 0,\n    reason: 'Below qualified threshold',\n    timestamp: new Date().toISOString()\n  }\n};"
+      },
+      "id": "code-cold-lead",
+      "name": "Log Cold Lead",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [900, 700]
     }
   ],
   "connections": {
     "Webhook Trigger": {
-      "main": [[{ "node": "Extract Lead Data", "type": "main", "index": 0 }]]
+      "main": [[
+        { "node": "Extract Lead Data", "type": "main", "index": 0 }
+      ]]
     },
     "Extract Lead Data": {
-      "main": [[{ "node": "Calculate Lead Score", "type": "main", "index": 0 }]]
+      "main": [[
+        { "node": "Calculate Lead Score", "type": "main", "index": 0 }
+      ]]
     },
     "Calculate Lead Score": {
-      "main": [[{ "node": "Route by Tier", "type": "main", "index": 0 }]]
+      "main": [[
+        { "node": "Route by Tier", "type": "main", "index": 0 }
+      ]]
     },
     "Route by Tier": {
       "main": [
-        [{ "node": "Hot Lead Alert", "type": "main", "index": 0 }],\n        [{ "node": "Warm Lead CRM", "type": "main", "index": 0 }],\n        [{ "node": "Log Qualified Lead", "type": "main", "index": 0 }]\n      ]
+        [{ "node": "Hot Lead Alert", "type": "main", "index": 0 }],
+        [{ "node": "Warm Lead CRM", "type": "main", "index": 0 }],
+        [{ "node": "Log Qualified Lead", "type": "main", "index": 0 }],
+        [{ "node": "Log Cold Lead", "type": "main", "index": 0 }]
+      ]
     },
     "Hot Lead Alert": {
-      "main": [[{ "node": "Slack Hot Lead Alert", "type": "main", "index": 0 }]]
+      "main": [[
+        { "node": "Slack Hot Lead Alert", "type": "main", "index": 0 }
+      ]]
     },
     "Warm Lead CRM": {
-      "main": [[{ "node": "Create CRM Lead", "type": "main", "index": 0 }]]
+      "main": [[
+        { "node": "Create CRM Lead", "type": "main", "index": 0 }
+      ]]
     }
   },
   "tags": ["marketing", "lead-scoring", "crm", "automation", "sales"],
   "difficulty": "advanced",
-  "description": "Automatically score and prioritize leads based on engagement and demographic data"
+  "description": "Automatically score and prioritize leads based on engagement and demographic data. Routes hot leads to immediate alerts, warm leads to CRM, and logs all qualified leads for follow-up."
 }
