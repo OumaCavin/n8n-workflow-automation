@@ -453,6 +453,45 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 
 MIT License - See LICENSE file for details.
 
+## Deployment
+
+### GitHub Pages Deployment
+
+This project includes automated deployment to GitHub Pages via GitHub Actions.
+
+**Setup Instructions:**
+1. Go to your GitHub repository Settings
+2. Navigate to Pages (under "Code and automation")
+3. Under "Build and deployment", select "GitHub Actions" as the source
+4. The workflow will automatically deploy on every push to `main` branch
+
+**Live Dashboard URL:** `https://OumaCavin.github.io/n8n-workflow-automation`
+
+### Vercel Deployment (Alternative)
+
+For Vercel deployment:
+```bash
+npm install -g vercel
+vercel
+```
+
+## Browser Compatibility
+
+This dashboard supports modern browsers:
+
+| Browser | Minimum Version | Recommended |
+|---------|----------------|-------------|
+| Chrome | 88+ | Latest |
+| Firefox | 85+ | Latest |
+| Safari | 14+ | Latest |
+| Edge | 88+ | Latest |
+
+**Notes:**
+- Requires JavaScript enabled
+- localStorage is required for progress tracking
+- CSS custom properties (variables) are used for theming
+- ES6+ JavaScript features are used
+
 ## Author
 
 Cavin Otieno - Software Developer and Automation Expert
