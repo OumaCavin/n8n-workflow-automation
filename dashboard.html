@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>n8n Workflow Automation - Exercise Dashboard</title>
+    <link rel="stylesheet" href="css/auth-styles.css">
     <style>
         :root {
             --primary-color: #ea4b71;
@@ -1128,7 +1129,17 @@
                             <circle class="progress" cx="30" cy="30" r="26" stroke-dasharray="163.36" stroke-dashoffset="163.36" id="progressCircle"></circle>
                         </svg>
                         <span class="progress-text" id="progressPercent">0%</span>
-                    </div>
+                    
+            <div class="sync-status" id="syncStatus">
+                <span class="sync-indicator"></span>
+                <span id="syncText">Local Mode</span>
+            </div>
+            <div id="userInfo" style="display: none;"></div>
+            <div id="authButtons" class="auth-buttons">
+                <a href="auth.html" class="btn-signin">Sign In</a>
+                <a href="auth.html?signup=true" class="btn-signup">Sign Up</a>
+            </div>
+</div>
                     <div class="progress-label">
                         <strong id="completedCount">0</strong>
                         <span>Completed</span>
@@ -3090,5 +3101,7 @@
         // Initialize
         init();
     </script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/auth-dashboard.js"></script>
 </body>
 </html>

@@ -1,0 +1,3094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>n8n Workflow Automation - Exercise Dashboard</title>
+    <style>
+        :root {
+            --primary-color: #ea4b71;
+            --secondary-color: #484848;
+            --accent-color: #ea4b71;
+            --background-light: #f7f9fc;
+            --background-white: #ffffff;
+            --text-dark: #1a1a1a;
+            --text-muted: #6b7280;
+            --border-color: #e5e7eb;
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --info-color: #3b82f6;
+            --gold-color: #fbbf24;
+        }
+
+        [data-theme="dark"] {
+            --background-light: #1a1a2e;
+            --background-white: #16213e;
+            --text-dark: #e5e7eb;
+            --text-muted: #9ca3af;
+            --border-color: #374151;
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--background-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Header Styles */
+        .header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #ff6b8a 100%);
+            color: white;
+            padding: 3rem 2rem;
+            border-radius: 16px;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .header-content h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .header-content p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .theme-toggle {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .progress-overview {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .progress-ring {
+            position: relative;
+            width: 60px;
+            height: 60px;
+        }
+
+        .progress-ring svg {
+            transform: rotate(-90deg);
+        }
+
+        .progress-ring circle {
+            fill: none;
+            stroke-width: 6;
+        }
+
+        .progress-ring .bg {
+            stroke: rgba(255, 255, 255, 0.3);
+        }
+
+        .progress-ring .progress {
+            stroke: white;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 0.5s ease;
+        }
+
+        .progress-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .progress-label {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .progress-label strong {
+            display: block;
+            font-size: 1.2rem;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--background-white);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow-sm);
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .stat-card.highlight {
+            border: 2px solid var(--primary-color);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-top: 0.25rem;
+        }
+
+        /* Analytics Panel */
+        .analytics-panel {
+            background: var(--background-white);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-md);
+            display: none;
+        }
+
+        .analytics-panel.show {
+            display: block;
+        }
+
+        .analytics-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .analytics-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .analytics-item {
+            text-align: center;
+        }
+
+        .analytics-item h4 {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .analytics-bar {
+            height: 8px;
+            background: var(--border-color);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+
+        .analytics-bar-fill {
+            height: 100%;
+            background: var(--primary-color);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .analytics-bar-fill.success { background: var(--success-color); }
+        .analytics-bar-fill.warning { background: var(--warning-color); }
+        .analytics-bar-fill.info { background: var(--info-color); }
+
+        /* Filter Bar */
+        .filter-bar {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-bar {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 1rem;
+            background: var(--background-white);
+            color: var(--text-dark);
+            transition: border-color 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--border-color);
+            background: var(--background-white);
+            color: var(--text-muted);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .filter-btn.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        /* Module Tabs */
+        .module-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            background: var(--background-white);
+            padding: 0.5rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow-sm);
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .tab-button {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .tab-button:hover {
+            background: var(--background-light);
+            color: var(--text-dark);
+        }
+
+        .tab-button.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .tab-button .badge {
+            background: var(--success-color);
+            color: white;
+            font-size: 0.65rem;
+            padding: 0.15rem 0.4rem;
+            border-radius: 10px;
+        }
+
+        .tab-button .icon {
+            font-size: 1.1rem;
+        }
+
+        .module-content {
+            display: none;
+        }
+
+        .module-content.active {
+            display: block;
+        }
+
+        .module-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Workflow Card */
+        .workflow-card {
+            background: var(--background-white);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow-md);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+            border: 1px solid var(--border-color);
+            position: relative;
+        }
+
+        .workflow-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .workflow-card.completed {
+            border-left: 4px solid var(--success-color);
+        }
+
+        .workflow-card.favorited {
+            border: 2px solid var(--gold-color);
+        }
+
+        .workflow-card-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .workflow-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, #ff6b8a 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .workflow-status {
+            display: flex;
+            gap: 0.5rem;
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+        }
+
+        .favorite-btn {
+            background: none;
+            border: none;
+            font-size: 1.25rem;
+            cursor: pointer;
+            color: var(--border-color);
+            transition: all 0.2s ease;
+            padding: 0.25rem;
+        }
+
+        .favorite-btn:hover {
+            transform: scale(1.2);
+        }
+
+        .favorite-btn.active {
+            color: var(--gold-color);
+        }
+
+        .status-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .status-icon:hover {
+            transform: scale(1.1);
+        }
+
+        .status-icon.completed {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .status-icon.pending {
+            background: var(--border-color);
+            color: var(--text-muted);
+        }
+
+        .video-btn {
+            background: none;
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
+            color: var(--info-color);
+            transition: all 0.2s ease;
+            padding: 0.25rem;
+            position: absolute;
+            top: 1rem;
+        }
+
+        .video-btn:hover {
+            transform: scale(1.2);
+        }
+
+        .difficulty-badge {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .difficulty-beginner {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        .difficulty-intermediate {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .difficulty-advanced {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        [data-theme="dark"] .difficulty-beginner {
+            background: #064e3b;
+            color: #34d399;
+        }
+
+        [data-theme="dark"] .difficulty-intermediate {
+            background: #78350f;
+            color: #fbbf24;
+        }
+
+        [data-theme="dark"] .difficulty-advanced {
+            background: #7f1d1d;
+            color: #f87171;
+        }
+
+        .workflow-card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 0.5rem;
+            margin-right: 60px;
+        }
+
+        .workflow-card-description {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+
+        .workflow-tags {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+
+        .tag {
+            background: var(--background-light);
+            color: var(--secondary-color);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .tag.trigger { background: #fef3c7; color: #d97706; }
+        .tag.processing { background: #dbeafe; color: #2563eb; }
+        .tag.api { background: #d1fae5; color: #059669; }
+        .tag.form { background: #fce7f3; color: #db2777; }
+
+        [data-theme="dark"] .tag.trigger { background: #78350f; color: #fbbf24; }
+        [data-theme="dark"] .tag.processing { background: #1e3a8a; color: #60a5fa; }
+        [data-theme="dark"] .tag.api { background: #064e3b; color: #34d399; }
+        [data-theme="dark"] .tag.form { background: #831843; color: #f472b6; }
+
+        .workflow-card-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #d63d5c;
+        }
+
+        .btn-secondary {
+            background: var(--background-light);
+            color: var(--secondary-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border-color);
+        }
+
+        .btn-success {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .btn-warning {
+            background: var(--warning-color);
+            color: white;
+        }
+
+        .btn-gold {
+            background: var(--gold-color);
+            color: #1a1a1a;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--background-white);
+            border-radius: 16px;
+            max-width: 900px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 2rem;
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-muted);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s ease;
+        }
+
+        .modal-close:hover {
+            background: var(--background-light);
+        }
+
+        .modal-header {
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .modal-description {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        .section {
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .step-list {
+            list-style: none;
+            counter-reset: step;
+        }
+
+        .step-item {
+            counter-increment: step;
+            position: relative;
+            padding-left: 3rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .step-item::before {
+            content: counter(step);
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 2rem;
+            height: 2rem;
+            background: var(--primary-color);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .step-content {
+            background: var(--background-light);
+            padding: 1rem;
+            border-radius: 8px;
+            font-size: 0.95rem;
+        }
+
+        .node-flow {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            padding: 1rem;
+            background: var(--background-light);
+            border-radius: 8px;
+            margin-top: 1rem;
+        }
+
+        .node {
+            background: var(--primary-color);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .node.arrow {
+            background: transparent;
+            color: var(--text-muted);
+            padding: 0.25rem;
+        }
+
+        .code-block {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 1rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 0.875rem;
+            line-height: 1.5;
+        }
+
+        .json-preview {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: var(--background-white);
+            border-radius: 12px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            color: var(--text-dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state p {
+            color: var(--text-muted);
+        }
+
+        /* Quiz Styles */
+        .quiz-question {
+            margin-bottom: 1.5rem;
+        }
+
+        .quiz-question h4 {
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .quiz-option {
+            padding: 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .quiz-option:hover {
+            border-color: var(--primary-color);
+            background: var(--background-light);
+        }
+
+        .quiz-option.correct {
+            border-color: var(--success-color);
+            background: #d1fae5;
+        }
+
+        .quiz-option.incorrect {
+            border-color: #dc2626;
+            background: #fee2e2;
+        }
+
+        .quiz-result {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .quiz-score {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        /* Leaderboard Styles */
+        .leaderboard-list {
+            list-style: none;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .leaderboard-item:last-child {
+            border-bottom: none;
+        }
+
+        .leaderboard-rank {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            margin-right: 1rem;
+        }
+
+        .leaderboard-rank.gold { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: white; }
+        .leaderboard-rank.silver { background: linear-gradient(135deg, #9ca3af, #6b7280); color: white; }
+        .leaderboard-rank.bronze { background: linear-gradient(135deg, #d97706, #b45309); color: white; }
+
+        .leaderboard-info {
+            flex: 1;
+        }
+
+        .leaderboard-name {
+            font-weight: 600;
+        }
+
+        .leaderboard-score {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        /* Certificate Styles */
+        .certificate-preview {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border: 4px double #d97706;
+            border-radius: 16px;
+            padding: 3rem;
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        .certificate-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #92400e;
+            margin-bottom: 1rem;
+        }
+
+        .certificate-subtitle {
+            font-size: 1.1rem;
+            color: #78350f;
+            margin-bottom: 2rem;
+        }
+
+        .certificate-name {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 1rem;
+        }
+
+        .certificate-date {
+            color: #78350f;
+        }
+
+        .certificate-badge {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Community Share */
+        .share-options {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+
+        .share-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .share-btn.twitter { background: #1da1f2; color: white; }
+        .share-btn.linkedin { background: #0077b5; color: white; }
+        .share-btn.copy { background: var(--secondary-color); color: white; }
+
+        .share-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+
+        .footer a {
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        .reset-progress {
+            background: var(--warning-color);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .reset-progress:hover {
+            background: #d97706;
+        }
+
+        .btn-export, .btn-import {
+            background: var(--info-color);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-export:hover, .btn-import:hover {
+            background: #2563eb;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--success-color);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            box-shadow: var(--shadow-lg);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 2000;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .dashboard-container {
+                padding: 1rem;
+            }
+
+            .header {
+                padding: 2rem 1rem;
+                flex-direction: column;
+            }
+
+            .header h1 {
+                font-size: 1.75rem;
+            }
+
+            .module-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                padding: 1.5rem;
+                margin: 1rem;
+                width: calc(100% - 2rem);
+            }
+
+            .filter-bar {
+                flex-direction: column;
+            }
+
+            .filter-group {
+                width: 100%;
+                overflow-x: auto;
+                flex-wrap: nowrap;
+                padding-bottom: 0.5rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .analytics-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .workflow-card-title {
+                margin-right: 0;
+            }
+
+            .header-actions {
+                width: 100%;
+                justify-content: flex-start;
+            }
+
+            .certificate-preview {
+                padding: 1.5rem;
+            }
+
+            .certificate-title {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <header class="header">
+            <div class="header-content">
+                <h1>n8n Workflow Automation</h1>
+                <p>Master workflow automation with hands-on exercises covering triggers, APIs, data processing, AI, and more</p>
+            </div>
+            <div class="header-actions">
+                <div class="progress-overview">
+                    <div class="progress-ring">
+                        <svg width="60" height="60">
+                            <circle class="bg" cx="30" cy="30" r="26"></circle>
+                            <circle class="progress" cx="30" cy="30" r="26" stroke-dasharray="163.36" stroke-dashoffset="163.36" id="progressCircle"></circle>
+                        </svg>
+                        <span class="progress-text" id="progressPercent">0%</span>
+                    </div>
+                    <div class="progress-label">
+                        <strong id="completedCount">0</strong>
+                        <span>Completed</span>
+                    </div>
+                </div>
+                <button class="theme-toggle" onclick="toggleTheme()" id="themeToggle">
+                    <span id="themeIcon">&#9790;</span>
+                    <span id="themeText">Dark Mode</span>
+                </button>
+                <button class="btn-export" onclick="toggleAnalytics()" title="View Progress Analytics">
+                    <span>&#128200;</span> Analytics
+                </button>
+                <button class="btn-export" onclick="exportProgress()" title="Export your progress to a file">
+                    <span>&#8595;</span> Export
+                </button>
+                <button class="btn-import" onclick="importProgress()" title="Import progress from a file">
+                    <span>&#8593;</span> Import
+                </button>
+                <button class="btn-warning" onclick="openQuizModal()" title="Take a Quiz">
+                    <span>&#10067;</span> Quiz
+                </button>
+                <button class="btn-gold" onclick="openCertificateModal()" title="Generate Certificate">
+                    <span>&#127891;</span> Certificate
+                </button>
+                <button class="reset-progress" onclick="resetProgress()">
+                    <span>&#8635;</span> Reset
+                </button>
+            </div>
+        </header>
+
+        <!-- Analytics Panel -->
+        <div class="analytics-panel" id="analyticsPanel">
+            <div class="analytics-header">
+                <h3 class="analytics-title">&#128200; Progress Analytics</h3>
+                <button class="btn btn-secondary" onclick="toggleAnalytics()">Close</button>
+            </div>
+            <div class="analytics-grid">
+                <div class="analytics-item">
+                    <h4>By Difficulty</h4>
+                    <div class="analytics-bar">
+                        <div class="analytics-bar-fill success" id="beginnerBar" style="width: 0%"></div>
+                    </div>
+                    <span id="beginnerStats">0/0 Beginner</span>
+                </div>
+                <div class="analytics-item">
+                    <h4>&nbsp;</h4>
+                    <div class="analytics-bar">
+                        <div class="analytics-bar-fill warning" id="intermediateBar" style="width: 0%"></div>
+                    </div>
+                    <span id="intermediateStats">0/0 Intermediate</span>
+                </div>
+                <div class="analytics-item">
+                    <h4>&nbsp;</h4>
+                    <div class="analytics-bar">
+                        <div class="analytics-bar-fill info" id="advancedBar" style="width: 0%"></div>
+                    </div>
+                    <span id="advancedStats">0/0 Advanced</span>
+                </div>
+                <div class="analytics-item">
+                    <h4>Current Streak</h4>
+                    <div class="stat-number" id="streakCount">0</div>
+                    <span>days</span>
+                </div>
+                <div class="analytics-item">
+                    <h4>Time Spent</h4>
+                    <div class="stat-number" id="timeSpent">0</div>
+                    <span>minutes</span>
+                </div>
+                <div class="analytics-item">
+                    <h4>Achievements</h4>
+                    <div class="stat-number" id="achievementCount">0</div>
+                    <span>unlocked</span>
+                </div>
+            </div>
+            <div class="section" style="margin-top: 1.5rem;">
+                <h4 class="section-title">&#127942; Achievements</h4>
+                <div id="achievementsList" style="display: flex; gap: 1rem; flex-wrap: wrap;"></div>
+            </div>
+            <div class="section">
+                <h4 class="section-title">&#128101; Community Leaderboard</h4>
+                <ul class="leaderboard-list" id="leaderboardList"></ul>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card" onclick="openShareModal()">
+                <div class="stat-number" id="totalWorkflows">40</div>
+                <div class="stat-label">Total Workflows</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">6</div>
+                <div class="stat-label">Core Modules</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">7</div>
+                <div class="stat-label">Trigger Types</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">30+</div>
+                <div class="stat-label">Learning Objectives</div>
+            </div>
+            <div class="stat-card highlight">
+                <div class="stat-number" id="favoriteCount">0</div>
+                <div class="stat-label">Favorites</div>
+            </div>
+        </div>
+
+        <div class="filter-bar">
+            <div class="search-bar">
+                <input type="text" class="search-input" placeholder="Search workflows by name, tag, or keyword..." id="searchInput" onkeyup="filterWorkflows()">
+            </div>
+            <div class="filter-group">
+                <button class="filter-btn active" onclick="filterByDifficulty('all', this)" data-filter="all" tabindex="0">All</button>
+                <button class="filter-btn" onclick="filterByDifficulty('beginner', this)" data-filter="beginner" tabindex="0">Beginner</button>
+                <button class="filter-btn" onclick="filterByDifficulty('intermediate', this)" data-filter="intermediate" tabindex="0">Intermediate</button>
+                <button class="filter-btn" onclick="filterByDifficulty('advanced', this)" data-filter="advanced" tabindex="0">Advanced</button>
+                <button class="filter-btn" onclick="filterByFavorites(this)" id="favoritesFilter" tabindex="0">&#9733; Favorites</button>
+            </div>
+        </div>
+
+        <div class="module-tabs">
+            <button class="tab-button active" onclick="openModule('getting-started')" tabindex="0"><span class="icon">&#127891;</span> Getting Started<span class="badge" id="badge-getting-started">0</span></button>
+            <button class="tab-button" onclick="openModule('triggers')" tabindex="0"><span class="icon">&#9889;</span> Triggers<span class="badge" id="badge-triggers">0</span></button>
+            <button class="tab-button" onclick="openModule('data-processing')" tabindex="0"><span class="icon">&#128260;</span> Data<span class="badge" id="badge-data-processing">0</span></button>
+            <button class="tab-button" onclick="openModule('logic-conditions')" tabindex="0"><span class="icon">&#128161;</span> Logic<span class="badge" id="badge-logic-conditions">0</span></button>
+            <button class="tab-button" onclick="openModule('ai-llm')" tabindex="0"><span class="icon">&#129302;</span> AI/LLM<span class="badge" id="badge-ai-llm">0</span></button>
+            <button class="tab-button" onclick="openModule('advanced')" tabindex="0"><span class="icon">&#128293;</span> Advanced<span class="badge" id="badge-advanced">0</span></button>
+            <button class="tab-button" onclick="openModule('devops')" tabindex="0"><span class="icon">&#128421;</span> DevOps<span class="badge" id="badge-devops">0</span></button>
+            <button class="tab-button" onclick="openModule('marketing')" tabindex="0"><span class="icon">&#128227;</span> Marketing<span class="badge" id="badge-marketing">0</span></button>
+            <button class="tab-button" onclick="openModule('hr')" tabindex="0"><span class="icon">&#128101;</span> HR<span class="badge" id="badge-hr">0</span></button>
+            <button class="tab-button" onclick="openModule('realworld')" tabindex="0"><span class="icon">&#127973;</span> Real-World<span class="badge" id="badge-realworld">0</span></button>
+        </div>
+
+        <!-- Getting Started Module -->
+        <div id="getting-started" class="module-content active">
+            <div class="module-grid">
+                <div class="workflow-card" data-workflow-id="currency-exchange" onclick="openWorkflowModal('currency-exchange')" data-difficulty="beginner" role="article">
+                    <button class="favorite-btn" onclick="event.stopPropagation(); toggleFavorite('currency-exchange')" title="Add to favorites">&#9734;</button>
+                    <button class="video-btn" onclick="event.stopPropagation(); openVideoModal('currency-exchange')" title="Watch Tutorial">&#9654;</button>
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('currency-exchange')" title="Mark as completed"><span>&#10003;</span></div>
+                    </div>
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">$</div>
+                        <span class="difficulty-badge difficulty-beginner">Beginner</span>
+                    </div>
+                    <h3 class="workflow-card-title">Currency Exchange Converter</h3>
+                    <p class="workflow-card-description">Learn to build a complete workflow that converts currencies using live exchange rates with form input.</p>
+                    <div class="workflow-tags">
+                        <span class="tag form">Form Trigger</span>
+                        <span class="tag api">HTTP Request</span>
+                        <span class="tag processing">Data Transform</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('currency_exchange')">Download</button>
+                    </div>
+                </div>
+
+                <div class="workflow-card" data-workflow-id="currency-rates" onclick="openWorkflowModal('currency-rates')" data-difficulty="beginner" role="article">
+                    <button class="favorite-btn" onclick="event.stopPropagation(); toggleFavorite('currency-rates')" title="Add to favorites">&#9734;</button>
+                    <button class="video-btn" onclick="event.stopPropagation(); openVideoModal('currency-rates')" title="Watch Tutorial">&#9654;</button>
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('currency-rates')" title="Mark as completed"><span>&#10003;</span></div>
+                    </div>
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">R</div>
+                        <span class="difficulty-badge difficulty-beginner">Beginner</span>
+                    </div>
+                    <h3 class="workflow-card-title">Currency Rates Fetcher</h3>
+                    <p class="workflow-card-description">Add a manual trigger to a workflow and fetch live currency exchange rates from a public API.</p>
+                    <div class="workflow-tags">
+                        <span class="tag trigger">Manual Trigger</span>
+                        <span class="tag api">HTTP Request</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('currency_rates')">Download</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Triggers Module -->
+        <div id="triggers" class="module-content">
+            <div class="module-grid">
+                <div class="workflow-card" data-workflow-id="event-signup" onclick="openWorkflowModal('event-signup')" data-difficulty="beginner" role="article">
+                    <button class="favorite-btn" onclick="event.stopPropagation(); toggleFavorite('event-signup')" title="Add to favorites">&#9734;</button>
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('event-signup')" title="Mark as completed"><span>&#10003;</span></div>
+                    </div>
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">E</div>
+                        <span class="difficulty-badge difficulty-beginner">Beginner</span>
+                    </div>
+                    <h3 class="workflow-card-title">Event Signup Form</h3>
+                    <p class="workflow-card-description">Create a self-service registration form for events with first name, last name, and email fields.</p>
+                    <div class="workflow-tags">
+                        <span class="tag form">Form Trigger</span>
+                        <span class="tag processing">Data Transform</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('event_signup')">Download</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Processing Module -->
+        <div id="data-processing" class="module-content">
+            <div class="module-grid">
+                <div class="workflow-card" data-workflow-id="api-weather" onclick="openWorkflowModal('api-weather')" data-difficulty="beginner" role="article">
+                    <button class="favorite-btn" onclick="event.stopPropagation(); toggleFavorite('api-weather')" title="Add to favorites">&#9734;</button>
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('api-weather')" title="Mark as completed"><span>&#10003;</span></div>
+                    </div>
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">W</div>
+                        <span class="difficulty-badge difficulty-beginner">Beginner</span>
+                    </div>
+                    <h3 class="workflow-card-title">Weather Data Fetcher</h3>
+                    <p class="workflow-card-description">Build a workflow that fetches weather data from an API and displays formatted results.</p>
+                    <div class="workflow-tags">
+                        <span class="tag trigger">Manual Trigger</span>
+                        <span class="tag api">HTTP Request</span>
+                        <span class="tag processing">Data Transform</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('api_weather')">Download</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Logic & Conditions Module -->
+        <div id="logic-conditions" class="module-content">
+            <div class="module-grid">
+                <div class="workflow-card" data-workflow-id="wait-delay" onclick="openWorkflowModal('wait-delay')" data-difficulty="intermediate" role="article">
+                    <button class="favorite-btn" onclick="event.stopPropagation(); toggleFavorite('wait-delay')" title="Add to favorites">&#9734;</button>
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('wait-delay')" title="Mark as completed"><span>&#10003;</span></div>
+                    </div>
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">W</div>
+                        <span class="difficulty-badge difficulty-intermediate">Intermediate</span>
+                    </div>
+                    <h3 class="workflow-card-title">Wait and Delay Pattern</h3>
+                    <p class="workflow-card-description">Learn to use Wait nodes for delayed task reminders, follow-ups, and scheduled notifications.</p>
+                    <div class="workflow-tags">
+                        <span class="tag trigger">Wait Node</span>
+                        <span class="tag processing">Scheduling</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('3.2.1_starter_wait-delay')">Download</button>
+                    </div>
+                </div>
+
+                <div class="workflow-card" data-workflow-id="multi-source-merge" onclick="openWorkflowModal('multi-source-merge')" data-difficulty="advanced" role="article">
+                    <button class="favorite-btn" onclick="event.stopPropagation(); toggleFavorite('multi-source-merge')" title="Add to favorites">&#9734;</button>
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('multi-source-merge')" title="Mark as completed"><span>&#10003;</span></div>
+                    </div>
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">M</div>
+                        <span class="difficulty-badge difficulty-advanced">Advanced</span>
+                    </div>
+                    <h3 class="workflow-card-title">Multi-Source Merge Pattern</h3>
+                    <p class="workflow-card-description">Merge data from multiple sources, deduplicate records, and score leads by priority.</p>
+                    <div class="workflow-tags">
+                        <span class="tag processing">Merge Node</span>
+                        <span class="tag processing">Deduplication</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('3.3.1_starter_multi-source-merge')">Download</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI/LLM Module -->
+        <div id="ai-llm" class="module-content">
+            <div class="module-grid">
+                <div class="workflow-card" data-workflow-id="feedback-classify" onclick="openWorkflowModal('feedback-classify')" data-difficulty="intermediate" role="article">
+                    <button class="favorite-btn" onclick="event.stopPropagation(); toggleFavorite('feedback-classify')" title="Add to favorites">&#9734;</button>
+                    <button class="video-btn" onclick="event.stopPropagation(); openVideoModal('feedback-classify')" title="Watch Tutorial">&#9654;</button>
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('feedback-classify')" title="Mark as completed"><span>&#10003;</span></div>
+                    </div>
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">A</div>
+                        <span class="difficulty-badge difficulty-intermediate">Intermediate</span>
+                    </div>
+                    <h3 class="workflow-card-title">Customer Feedback Classifier</h3>
+                    <p class="workflow-card-description">Use AI to automatically classify customer feedback by sentiment and route to appropriate teams.</p>
+                    <div class="workflow-tags">
+                        <span class="tag trigger">AI Agent</span>
+                        <span class="tag processing">Sentiment Analysis</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('feedback_classify_route')">Download</button>
+                    </div>
+                </div>
+
+                <div class="workflow-card" data-workflow-id="feedback-summary" onclick="openWorkflowModal('feedback-summary')" data-difficulty="intermediate" role="article">
+                    <button class="favorite-btn" onclick="event.stopPropagation(); toggleFavorite('feedback-summary')" title="Add to favorites">&#9734;</button>
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('feedback-summary')" title="Mark as completed"><span>&#10003;</span></div>
+                    </div>
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">S</div>
+                        <span class="difficulty-badge difficulty-intermediate">Intermediate</span>
+                    </div>
+                    <h3 class="workflow-card-title">Feedback Summary Generator</h3>
+                    <p class="workflow-card-description">Generate AI-powered summaries of customer feedback to extract key insights and themes.</p>
+                    <div class="workflow-tags">
+                        <span class="tag trigger">AI Agent</span>
+                        <span class="tag processing">Text Summarization</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('feedback_summary')">Download</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Advanced Module -->
+        <div id="advanced" class="module-content">
+            <div class="module-grid">
+                <div class="workflow-card" data-workflow-id="error-handling" onclick="openWorkflowModal('error-handling')" data-difficulty="intermediate" role="article">
+                    <button class="favorite-btn" onclick="event.stopPropagation(); toggleFavorite('error-handling')" title="Add to favorites">&#9734;</button>
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('error-handling')" title="Mark as completed"><span>&#10003;</span></div>
+                    </div>
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">!</div>
+                        <span class="difficulty-badge difficulty-intermediate">Intermediate</span>
+                    </div>
+                    <h3 class="workflow-card-title">Error Handling Workflow</h3>
+                    <p class="workflow-card-description">Learn to handle errors gracefully with error nodes and retry mechanisms for robust workflows.</p>
+                    <div class="workflow-tags">
+                        <span class="tag trigger">Error Handling</span>
+                        <span class="tag processing">Retry Logic</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('error_handling_start')">Download</button>
+                    </div>
+                </div>
+
+                <div class="workflow-card" data-workflow-id="webhook-integration" onclick="openWorkflowModal('webhook-integration')" data-difficulty="intermediate" role="article">
+                    <button class="favorite-btn" onclick="event.stopPropagation(); toggleFavorite('webhook-integration')" title="Add to favorites">&#9734;</button>
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('webhook-integration')" title="Mark as completed"><span>&#10003;</span></div>
+                    </div>
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">H</div>
+                        <span class="difficulty-badge difficulty-intermediate">Intermediate</span>
+                    </div>
+                    <h3 class="workflow-card-title">Webhook Integration</h3>
+                    <p class="workflow-card-description">Build workflows that receive and process incoming webhook requests from external services.</p>
+                    <div class="workflow-tags">
+                        <span class="tag trigger">Webhook</span>
+                        <span class="tag processing">Routing</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('webhook_integration_start')">Download</button>
+                    </div>
+                </div>
+
+                <div class="workflow-card" data-workflow-id="retry-queue" onclick="openWorkflowModal('retry-queue')" data-difficulty="advanced" role="article">
+                    <button class="favorite-btn" onclick="event.stopPropagation(); toggleFavorite('retry-queue')" title="Add to favorites">&#9734;</button>
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('retry-queue')" title="Mark as completed"><span>&#10003;</span></div>
+                    </div>
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">R</div>
+                        <span class="difficulty-badge difficulty-advanced">Advanced</span>
+                    </div>
+                    <h3 class="workflow-card-title">Retry Queue Pattern</h3>
+                    <p class="workflow-card-description">Implement retry logic for payment processing with exponential backoff and failure handling.</p>
+                    <div class="workflow-tags">
+                        <span class="tag processing">Error Handling</span>
+                        <span class="tag processing">Retry Logic</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('4.1.1_solution_retry-queue')">Download</button>
+                    </div>
+                </div>
+
+                <div class="workflow-card" data-workflow-id="json-transform" onclick="openWorkflowModal('json-transform')" data-difficulty="advanced" role="article">
+                    <button class="favorite-btn" onclick="event.stopPropagation(); toggleFavorite('json-transform')" title="Add to favorites">&#9734;</button>
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('json-transform')" title="Mark as completed"><span>&#10003;</span></div>
+                    </div>
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">J</div>
+                        <span class="difficulty-badge difficulty-advanced">Advanced</span>
+                    </div>
+                    <h3 class="workflow-card-title">Advanced JSON Transformation</h3>
+                    <p class="workflow-card-description">Transform complex nested JSON into flat structures with aggregations and calculated summaries.</p>
+                    <div class="workflow-tags">
+                        <span class="tag processing">Code Node</span>
+                        <span class="tag processing">Data Transform</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('4.2.1_starter_json-transform')">Download</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DevOps Module -->
+        <div id="devops" class="module-content">
+            <div class="module-grid">
+                <div class="workflow-card" data-workflow-id="deploy-notify" onclick="openWorkflowModal('deploy-notify')" data-difficulty="intermediate" role="article">
+                    <button class="favorite-btn" onclick="event.stopPropagation(); toggleFavorite('deploy-notify')" title="Add to favorites">&#9734;</button>
+                    <button class="video-btn" onclick="event.stopPropagation(); openVideoModal('deploy-notify')" title="Watch Tutorial">&#9654;</button>
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('deploy-notify')" title="Mark as completed"><span>&#10003;</span></div>
+                    </div>
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">&#128421;</div>
+                        <span class="difficulty-badge difficulty-intermediate">Intermediate</span>
+                    </div>
+                    <h3 class="workflow-card-title">Deployment Notification System</h3>
+                    <p class="workflow-card-description">Automate deployment notifications to Slack and email when code is deployed to production.</p>
+                    <div class="workflow-tags">
+                        <span class="tag trigger">Webhook</span>
+                        <span class="tag api">Slack</span>
+                        <span class="tag processing">Notifications</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('6.1.1_starter_deploy-notify')">Download</button>
+                    </div>
+                </div>
+
+                <div class="workflow-card" data-workflow-id="monitor-alert" onclick="openWorkflowModal('monitor-alert')" data-difficulty="advanced" role="article">
+                    <button class="favorite-btn" onclick="event.stopPropagation(); toggleFavorite('monitor-alert')" title="Add to favorites">&#9734;</button>
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('monitor-alert')" title="Mark as completed"><span>&#10003;</span></div>
+                    </div>
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">&#128269;</div>
+                        <span class="difficulty-badge difficulty-advanced">Advanced</span>
+                    </div>
+                    <h3 class="workflow-card-title">Server Monitoring & Alerts</h3>
+                    <p class="workflow-card-description">Monitor server health metrics and send alerts when thresholds are exceeded.</p>
+                    <div class="workflow-tags">
+                        <span class="tag trigger">Schedule</span>
+                        <span class="tag api">HTTP Request</span>
+                        <span class="tag processing">Alerting</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('6.2.1_starter_monitor-alert')">Download</button>
+                    </div>
+                </div>
+
+                <div class="workflow-card" data-workflow-id="ci-cd-trigger" onclick="openWorkflowModal('ci-cd-trigger')" data-difficulty="intermediate" role="article">
+                    <button class="favorite-btn" onclick="event.stopPropagation(); toggleFavorite('ci-cd-trigger')" title="Add to favorites">&#9734;</button>
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('ci-cd-trigger')" title="Mark as completed"><span>&#10003;</span></div>
+                    </div>
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">&#9878;</div>
+                        <span class="difficulty-badge difficulty-intermediate">Intermediate</span>
+                    </div>
+                    <h3 class="workflow-card-title">CI/CD Pipeline Trigger</h3>
+                    <p class="workflow-card-description">Trigger automated tests and deployments based on GitHub webhook events.</p>
+                    <div class="workflow-tags">
+                        <span class="tag trigger">Webhook</span>
+                        <span class="tag processing">Automation</span>
+                        <span class="tag api">GitHub</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('6.3.1_starter_ci-cd-trigger')">Download</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Marketing Module -->
+        <div id="marketing" class="module-content">
+            <div class="module-grid">
+                <div class="workflow-card" data-workflow-id="social-auto" onclick="openWorkflowModal('social-auto')" data-difficulty="intermediate" role="article">
+                    <button class="favorite-btn" onclick="event.stopPropagation(); toggleFavorite('social-auto')" title="Add to favorites">&#9734;</button>
+                    <button class="video-btn" onclick="event.stopPropagation(); openVideoModal('social-auto')" title="Watch Tutorial">&#9654;</button>
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('social-auto')" title="Mark as completed"><span>&#10003;</span></div>
+                    </div>
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">&#128227;</div>
+                        <span class="difficulty-badge difficulty-intermediate">Intermediate</span>
+                    </div>
+                    <h3 class="workflow-card-title">Social Media Auto-Poster</h3>
+                    <p class="workflow-card-description">Automatically post content to Twitter and LinkedIn based on a content calendar.</p>
+                    <div class="workflow-tags">
+                        <span class="tag trigger">Schedule</span>
+                        <span class="tag api">Twitter</span>
+                        <span class="tag api">LinkedIn</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('7.1.1_starter_social-auto')">Download</button>
+                    </div>
+                </div>
+
+                <div class="workflow-card" data-workflow-id="email-campaign" onclick="openWorkflowModal('email-campaign')" data-difficulty="advanced" role="article">
+                    <button class="favorite-btn" onclick="event.stopPropagation(); toggleFavorite('email-campaign')" title="Add to favorites">&#9734;</button>
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('email-campaign')" title="Mark as completed"><span>&#10003;</span></div>
+                    </div>
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">&#9993;</div>
+                        <span class="difficulty-badge difficulty-advanced">Advanced</span>
+                    </div>
+                    <h3 class="workflow-card-title">Email Campaign Automation</h3>
+                    <p class="workflow-card-description">Create automated email drip campaigns with personalization and A/B testing.</p>
+                    <div class="workflow-tags">
+                        <span class="tag trigger">Schedule</span>
+                        <span class="tag processing">Wait Node</span>
+                        <span class="tag processing">Split Testing</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('7.2.1_starter_email-campaign')">Download</button>
+                    </div>
+                </div>
+
+                <div class="workflow-card" data-workflow-id="lead-score" onclick="openWorkflowModal('lead-score')" data-difficulty="advanced" role="article">
+                    <button class="favorite-btn" onclick="event.stopPropagation(); toggleFavorite('lead-score')" title="Add to favorites">&#9734;</button>
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('lead-score')" title="Mark as completed"><span>&#10003;</span></div>
+                    </div>
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">&#128200;</div>
+                        <span class="difficulty-badge difficulty-advanced">Advanced</span>
+                    </div>
+                    <h3 class="workflow-card-title">Lead Scoring System</h3>
+                    <p class="workflow-card-description">Automatically score and prioritize leads based on engagement and demographic data.</p>
+                    <div class="workflow-tags">
+                        <span class="tag trigger">Webhook</span>
+                        <span class="tag processing">Scoring Logic</span>
+                        <span class="tag api">CRM</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('7.3.1_starter_lead-score')">Download</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- HR Module -->
+        <div id="hr" class="module-content">
+            <div class="module-grid">
+                <div class="workflow-card" data-workflow-id="onboarding-wf" onclick="openWorkflowModal('onboarding-wf')" data-difficulty="intermediate" role="article">
+                    <button class="favorite-btn" onclick="event.stopPropagation(); toggleFavorite('onboarding-wf')" title="Add to favorites">&#9734;</button>
+                    <button class="video-btn" onclick="event.stopPropagation(); openVideoModal('onboarding-wf')" title="Watch Tutorial">&#9654;</button>
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('onboarding-wf')" title="Mark as completed"><span>&#10003;</span></div>
+                    </div>
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">&#128101;</div>
+                        <span class="difficulty-badge difficulty-intermediate">Intermediate</span>
+                    </div>
+                    <h3 class="workflow-card-title">Employee Onboarding Automation</h3>
+                    <p class="workflow-card-description">Streamline new employee onboarding with automated task assignments and notifications.</p>
+                    <div class="workflow-tags">
+                        <span class="tag trigger">Form Trigger</span>
+                        <span class="tag processing">Task Assignment</span>
+                        <span class="tag api">Email</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('8.1.1_starter_onboarding-wf')">Download</button>
+                    </div>
+                </div>
+
+                <div class="workflow-card" data-workflow-id="leave-request" onclick="openWorkflowModal('leave-request')" data-difficulty="beginner" role="article">
+                    <button class="favorite-btn" onclick="event.stopPropagation(); toggleFavorite('leave-request')" title="Add to favorites">&#9734;</button>
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('leave-request')" title="Mark as completed"><span>&#10003;</span></div>
+                    </div>
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">&#128197;</div>
+                        <span class="difficulty-badge difficulty-beginner">Beginner</span>
+                    </div>
+                    <h3 class="workflow-card-title">Leave Request Management</h3>
+                    <p class="workflow-card-description">Automate leave request approval workflow with manager notifications.</p>
+                    <div class="workflow-tags">
+                        <span class="tag form">Form Trigger</span>
+                        <span class="tag processing">Approval</span>
+                        <span class="tag api">Email</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('8.2.1_starter_leave-request')">Download</button>
+                    </div>
+                </div>
+
+                <div class="workflow-card" data-workflow-id="survey-collect" onclick="openWorkflowModal('survey-collect')" data-difficulty="intermediate" role="article">
+                    <button class="favorite-btn" onclick="event.stopPropagation(); toggleFavorite('survey-collect')" title="Add to favorites">&#9734;</button>
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('survey-collect')" title="Mark as completed"><span>&#10003;</span></div>
+                    </div>
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">&#128203;</div>
+                        <span class="difficulty-badge difficulty-intermediate">Intermediate</span>
+                    </div>
+                    <h3 class="workflow-card-title">Employee Survey Collection</h3>
+                    <p class="workflow-card-description">Automate employee satisfaction surveys and collect responses for analysis.</p>
+                    <div class="workflow-tags">
+                        <span class="tag trigger">Schedule</span>
+                        <span class="tag form">Form Trigger</span>
+                        <span class="tag processing">Analytics</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('8.3.1_starter_survey-collect')">Download</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Real-World Module -->
+        <div id="realworld" class="module-content">
+            <div class="module-grid">
+                <div class="workflow-card" data-workflow-id="email-notification" onclick="openWorkflowModal('email-notification')" data-difficulty="intermediate" role="article">
+                    <button class="favorite-btn" onclick="event.stopPropagation(); toggleFavorite('email-notification')" title="Add to favorites">&#9734;</button>
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('email-notification')" title="Mark as completed"><span>&#10003;</span></div>
+                    </div>
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">E</div>
+                        <span class="difficulty-badge difficulty-intermediate">Intermediate</span>
+                    </div>
+                    <h3 class="workflow-card-title">Email Notification Workflow</h3>
+                    <p class="workflow-card-description">Send automated email notifications based on order status changes with conditional routing.</p>
+                    <div class="workflow-tags">
+                        <span class="tag trigger">Email</span>
+                        <span class="tag processing">Automation</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('5.1.1_starter_email-notification')">Download</button>
+                    </div>
+                </div>
+
+                <div class="workflow-card" data-workflow-id="crm-contact-sync" onclick="openWorkflowModal('crm-contact-sync')" data-difficulty="advanced" role="article">
+                    <button class="favorite-btn" onclick="event.stopPropagation(); toggleFavorite('crm-contact-sync')" title="Add to favorites">&#9734;</button>
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('crm-contact-sync')" title="Mark as completed"><span>&#10003;</span></div>
+                    </div>
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">C</div>
+                        <span class="difficulty-badge difficulty-advanced">Advanced</span>
+                    </div>
+                    <h3 class="workflow-card-title">CRM Contact Sync Workflow</h3>
+                    <p class="workflow-card-description">Automatically sync new website form submissions to your CRM system with validation.</p>
+                    <div class="workflow-tags">
+                        <span class="tag trigger">Schedule</span>
+                        <span class="tag api">CRM Integration</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('5.2.1_starter_crm-contact-sync')">Download</button>
+                    </div>
+                </div>
+
+                <div class="workflow-card" data-workflow-id="slack-notification" onclick="openWorkflowModal('slack-notification')" data-difficulty="beginner" role="article">
+                    <button class="favorite-btn" onclick="event.stopPropagation(); toggleFavorite('slack-notification')" title="Add to favorites">&#9734;</button>
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('slack-notification')" title="Mark as completed"><span>&#10003;</span></div>
+                    </div>
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">S</div>
+                        <span class="difficulty-badge difficulty-beginner">Beginner</span>
+                    </div>
+                    <h3 class="workflow-card-title">Slack Team Notification Workflow</h3>
+                    <p class="workflow-card-description">Send Slack notifications for team events via webhook integration.</p>
+                    <div class="workflow-tags">
+                        <span class="tag trigger">Webhook</span>
+                        <span class="tag api">Slack</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('5.3.1_starter_slack-notification')">Download</button>
+                    </div>
+                </div>
+
+                <div class="workflow-card" data-workflow-id="database-backup" onclick="openWorkflowModal('database-backup')" data-difficulty="advanced" role="article">
+                    <button class="favorite-btn" onclick="event.stopPropagation(); toggleFavorite('database-backup')" title="Add to favorites">&#9734;</button>
+                    <div class="workflow-status">
+                        <div class="status-icon pending" onclick="event.stopPropagation(); toggleComplete('database-backup')" title="Mark as completed"><span>&#10003;</span></div>
+                    </div>
+                    <div class="workflow-card-header">
+                        <div class="workflow-icon">D</div>
+                        <span class="difficulty-badge difficulty-advanced">Advanced</span>
+                    </div>
+                    <h3 class="workflow-card-title">Database Backup Automation</h3>
+                    <p class="workflow-card-description">Automated daily database backup with CSV export and Slack notifications.</p>
+                    <div class="workflow-tags">
+                        <span class="tag trigger">Schedule</span>
+                        <span class="tag processing">Database</span>
+                    </div>
+                    <div class="workflow-card-actions">
+                        <button class="btn btn-primary">Start Exercise</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('5.4.1_starter_database-backup')">Download</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <p>Built by Cavin Otieno | n8n Workflow Automation Guide | <a href="https://github.com/OumaCavin/n8n-workflow-automation">View on GitHub</a></p>
+        </footer>
+    </div>
+
+    <!-- Workflow Modal -->
+    <div class="modal" id="workflowModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">
+                    <span class="workflow-icon" id="modalIcon">$</span>
+                    <span id="modalTitleText">Workflow Title</span>
+                </h2>
+                <p class="modal-description" id="modalDescription">Workflow description goes here</p>
+            </div>
+            <div class="section">
+                <h3 class="section-title">Learning Objectives</h3>
+                <ul class="step-list" id="objectivesList"></ul>
+            </div>
+            <div class="section">
+                <h3 class="section-title">Step-by-Step Instructions</h3>
+                <ul class="step-list" id="stepsList"></ul>
+            </div>
+            <div class="section">
+                <h3 class="section-title">Workflow Structure</h3>
+                <div class="node-flow" id="nodeFlow"></div>
+            </div>
+            <div class="section">
+                <h3 class="section-title">Key Concepts</h3>
+                <div class="step-content" id="keyConcepts"></div>
+            </div>
+            <div class="section">
+                <h3 class="section-title">Workflow JSON</h3>
+                <div class="json-preview">
+                    <pre class="code-block" id="jsonPreview"></pre>
+                </div>
+                <div class="workflow-card-actions" style="margin-top: 1rem;">
+                    <button class="btn btn-primary" onclick="copyJson()">Copy JSON</button>
+                    <button class="btn btn-secondary" onclick="downloadCurrentWorkflow()">Download JSON</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quiz Modal -->
+    <div class="modal" id="quizModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeQuizModal()">&times;</button>
+            <div class="modal-header">
+                <h2 class="modal-title">&#10067; Module Quiz</h2>
+                <p class="modal-description">Test your knowledge with these quick questions!</p>
+            </div>
+            <div id="quizContent"></div>
+            <div class="workflow-card-actions" style="margin-top: 1rem;">
+                <button class="btn btn-primary" onclick="nextQuestion()" id="quizNextBtn">Next Question</button>
+                <button class="btn btn-secondary" onclick="closeQuizModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Certificate Modal -->
+    <div class="modal" id="certificateModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeCertificateModal()">&times;</button>
+            <div class="modal-header">
+                <h2 class="modal-title">&#127891; Certificate of Completion</h2>
+                <p class="modal-description">Congratulations on completing the n8n Workflow Automation course!</p>
+            </div>
+            <div class="certificate-preview" id="certificatePreview">
+                <div class="certificate-badge">&#127891;</div>
+                <div class="certificate-title">Certificate of Completion</div>
+                <div class="certificate-subtitle">This certifies that</div>
+                <div class="certificate-name" id="certName">Workflow Master</div>
+                <div class="certificate-subtitle">has successfully completed the</div>
+                <div class="certificate-subtitle" style="font-weight: bold;">n8n Workflow Automation Course</div>
+                <div class="certificate-date" id="certDate"></div>
+            </div>
+            <div class="workflow-card-actions" style="margin-top: 1rem; justify-content: center;">
+                <button class="btn btn-primary" onclick="generateCertificate()">Download Certificate</button>
+                <button class="btn btn-secondary" onclick="closeCertificateModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Video Modal -->
+    <div class="modal" id="videoModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeVideoModal()">&times;</button>
+            <div class="modal-header">
+                <h2 class="modal-title">&#9654; Video Tutorial</h2>
+                <p class="modal-description" id="videoDescription">Watch the tutorial for this workflow</p>
+            </div>
+            <div style="background: #000; aspect-ratio: 16/9; display: flex; align-items: center; justify-content: center; border-radius: 8px; margin-bottom: 1rem;">
+                <p style="color: white; text-align: center;">Video player placeholder<br>Add your video embed URL here</p>
+            </div>
+            <p style="color: var(--text-muted); text-align: center;">Tutorial videos coming soon! For now, follow the step-by-step instructions above.</p>
+        </div>
+    </div>
+
+    <!-- Share Modal -->
+    <div class="modal" id="shareModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeShareModal()">&times;</button>
+            <div class="modal-header">
+                <h2 class="modal-title">&#128279; Share Your Progress</h2>
+                <p class="modal-description">Show off your n8n learning achievements!</p>
+            </div>
+            <div class="section">
+                <h4 class="section-title">Your Progress Summary</h4>
+                <div class="step-content">
+                    <p><strong>Completed:</strong> <span id="shareCompleted">0</span> workflows</p>
+                    <p><strong>Progress:</strong> <span id="shareProgress">0</span>%</p>
+                    <p><strong>Current Streak:</strong> <span id="shareStreak">0</span> days</p>
+                </div>
+            </div>
+            <div class="section">
+                <h4 class="section-title">Share To</h4>
+                <div class="share-options">
+                    <button class="share-btn twitter" onclick="shareToTwitter()">&#127468;&#127463; Twitter</button>
+                    <button class="share-btn linkedin" onclick="shareToLinkedIn()">&#128104;&#127998;&#8205;&#127757; LinkedIn</button>
+                    <button class="share-btn copy" onclick="copyShareLink()">&#128203; Copy Link</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">Progress saved!</div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script>
+        // Workflow Data
+        const workflowData = {
+            'currency-exchange': {
+                title: 'Currency Exchange Converter',
+                description: 'Learn to build a complete workflow that converts currencies using live exchange rates with form input, HTTP requests, and data transformation.',
+                objectives: ['Understand data flow from Form Trigger through HTTP Request to Edit Fields', 'Learn to configure HTTP Request nodes with dynamic URLs', 'Practice extracting and transforming data from API responses'],
+                steps: [
+                    { title: 'Import the Workflow', content: 'Open n8n, click "Create Workflow", then select "Import from File" and choose currency_exchange.json.' },
+                    { title: 'Execute the Workflow', content: 'Click "Test Workflow" to open the form. Select Base and Target currencies, then click Submit.' },
+                    { title: 'Inspect Form Trigger Output', content: 'Double-click the Form Trigger node. Under Output, see the currencies you selected.' }
+                ],
+                nodes: ['Form Trigger', 'HTTP Request', 'Edit Fields'],
+                concepts: 'This workflow demonstrates the fundamental data flow in n8n: triggers receive input, nodes process data sequentially.',
+                file: 'currency_exchange.json',
+                difficulty: 'beginner',
+                module: 'getting-started',
+                videoUrl: 'https://www.youtube.com/watch?v=example1'
+            },
+            'currency-rates': {
+                title: 'Currency Rates Fetcher',
+                description: 'Add a manual trigger to a workflow and fetch live currency exchange rates from a public API.',
+                objectives: ['Learn to use Manual Trigger nodes', 'Configure HTTP Request for API calls', 'Handle JSON responses in n8n'],
+                steps: [
+                    { title: 'Import the Workflow', content: 'Import currency_rates.json into your n8n instance.' },
+                    { title: 'Execute Workflow', content: 'Click "Test Workflow" to fetch the latest rates.' }
+                ],
+                nodes: ['Manual Trigger', 'HTTP Request', 'Edit Fields'],
+                concepts: 'Manual triggers are useful for on-demand workflows that need user input or testing.',
+                file: 'currency_rates.json',
+                difficulty: 'beginner',
+                module: 'getting-started',
+                videoUrl: 'https://www.youtube.com/watch?v=example2'
+            },
+            'event-signup': {
+                title: 'Event Signup Form',
+                description: 'Create a self-service registration form for events with first name, last name, and email fields.',
+                objectives: ['Create form-based workflows', 'Collect and process form data', 'Store submissions'],
+                steps: [
+                    { title: 'Import the Workflow', content: 'Import event_signup.json.' },
+                    { title: 'Customize Form', content: 'Modify the form fields as needed.' }
+                ],
+                nodes: ['Form Trigger', 'Edit Fields'],
+                concepts: 'Form triggers provide an easy way to collect user input without building custom forms.',
+                file: 'event_signup.json',
+                difficulty: 'beginner',
+                module: 'triggers'
+            },
+            'api-weather': {
+                title: 'Weather Data Fetcher',
+                description: 'Build a workflow that fetches weather data from an API and displays formatted results.',
+                objectives: ['Use HTTP Request for API integration', 'Transform JSON data', 'Display formatted results'],
+                steps: [
+                    { title: 'Import the Workflow', content: 'Import api_weather.json.' },
+                    { title: 'Add API Key', content: 'Configure your weather API key.' }
+                ],
+                nodes: ['Manual Trigger', 'HTTP Request', 'Edit Fields'],
+                concepts: 'APIs enable integration with external services and data sources.',
+                file: 'api_weather.json',
+                difficulty: 'beginner',
+                module: 'data-processing'
+            },
+            'wait-delay': {
+                title: 'Wait and Delay Pattern',
+                description: 'Learn to use Wait nodes for delayed task reminders, follow-ups, and scheduled notifications.',
+                objectives: ['Implement time delays', 'Create follow-up workflows', 'Schedule notifications'],
+                steps: [
+                    { title: 'Import the Workflow', content: 'Import 3.2.1_starter_wait-delay.json.' },
+                    { title: 'Configure Wait Duration', content: 'Set your desired delay period.' }
+                ],
+                nodes: ['Webhook Trigger', 'Wait Node', 'Send Email'],
+                concepts: 'Wait nodes pause workflow execution for specified durations, enabling scheduled follow-ups.',
+                file: '3.2.1_starter_wait-delay.json',
+                difficulty: 'intermediate',
+                module: 'logic-conditions'
+            },
+            'multi-source-merge': {
+                title: 'Multi-Source Merge Pattern',
+                description: 'Merge data from multiple sources, deduplicate records, and score leads by priority.',
+                objectives: ['Merge multiple data sources', 'Deduplicate records', 'Implement scoring logic'],
+                steps: [
+                    { title: 'Import the Workflow', content: 'Import 3.3.1_starter_multi-source-merge.json.' },
+                    { title: 'Configure Data Sources', content: 'Add your data source connections.' }
+                ],
+                nodes: ['Webhook Trigger', 'Code Node', 'Merge Node', 'Code Node'],
+                concepts: 'Merge nodes combine data from parallel branches, enabling complex data processing.',
+                file: '3.3.1_starter_multi-source-merge.json',
+                difficulty: 'advanced',
+                module: 'logic-conditions'
+            },
+            'feedback-classify': {
+                title: 'Customer Feedback Classifier',
+                description: 'Use AI to automatically classify customer feedback by sentiment and route to appropriate teams.',
+                objectives: ['Integrate AI for classification', 'Route based on sentiment', 'Automate team assignment'],
+                steps: [
+                    { title: 'Import the Workflow', content: 'Import feedback_classify_route.json.' },
+                    { title: 'Configure AI Node', content: 'Set up your OpenAI API credentials.' }
+                ],
+                nodes: ['Form Trigger', 'AI Agent', 'Switch', 'Send Email'],
+                concepts: 'AI nodes can classify, summarize, and generate content automatically.',
+                file: 'feedback_classify_route.json',
+                difficulty: 'intermediate',
+                module: 'ai-llm',
+                videoUrl: 'https://www.youtube.com/watch?v=example3'
+            },
+            'feedback-summary': {
+                title: 'Feedback Summary Generator',
+                description: 'Generate AI-powered summaries of customer feedback to extract key insights and themes.',
+                objectives: ['Use AI for text summarization', 'Extract insights from feedback', 'Generate reports'],
+                steps: [
+                    { title: 'Import the Workflow', content: 'Import feedback_summary.json.' },
+                    { title: 'Configure AI Node', content: 'Set up summarization prompt.' }
+                ],
+                nodes: ['Schedule Trigger', 'HTTP Request', 'AI Agent', 'Edit Fields'],
+                concepts: 'AI can process large amounts of text and extract meaningful summaries.',
+                file: 'feedback_summary.json',
+                difficulty: 'intermediate',
+                module: 'ai-llm'
+            },
+            'error-handling': {
+                title: 'Error Handling Workflow',
+                description: 'Learn to handle errors gracefully with error nodes and retry mechanisms for robust workflows.',
+                objectives: ['Implement error handling', 'Add retry logic', 'Create fallback paths'],
+                steps: [
+                    { title: 'Import the Workflow', content: 'Import error_handling_start.json.' },
+                    { title: 'Test Error Scenarios', content: 'Trigger errors to see handling in action.' }
+                ],
+                nodes: ['Webhook Trigger', 'HTTP Request', 'Error Trigger', 'Code Node'],
+                concepts: 'Error handling ensures workflows remain robust even when issues occur.',
+                file: 'error_handling_start.json',
+                difficulty: 'intermediate',
+                module: 'advanced'
+            },
+            'webhook-integration': {
+                title: 'Webhook Integration',
+                description: 'Build workflows that receive and process incoming webhook requests from external services.',
+                objectives: ['Receive webhook data', 'Parse request payloads', 'Process and respond'],
+                steps: [
+                    { title: 'Import the Workflow', content: 'Import webhook_integration_start.json.' },
+                    { title: 'Copy Webhook URL', content: 'Get your webhook URL from the trigger.' }
+                ],
+                nodes: ['Webhook Trigger', 'Code Node', 'Switch', 'HTTP Request'],
+                concepts: 'Webhooks enable real-time integration with external services.',
+                file: 'webhook_integration_start.json',
+                difficulty: 'intermediate',
+                module: 'advanced'
+            },
+            'retry-queue': {
+                title: 'Retry Queue Pattern',
+                description: 'Implement retry logic for payment processing with exponential backoff and failure handling.',
+                objectives: ['Implement retry mechanisms', 'Use exponential backoff', 'Handle failures gracefully'],
+                steps: [
+                    { title: 'Import the Workflow', content: 'Import 4.1.1_solution_retry-queue.json.' },
+                    { title: 'Configure Retry Settings', content: 'Adjust retry count and delays.' }
+                ],
+                nodes: ['Webhook Trigger', 'HTTP Request', 'Error Trigger', 'Wait', 'Code Node'],
+                concepts: 'Retry patterns improve reliability of external API integrations.',
+                file: '4.1.1_solution_retry-queue.json',
+                difficulty: 'advanced',
+                module: 'advanced'
+            },
+            'json-transform': {
+                title: 'Advanced JSON Transformation',
+                description: 'Transform complex nested JSON into flat structures with aggregations and calculated summaries.',
+                objectives: ['Transform nested JSON', 'Create aggregations', 'Calculate summaries'],
+                steps: [
+                    { title: 'Import the Workflow', content: 'Import 4.2.1_starter_json-transform.json.' },
+                    { title: 'Review Transformation Logic', content: 'Understand the flatten and aggregate operations.' }
+                ],
+                nodes: ['Manual Trigger', 'Code Node', 'Edit Fields'],
+                concepts: 'JSON transformation enables converting complex data structures for different systems.',
+                file: '4.2.1_starter_json-transform.json',
+                difficulty: 'advanced',
+                module: 'advanced'
+            },
+            // DevOps Workflows
+            'deploy-notify': {
+                title: 'Deployment Notification System',
+                description: 'Automate deployment notifications to Slack and email when code is deployed to production.',
+                objectives: ['Receive deployment webhooks', 'Format notifications', 'Send to multiple channels'],
+                steps: [
+                    { title: 'Import the Workflow', content: 'Import 6.1.1_starter_deploy-notify.json.' },
+                    { title: 'Configure Slack Channel', content: 'Set your Slack channel webhook.' }
+                ],
+                nodes: ['Webhook Trigger', 'Code Node', 'Slack Message', 'Send Email'],
+                concepts: 'Automated notifications keep teams informed of deployment status.',
+                file: '6.1.1_starter_deploy-notify.json',
+                difficulty: 'intermediate',
+                module: 'devops',
+                videoUrl: 'https://www.youtube.com/watch?v=example4'
+            },
+            'monitor-alert': {
+                title: 'Server Monitoring & Alerts',
+                description: 'Monitor server health metrics and send alerts when thresholds are exceeded.',
+                objectives: ['Schedule health checks', 'Evaluate metrics', 'Send threshold alerts'],
+                steps: [
+                    { title: 'Import the Workflow', content: 'Import 6.2.1_starter_monitor-alert.json.' },
+                    { title: 'Configure Thresholds', content: 'Set alert thresholds for your metrics.' }
+                ],
+                nodes: ['Schedule Trigger', 'HTTP Request', 'IF Node', 'Slack Message'],
+                concepts: 'Proactive monitoring prevents issues before they impact users.',
+                file: '6.2.1_starter_monitor-alert.json',
+                difficulty: 'advanced',
+                module: 'devops'
+            },
+            'ci-cd-trigger': {
+                title: 'CI/CD Pipeline Trigger',
+                description: 'Trigger automated tests and deployments based on GitHub webhook events.',
+                objectives: ['Receive GitHub webhooks', 'Parse event types', 'Trigger appropriate actions'],
+                steps: [
+                    { title: 'Import the Workflow', content: 'Import 6.3.1_starter_ci-cd-trigger.json.' },
+                    { title: 'Configure GitHub Webhook', content: 'Set up webhook in your GitHub repository.' }
+                ],
+                nodes: ['Webhook Trigger', 'Switch', 'HTTP Request', 'Slack Message'],
+                concepts: 'Webhook-triggered automation streamlines development workflows.',
+                file: '6.3.1_starter_ci-cd-trigger.json',
+                difficulty: 'intermediate',
+                module: 'devops'
+            },
+            // Marketing Workflows
+            'social-auto': {
+                title: 'Social Media Auto-Poster',
+                description: 'Automatically post content to Twitter and LinkedIn based on a content calendar.',
+                objectives: ['Read content calendar', 'Format for each platform', 'Schedule posts'],
+                steps: [
+                    { title: 'Import the Workflow', content: 'Import 7.1.1_starter_social-auto.json.' },
+                    { title: 'Configure API Credentials', content: 'Add Twitter and LinkedIn API keys.' }
+                ],
+                nodes: ['Schedule Trigger', 'Google Sheets', 'Twitter', 'LinkedIn'],
+                concepts: 'Automation ensures consistent social media presence with minimal manual effort.',
+                file: '7.1.1_starter_social-auto.json',
+                difficulty: 'intermediate',
+                module: 'marketing',
+                videoUrl: 'https://www.youtube.com/watch?v=example5'
+            },
+            'email-campaign': {
+                title: 'Email Campaign Automation',
+                description: 'Create automated email drip campaigns with personalization and A/B testing.',
+                objectives: ['Create drip sequences', 'Personalize content', 'Implement A/B testing'],
+                steps: [
+                    { title: 'Import the Workflow', content: 'Import 7.2.1_starter_email-campaign.json.' },
+                    { title: 'Configure Campaign', content: 'Set up your email sequences.' }
+                ],
+                nodes: ['Form Trigger', 'Wait', 'Switch', 'Send Email'],
+                concepts: 'Automated campaigns nurture leads through the sales funnel.',
+                file: '7.2.1_starter_email-campaign.json',
+                difficulty: 'advanced',
+                module: 'marketing'
+            },
+            'lead-score': {
+                title: 'Lead Scoring System',
+                description: 'Automatically score and prioritize leads based on engagement and demographic data.',
+                objectives: ['Calculate lead scores', 'Prioritize high-value leads', 'Route to sales'],
+                steps: [
+                    { title: 'Import the Workflow', content: 'Import 7.3.1_starter_lead-score.json.' },
+                    { title: 'Configure Scoring Rules', content: 'Define point values for different behaviors.' }
+                ],
+                nodes: ['Webhook Trigger', 'Code Node', 'IF Node', 'HTTP Request'],
+                concepts: 'Lead scoring helps sales focus on the most promising opportunities.',
+                file: '7.3.1_starter_lead-score.json',
+                difficulty: 'advanced',
+                module: 'marketing'
+            },
+            // HR Workflows
+            'onboarding-wf': {
+                title: 'Employee Onboarding Automation',
+                description: 'Streamline new employee onboarding with automated task assignments and notifications.',
+                objectives: ['Automate task creation', 'Send welcome emails', 'Track onboarding progress'],
+                steps: [
+                    { title: 'Import the Workflow', content: 'Import 8.1.1_starter_onboarding-wf.json.' },
+                    { title: 'Configure Tasks', content: 'Set up your onboarding task list.' }
+                ],
+                nodes: ['Form Trigger', 'Code Node', 'Send Email', 'Google Sheets'],
+                concepts: 'Automation ensures consistent onboarding experience for all new hires.',
+                file: '8.1.1_starter_onboarding-wf.json',
+                difficulty: 'intermediate',
+                module: 'hr',
+                videoUrl: 'https://www.youtube.com/watch?v=example6'
+            },
+            'leave-request': {
+                title: 'Leave Request Management',
+                description: 'Automate leave request approval workflow with manager notifications.',
+                objectives: ['Collect request details', 'Route to managers', 'Track approvals'],
+                steps: [
+                    { title: 'Import the Workflow', content: 'Import 8.2.1_starter_leave-request.json.' },
+                    { title: 'Configure Approval Flow', content: 'Set up your approval routing.' }
+                ],
+                nodes: ['Form Trigger', 'IF Node', 'Send Email'],
+                concepts: 'Automated approval workflows reduce administrative burden.',
+                file: '8.2.1_starter_leave-request.json',
+                difficulty: 'beginner',
+                module: 'hr'
+            },
+            'survey-collect': {
+                title: 'Employee Survey Collection',
+                description: 'Automate employee satisfaction surveys and collect responses for analysis.',
+                objectives: ['Distribute surveys', 'Collect responses', 'Aggregate results'],
+                steps: [
+                    { title: 'Import the Workflow', content: 'Import 8.3.1_starter_survey-collect.json.' },
+                    { title: 'Configure Survey', content: 'Set up your survey questions.' }
+                ],
+                nodes: ['Schedule Trigger', 'Google Forms', 'Code Node', 'Google Sheets'],
+                concepts: 'Regular feedback collection improves employee engagement.',
+                file: '8.3.1_starter_survey-collect.json',
+                difficulty: 'intermediate',
+                module: 'hr'
+            },
+            // Real-World Workflows
+            'email-notification': {
+                title: 'Email Notification Workflow',
+                description: 'Send automated email notifications based on order status changes with conditional routing.',
+                objectives: ['Configure Email Send nodes', 'Use Switch for routing', 'Personalize content'],
+                steps: [
+                    { title: 'Import the Workflow', content: 'Import 5.1.1_starter_email-notification.json.' },
+                    { title: 'Configure Email Templates', content: 'Customize email content for each status.' }
+                ],
+                nodes: ['Manual Trigger', 'Code Node', 'Switch', 'Send Email'],
+                concepts: 'Conditional routing enables personalized customer communication.',
+                file: '5.1.1_starter_email-notification.json',
+                difficulty: 'intermediate',
+                module: 'realworld'
+            },
+            'crm-contact-sync': {
+                title: 'CRM Contact Sync Workflow',
+                description: 'Automatically sync new website form submissions to your CRM system with validation.',
+                objectives: ['Schedule periodic syncs', 'Validate data', 'Create CRM records'],
+                steps: [
+                    { title: 'Import the Workflow', content: 'Import 5.2.1_starter_crm-contact-sync.json.' },
+                    { title: 'Configure CRM API', content: 'Set up your CRM API credentials.' }
+                ],
+                nodes: ['Schedule Trigger', 'Code Node', 'IF Node', 'HTTP Request'],
+                concepts: 'Automated sync eliminates manual data entry and ensures data consistency.',
+                file: '5.2.1_starter_crm-contact-sync.json',
+                difficulty: 'advanced',
+                module: 'realworld'
+            },
+            'slack-notification': {
+                title: 'Slack Team Notification Workflow',
+                description: 'Send Slack notifications for team events via webhook integration.',
+                objectives: ['Receive webhook data', 'Format messages', 'Send to Slack'],
+                steps: [
+                    { title: 'Import the Workflow', content: 'Import 5.3.1_starter_slack-notification.json.' },
+                    { title: 'Configure Webhook', content: 'Set up Slack incoming webhook.' }
+                ],
+                nodes: ['Webhook Trigger', 'Code Node', 'Slack Message'],
+                concepts: 'Slack integration keeps teams informed in real-time.',
+                file: '5.3.1_starter_slack-notification.json',
+                difficulty: 'beginner',
+                module: 'realworld'
+            },
+            'database-backup': {
+                title: 'Database Backup Automation',
+                description: 'Automated daily database backup with CSV export and Slack notifications.',
+                objectives: ['Schedule backups', 'Export data', 'Notify on completion'],
+                steps: [
+                    { title: 'Import the Workflow', content: 'Import 5.4.1_starter_database-backup.json.' },
+                    { title: 'Configure Database', content: 'Set up your database connection.' }
+                ],
+                nodes: ['Schedule Trigger', 'PostgreSQL', 'Code Node', 'Write Binary File', 'Slack Message'],
+                concepts: 'Automated backups ensure data safety and reduce manual effort.',
+                file: '5.4.1_starter_database-backup.json',
+                difficulty: 'advanced',
+                module: 'realworld'
+            }
+        };
+
+        // Quiz Data
+        const quizData = {
+            'getting-started': [
+                { question: 'What triggers a workflow in n8n?', options: ['A function call', 'A trigger node', 'A database query', 'An API call'], correct: 1 },
+                { question: 'What does the HTTP Request node do?', options: ['Creates files', 'Makes API calls', 'Sends emails', 'Stores data'], correct: 1 },
+                { question: 'What is the purpose of Edit Fields node?', options: ['Delete data', 'Transform/modify data', 'Create databases', 'Send notifications'], correct: 1 }
+            ],
+            'triggers': [
+                { question: 'What triggers a form-based workflow?', options: ['Time schedule', 'User form submission', 'Webhook', 'Database change'], correct: 1 },
+                { question: 'What is a webhook trigger used for?', options: ['Scheduled tasks', 'Real-time external events', 'Manual testing', 'Data backup'], correct: 1 }
+            ],
+            'ai-llm': [
+                { question: 'What can AI nodes do in n8n?', options: ['Only send emails', 'Classify, summarize, generate content', 'Only analyze images', 'Only translate text'], correct: 1 },
+                { question: 'What is sentiment analysis?', options: ['Translating languages', 'Determining emotional tone of text', 'Counting words', 'Checking grammar'], correct: 1 }
+            ],
+            'advanced': [
+                { question: 'What is the purpose of error handling?', options: ['Speed up workflows', 'Handle failures gracefully', 'Reduce data size', 'Increase security'], correct: 1 },
+                { question: 'What does retry logic do?', options: ['Deletes failed items', 'Attempts operation again', 'Skips errors', 'Ignores failures'], correct: 1 }
+            ]
+        };
+
+        // Achievements
+        const achievements = {
+            firstWorkflow: { name: 'First Steps', icon: '&#127891;', description: 'Complete your first workflow' },
+            fiveWorkflows: { name: 'Getting Started', icon: '&#128104;', description: 'Complete 5 workflows' },
+            tenWorkflows: { name: 'Workflow Master', icon: '&#127942;', description: 'Complete 10 workflows' },
+            allBeginner: { name: 'Beginner Champion', icon: '&#129352;', description: 'Complete all beginner workflows' },
+            allIntermediate: { name: 'Rising Star', icon: '&#128170;', description: 'Complete all intermediate workflows' },
+            allAdvanced: { name: 'Automation Expert', icon: '&#128081;', description: 'Complete all advanced workflows' },
+            streak7: { name: 'Week Warrior', icon: '&#128293;', description: 'Maintain a 7-day streak' },
+            allFavorites: { name: 'True Fan', icon: '&#11088;', description: 'Favorite 10 workflows' }
+        };
+
+        // State
+        let currentWorkflow = null;
+        let currentDifficulty = 'all';
+        let showFavoritesOnly = false;
+        let completedWorkflows = JSON.parse(localStorage.getItem('n8n_completed') || '{}');
+        let favorites = JSON.parse(localStorage.getItem('n8n_favorites') || '[]');
+        let timeSpent = parseInt(localStorage.getItem('n8n_time_spent') || '0');
+        let streakData = JSON.parse(localStorage.getItem('n8n_streak') || '{"lastDate": null, "current": 0}');
+
+        // Quiz State
+        let currentQuizModule = 'getting-started';
+        let currentQuestionIndex = 0;
+        let quizScore = 0;
+
+        // Initialize
+        function init() {
+            const savedTheme = localStorage.getItem('n8n_theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            updateThemeUI(savedTheme);
+            updateProgress();
+            updateBadges();
+            markCompletedWorkflows();
+            markFavorites();
+            updateStreak();
+            updateAnalytics();
+            updateTotalWorkflows();
+        }
+
+        // Favorites
+        function toggleFavorite(workflowId) {
+            const index = favorites.indexOf(workflowId);
+            const btn = document.querySelector(`[onclick*="toggleFavorite('${workflowId}')"]`);
+
+            if (index > -1) {
+                favorites.splice(index, 1);
+                btn.classList.remove('active');
+                btn.innerHTML = '&#9734;';
+            } else {
+                favorites.push(workflowId);
+                btn.classList.add('active');
+                btn.innerHTML = '&#9733;';
+            }
+
+            localStorage.setItem('n8n_favorites', JSON.stringify(favorites));
+            document.getElementById('favoriteCount').textContent = favorites.length;
+            filterWorkflows();
+            showToast(index > -1 ? 'Removed from favorites' : 'Added to favorites!');
+        }
+
+        function markFavorites() {
+            favorites.forEach(id => {
+                const btn = document.querySelector(`[onclick*="toggleFavorite('${id}')"]`);
+                if (btn) {
+                    btn.classList.add('active');
+                    btn.innerHTML = '&#9733;';
+                }
+                const card = document.querySelector(`[onclick="openWorkflowModal('${id}')"]`);
+                if (card) card.classList.add('favorited');
+            });
+            document.getElementById('favoriteCount').textContent = favorites.length;
+        }
+
+        function filterByFavorites(btn) {
+            showFavoritesOnly = !showFavoritesOnly;
+            btn.classList.toggle('active', showFavoritesOnly);
+            filterWorkflows();
+        }
+
+        // Theme
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute('data-theme');
+            const newTheme = current === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('n8n_theme', newTheme);
+            updateThemeUI(newTheme);
+        }
+
+        function updateThemeUI(theme) {
+            document.getElementById('themeIcon').innerHTML = theme === 'dark' ? '&#9788;' : '&#9790;';
+            document.getElementById('themeText').textContent = theme === 'dark' ? 'Light Mode' : 'Dark Mode';
+        }
+
+        // Completion
+        function toggleComplete(workflowId) {
+            const card = document.querySelector(`[onclick="openWorkflowModal('${workflowId}')"]`);
+            const statusIcon = card.querySelector('.status-icon');
+
+            if (completedWorkflows[workflowId]) {
+                delete completedWorkflows[workflowId];
+                statusIcon.classList.remove('completed');
+                statusIcon.classList.add('pending');
+                card.classList.remove('completed');
+            } else {
+                completedWorkflows[workflowId] = new Date().toISOString();
+                statusIcon.classList.remove('pending');
+                statusIcon.classList.add('completed');
+                card.classList.add('completed');
+                updateStreak();
+                showToast('Exercise completed!');
+            }
+
+            localStorage.setItem('n8n_completed', JSON.stringify(completedWorkflows));
+            updateProgress();
+            updateBadges();
+            updateAnalytics();
+            checkAchievements();
+        }
+
+        function markCompletedWorkflows() {
+            Object.keys(completedWorkflows).forEach(workflowId => {
+                const card = document.querySelector(`[onclick="openWorkflowModal('${workflowId}')"]`);
+                if (card) {
+                    const statusIcon = card.querySelector('.status-icon');
+                    if (statusIcon) {
+                        statusIcon.classList.remove('pending');
+                        statusIcon.classList.add('completed');
+                    }
+                    card.classList.add('completed');
+                }
+            });
+        }
+
+        function updateProgress() {
+            const total = Object.keys(workflowData).length;
+            const completed = Object.keys(completedWorkflows).length;
+            const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+            document.getElementById('completedCount').textContent = completed;
+            document.getElementById('progressPercent').textContent = percent + '%';
+
+            const circle = document.getElementById('progressCircle');
+            const circumference = 163.36;
+            circle.style.strokeDashoffset = circumference - (percent / 100) * circumference;
+        }
+
+        function updateBadges() {
+            const moduleCounts = {};
+
+            Object.entries(workflowData).forEach(([key, workflow]) => {
+                if (!moduleCounts[workflow.module]) {
+                    moduleCounts[workflow.module] = { total: 0, completed: 0 };
+                }
+                moduleCounts[workflow.module].total++;
+                if (completedWorkflows[key]) {
+                    moduleCounts[workflow.module].completed++;
+                }
+            });
+
+            Object.keys(moduleCounts).forEach(module => {
+                const badge = document.getElementById(`badge-${module}`);
+                if (badge && moduleCounts[module].completed > 0) {
+                    badge.textContent = moduleCounts[module].completed;
+                    badge.classList.add('show');
+                }
+            });
+        }
+
+        function updateTotalWorkflows() {
+            document.getElementById('totalWorkflows').textContent = Object.keys(workflowData).length;
+        }
+
+        // Streak
+        function updateStreak() {
+            const today = new Date().toDateString();
+            const yesterday = new Date(Date.now() - 86400000).toDateString();
+
+            if (streakData.lastDate === today) {
+                return;
+            } else if (streakData.lastDate === yesterday) {
+                streakData.current++;
+            } else {
+                streakData.current = 1;
+            }
+
+            streakData.lastDate = today;
+            localStorage.setItem('n8n_streak', JSON.stringify(streakData));
+            document.getElementById('streakCount').textContent = streakData.current;
+        }
+
+        // Analytics
+        function toggleAnalytics() {
+            const panel = document.getElementById('analyticsPanel');
+            panel.classList.toggle('show');
+        }
+
+        function updateAnalytics() {
+            const counts = { beginner: { total: 0, completed: 0 }, intermediate: { total: 0, completed: 0 }, advanced: { total: 0, completed: 0 } };
+
+            Object.entries(workflowData).forEach(([key, workflow]) => {
+                const diff = workflow.difficulty;
+                counts[diff].total++;
+                if (completedWorkflows[key]) {
+                    counts[diff].completed++;
+                }
+            });
+
+            document.getElementById('beginnerBar').style.width = (counts.beginner.total ? (counts.beginner.completed / counts.beginner.total) * 100 : 0) + '%';
+            document.getElementById('intermediateBar').style.width = (counts.intermediate.total ? (counts.intermediate.completed / counts.intermediate.total) * 100 : 0) + '%';
+            document.getElementById('advancedBar').style.width = (counts.advanced.total ? (counts.advanced.completed / counts.advanced.total) * 100 : 0) + '%';
+
+            document.getElementById('beginnerStats').textContent = `${counts.beginner.completed}/${counts.beginner.total} Beginner`;
+            document.getElementById('intermediateStats').textContent = `${counts.intermediate.completed}/${counts.intermediate.total} Intermediate`;
+            document.getElementById('advancedStats').textContent = `${counts.advanced.completed}/${counts.advanced.total} Advanced`;
+
+            document.getElementById('streakCount').textContent = streakData.current;
+            document.getElementById('timeSpent').textContent = timeSpent;
+
+            updateAchievements();
+            updateLeaderboard();
+        }
+
+        function updateAchievements() {
+            const completed = Object.keys(completedWorkflows).length;
+            const unlocked = [];
+
+            if (completed >= 1) unlocked.push('firstWorkflow');
+            if (completed >= 5) unlocked.push('fiveWorkflows');
+            if (completed >= 10) unlocked.push('tenWorkflows');
+            if (favorites.length >= 10) unlocked.push('allFavorites');
+            if (streakData.current >= 7) unlocked.push('streak7');
+
+            // Check difficulty achievements
+            const beginnerComplete = Object.entries(workflowData).filter(([k, v]) => v.difficulty === 'beginner' && completedWorkflows[k]).length;
+            const beginnerTotal = Object.values(workflowData).filter(v => v.difficulty === 'beginner').length;
+            if (beginnerComplete === beginnerTotal && beginnerTotal > 0) unlocked.push('allBeginner');
+
+            const intermediateComplete = Object.entries(workflowData).filter(([k, v]) => v.difficulty === 'intermediate' && completedWorkflows[k]).length;
+            const intermediateTotal = Object.values(workflowData).filter(v => v.difficulty === 'intermediate').length;
+            if (intermediateComplete === intermediateTotal && intermediateTotal > 0) unlocked.push('allIntermediate');
+
+            const advancedComplete = Object.entries(workflowData).filter(([k, v]) => v.difficulty === 'advanced' && completedWorkflows[k]).length;
+            const advancedTotal = Object.values(workflowData).filter(v => v.difficulty === 'advanced').length;
+            if (advancedComplete === advancedTotal && advancedTotal > 0) unlocked.push('allAdvanced');
+
+            document.getElementById('achievementCount').textContent = unlocked.length;
+
+            const list = document.getElementById('achievementsList');
+            list.innerHTML = '';
+            unlocked.forEach(key => {
+                const ach = achievements[key];
+                list.innerHTML += `<div style="text-align: center; padding: 1rem; background: var(--background-light); border-radius: 8px; min-width: 100px;">
+                    <div style="font-size: 2rem;">${ach.icon}</div>
+                    <div style="font-weight: 600; font-size: 0.85rem;">${ach.name}</div>
+                </div>`;
+            });
+        }
+
+        function updateLeaderboard() {
+            const leaderboard = [
+                { name: 'Sarah Chen', score: 42, avatar: '&#128100;' },
+                { name: 'Alex Johnson', score: 38, avatar: '&#128101;' },
+                { name: 'Mike Williams', score: 35, avatar: '&#128102;' },
+                { name: 'You', score: Object.keys(completedWorkflows).length, avatar: '&#128104;', isYou: true },
+                { name: 'Emily Davis', score: 28, avatar: '&#128103;' }
+            ].sort((a, b) => b.score - a.score);
+
+            const list = document.getElementById('leaderboardList');
+            list.innerHTML = leaderboard.map((user, i) => {
+                const rankClass = i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : '';
+                return `<li class="leaderboard-item" style="${user.isYou ? 'background: var(--background-light);' : ''}">
+                    <div class="leaderboard-rank ${rankClass}">${i + 1}</div>
+                    <div class="leaderboard-info">
+                        <div class="leaderboard-name">${user.avatar} ${user.name}${user.isYou ? ' (You)' : ''}</div>
+                        <div class="leaderboard-score">${user.score} workflows completed</div>
+                    </div>
+                </li>`;
+            }).join('');
+        }
+
+        // Quiz
+        function openQuizModal() {
+            currentQuizModule = 'getting-started';
+            currentQuestionIndex = 0;
+            quizScore = 0;
+            showQuestion();
+            document.getElementById('quizModal').classList.add('active');
+        }
+
+        function showQuestion() {
+            const questions = quizData[currentQuizModule] || quizData['getting-started'];
+            if (currentQuestionIndex >= questions.length) {
+                showQuizResult();
+                return;
+            }
+
+            const q = questions[currentQuestionIndex];
+            document.getElementById('quizContent').innerHTML = `
+                <div class="quiz-question">
+                    <h4>Question ${currentQuestionIndex + 1} of ${questions.length}</h4>
+                    <p style="margin-bottom: 1rem;">${q.question}</p>
+                    <div class="quiz-options">
+                        ${q.options.map((opt, i) => `<div class="quiz-option" onclick="selectAnswer(${i})">${opt}</div>`).join('')}
+                    </div>
+                </div>
+            `;
+            document.getElementById('quizNextBtn').textContent = currentQuestionIndex === questions.length - 1 ? 'See Results' : 'Next Question';
+        }
+
+        function selectAnswer(index) {
+            const questions = quizData[currentQuizModule] || quizData['getting-started'];
+            const q = questions[currentQuestionIndex];
+            const options = document.querySelectorAll('.quiz-option');
+
+            options.forEach((opt, i) => {
+                opt.onclick = null;
+                if (i === q.correct) opt.classList.add('correct');
+                if (i === index && index !== q.correct) opt.classList.add('incorrect');
+            });
+
+            if (index === q.correct) quizScore++;
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            showQuestion();
+        }
+
+        function showQuizResult() {
+            const questions = quizData[currentQuizModule] || quizData['getting-started'];
+            const percent = Math.round((quizScore / questions.length) * 100);
+            document.getElementById('quizContent').innerHTML = `
+                <div class="quiz-result">
+                    <div class="quiz-score">${percent}%</div>
+                    <p>You got ${quizScore} out of ${questions.length} questions correct!</p>
+                    <p style="margin-top: 1rem;">${percent >= 80 ? '&#127942; Excellent work!' : percent >= 60 ? '&#128521; Good job!' : '&#128170; Keep learning!'}</p>
+                </div>
+            `;
+            document.getElementById('quizNextBtn').textContent = 'Try Again';
+            document.getElementById('quizNextBtn').onclick = () => { currentQuestionIndex = 0; quizScore = 0; showQuestion(); document.getElementById('quizNextBtn').onclick = nextQuestion; };
+        }
+
+        function closeQuizModal() {
+            document.getElementById('quizModal').classList.remove('active');
+        }
+
+        // Certificate
+        function openCertificateModal() {
+            const completed = Object.keys(completedWorkflows).length;
+            if (completed < 5) {
+                showToast('Complete at least 5 workflows to earn a certificate!');
+                return;
+            }
+            document.getElementById('certDate').textContent = new Date().toLocaleDateString();
+            document.getElementById('certificateModal').classList.add('active');
+        }
+
+        function closeCertificateModal() {
+            document.getElementById('certificateModal').classList.remove('active');
+        }
+
+        function generateCertificate() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+            doc.setFillColor(254, 243, 199);
+            doc.rect(0, 0, 210, 297, 'F');
+
+            doc.setDrawColor(217, 119, 6);
+            doc.setLineWidth(2);
+            doc.rect(10, 10, 190, 277);
+
+            doc.setFontSize(32);
+            doc.setTextColor(146, 64, 14);
+            doc.text('Certificate of Completion', 105, 50, { align: 'center' });
+
+            doc.setFontSize(14);
+            doc.setTextColor(120, 53, 15);
+            doc.text('This certifies that', 105, 80, { align: 'center' });
+
+            doc.setFontSize(24);
+            doc.setTextColor(26, 26, 26);
+            doc.text('Workflow Master', 105, 100, { align: 'center' });
+
+            doc.setFontSize(14);
+            doc.setTextColor(120, 53, 15);
+            doc.text('has successfully completed the', 105, 120, { align: 'center' });
+
+            doc.setFontSize(18);
+            doc.setTextColor(26, 26, 26);
+            doc.text('n8n Workflow Automation Course', 105, 140, { align: 'center' });
+
+            doc.setFontSize(12);
+            doc.setTextColor(120, 53, 15);
+            doc.text(new Date().toLocaleDateString(), 105, 170, { align: 'center' });
+
+            doc.setFontSize(10);
+            doc.text('Built by Cavin Otieno', 105, 260, { align: 'center' });
+
+            doc.save('n8n-certificate.pdf');
+            showToast('Certificate downloaded!');
+        }
+
+        // Video
+        function openVideoModal(workflowId) {
+            const workflow = workflowData[workflowId];
+            document.getElementById('videoDescription').textContent = `Watch how to build the ${workflow.title} workflow`;
+            document.getElementById('videoModal').classList.add('active');
+        }
+
+        function closeVideoModal() {
+            document.getElementById('videoModal').classList.remove('active');
+        }
+
+        // Share
+        function openShareModal() {
+            const completed = Object.keys(completedWorkflows).length;
+            const total = Object.keys(workflowData).length;
+            const percent = Math.round((completed / total) * 100);
+
+            document.getElementById('shareCompleted').textContent = completed;
+            document.getElementById('shareProgress').textContent = percent;
+            document.getElementById('shareStreak').textContent = streakData.current;
+            document.getElementById('shareModal').classList.add('active');
+        }
+
+        function closeShareModal() {
+            document.getElementById('shareModal').classList.remove('active');
+        }
+
+        function shareToTwitter() {
+            const completed = Object.keys(completedWorkflows).length;
+            const text = encodeURIComponent(`I just completed ${completed} n8n workflow exercises! Building automation skills with n8n. #n8n #automation`);
+            window.open(`https://twitter.com/intent/tweet?text=${text}`, '_blank');
+        }
+
+        function shareToLinkedIn() {
+            const completed = Object.keys(completedWorkflows).length;
+            const text = encodeURIComponent(`I just completed ${completed} n8n workflow exercises! Excited to be building my automation skills. #n8n #workflowautomation`);
+            window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(window.location.href)}`, '_blank');
+        }
+
+        function copyShareLink() {
+            navigator.clipboard.writeText(window.location.href);
+            showToast('Link copied to clipboard!');
+        }
+
+        // Reset
+        function resetProgress() {
+            if (confirm('Are you sure you want to reset all progress?')) {
+                completedWorkflows = {};
+                favorites = [];
+                timeSpent = 0;
+                streakData = { lastDate: null, current: 0 };
+                localStorage.setItem('n8n_completed', JSON.stringify(completedWorkflows));
+                localStorage.setItem('n8n_favorites', JSON.stringify(favorites));
+                localStorage.setItem('n8n_time_spent', '0');
+                localStorage.setItem('n8n_streak', JSON.stringify(streakData));
+                location.reload();
+            }
+        }
+
+        // Export/Import
+        function exportProgress() {
+            const progressData = {
+                version: '2.0',
+                exportedAt: new Date().toISOString(),
+                completedWorkflows: completedWorkflows,
+                favorites: favorites,
+                theme: localStorage.getItem('n8n_theme') || 'light',
+                timeSpent: timeSpent,
+                streak: streakData
+            };
+
+            const dataStr = JSON.stringify(progressData, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `n8n-progress-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast(`Progress exported! ${Object.keys(completedWorkflows).length} completed`);
+        }
+
+        function importProgress() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    try {
+                        const importedData = JSON.parse(event.target.result);
+
+                        if (importedData.completedWorkflows) {
+                            Object.keys(importedData.completedWorkflows).forEach(key => {
+                                if (workflowData[key]) completedWorkflows[key] = importedData.completedWorkflows[key];
+                            });
+                        }
+
+                        if (importedData.favorites) {
+                            favorites = importedData.favorites.filter(f => workflowData[f]);
+                        }
+
+                        if (importedData.theme) {
+                            localStorage.setItem('n8n_theme', importedData.theme);
+                            document.documentElement.setAttribute('data-theme', importedData.theme);
+                            updateThemeUI(importedData.theme);
+                        }
+
+                        localStorage.setItem('n8n_completed', JSON.stringify(completedWorkflows));
+                        localStorage.setItem('n8n_favorites', JSON.stringify(favorites));
+
+                        markCompletedWorkflows();
+                        markFavorites();
+                        updateProgress();
+                        updateBadges();
+                        updateAnalytics();
+                        filterWorkflows();
+
+                        showToast(`Imported ${Object.keys(completedWorkflows).length} completed workflows!`);
+                    } catch (error) {
+                        showToast('Failed to import progress file');
+                    }
+                };
+                reader.readAsText(file);
+            };
+
+            input.click();
+        }
+
+        // Toast
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+
+        // Filters
+        function filterByDifficulty(difficulty, btn) {
+            currentDifficulty = difficulty;
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            filterWorkflows();
+        }
+
+        function filterWorkflows() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const cards = document.querySelectorAll('.workflow-card');
+
+            cards.forEach(card => {
+                const title = card.querySelector('.workflow-card-title').textContent.toLowerCase();
+                const description = card.querySelector('.workflow-card-description').textContent.toLowerCase();
+                const tags = card.querySelectorAll('.tag');
+                const difficulty = card.getAttribute('data-difficulty');
+                const workflowId = card.getAttribute('data-workflow-id');
+
+                let tagText = '';
+                tags.forEach(tag => tagText += tag.textContent.toLowerCase() + ' ');
+
+                const matchesSearch = title.includes(searchTerm) || description.includes(searchTerm) || tagText.includes(searchTerm);
+                const matchesDifficulty = currentDifficulty === 'all' || difficulty === currentDifficulty;
+                const matchesFavorite = !showFavoritesOnly || favorites.includes(workflowId);
+
+                if (matchesSearch && matchesDifficulty && matchesFavorite) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // Module Tabs
+        function openModule(moduleId) {
+            document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.module-content').forEach(content => content.classList.remove('active'));
+
+            document.querySelector(`.tab-button[onclick="openModule('${moduleId}')"]`).classList.add('active');
+            document.getElementById(moduleId).classList.add('active');
+        }
+
+        // Workflow Modal
+        function openWorkflowModal(workflowId) {
+            currentWorkflow = workflowData[workflowId];
+
+            document.getElementById('modalIcon').textContent = currentWorkflow.nodes[0].charAt(0);
+            document.getElementById('modalTitleText').textContent = currentWorkflow.title;
+            document.getElementById('modalDescription').textContent = currentWorkflow.description;
+
+            const objectivesList = document.getElementById('objectivesList');
+            objectivesList.innerHTML = '';
+            currentWorkflow.objectives.forEach(obj => {
+                const li = document.createElement('li');
+                li.className = 'step-item';
+                li.innerHTML = `<div class="step-content">${obj}</div>`;
+                objectivesList.appendChild(li);
+            });
+
+            const stepsList = document.getElementById('stepsList');
+            stepsList.innerHTML = '';
+            currentWorkflow.steps.forEach(step => {
+                const li = document.createElement('li');
+                li.className = 'step-item';
+                li.innerHTML = `<strong>${step.title}</strong><div class="step-content">${step.content}</div>`;
+                stepsList.appendChild(li);
+            });
+
+            const nodeFlow = document.getElementById('nodeFlow');
+            nodeFlow.innerHTML = '';
+            currentWorkflow.nodes.forEach((node, index) => {
+                if (index > 0) {
+                    const arrow = document.createElement('span');
+                    arrow.className = 'node arrow';
+                    arrow.textContent = '→';
+                    nodeFlow.appendChild(arrow);
+                }
+                const nodeSpan = document.createElement('span');
+                nodeSpan.className = 'node';
+                nodeSpan.textContent = node;
+                nodeFlow.appendChild(nodeSpan);
+            });
+
+            document.getElementById('keyConcepts').textContent = currentWorkflow.concepts;
+            loadJsonPreview(currentWorkflow.file);
+
+            document.getElementById('workflowModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('workflowModal').classList.remove('active');
+            currentWorkflow = null;
+        }
+
+        function loadJsonPreview(filename) {
+            fetch(`workflows/${filename}`)
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('jsonPreview').textContent = JSON.stringify(data, null, 2);
+                })
+                .catch(error => {
+                    document.getElementById('jsonPreview').textContent = '// JSON file not found. Please download the workflow.';
+                });
+        }
+
+        function copyJson() {
+            const jsonContent = document.getElementById('jsonPreview').textContent;
+            navigator.clipboard.writeText(jsonContent).then(() => {
+                showToast('JSON copied to clipboard!');
+            });
+        }
+
+        function downloadCurrentWorkflow() {
+            if (currentWorkflow) {
+                downloadWorkflow(currentWorkflow.file.replace('.json', ''));
+            }
+        }
+
+        function downloadWorkflow(workflowId) {
+            const filename = workflowId + '.json';
+            const link = document.createElement('a');
+            link.href = `workflows/${filename}`;
+            link.download = filename;
+            link.click();
+        }
+
+        // Check Achievements
+        function checkAchievements() {
+            const completed = Object.keys(completedWorkflows).length;
+            // Simple achievement check - show toast for new achievements
+            if (completed === 1) showToast('&#127891; Achievement unlocked: First Steps!');
+            if (completed === 5) showToast('&#127942; Achievement unlocked: Getting Started!');
+            if (completed === 10) showToast('&#127942; Achievement unlocked: Workflow Master!');
+        }
+
+        // Event Listeners
+        document.getElementById('workflowModal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        document.getElementById('quizModal').addEventListener('click', function(e) {
+            if (e.target === this) closeQuizModal();
+        });
+
+        document.getElementById('certificateModal').addEventListener('click', function(e) {
+            if (e.target === this) closeCertificateModal();
+        });
+
+        document.getElementById('videoModal').addEventListener('click', function(e) {
+            if (e.target === this) closeVideoModal();
+        });
+
+        document.getElementById('shareModal').addEventListener('click', function(e) {
+            if (e.target === this) closeShareModal();
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeModal();
+                closeQuizModal();
+                closeCertificateModal();
+                closeVideoModal();
+                closeShareModal();
+            }
+        });
+
+        // Initialize
+        init();
+    </script>
+</body>
+</html>
