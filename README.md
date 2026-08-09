@@ -5,6 +5,7 @@
 [![n8n](https://img.shields.io/badge/n8n-Workflow%20Automation-EA4BAA?style=for-the-badge&logo=n8n&logoColor=white)](https://n8n.io/)
 [![Node.js](https://img.shields.io/badge/Node.js-18.x-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES6+-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
+[![Supabase](https://img.shields.io/badge/Supabase-Authentication-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com/)
 [![OpenAI](https://img.shields.io/badge/OpenAI-API-412991?style=for-the-badge&logo=openai&logoColor=white)](https://openai.com/)
 [![API](https://img.shields.io/badge/REST-API-6BA539?style=for-the-badge&logo=api&logoColor=white)](https://restfulapi.net/)
 [![MIT License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
@@ -13,30 +14,35 @@
 
 A comprehensive guide to n8n workflow automation with 30+ hands-on examples and exercises for building automated workflows using triggers, logic, APIs, and AI.
 
-## Overview
-
-This repository contains practical exercises and workflow examples designed to help you master n8n workflow automation. Each example demonstrates key concepts and patterns that you can apply to your own automation projects.
-
 ## Interactive Dashboard
 
-Access the live interactive dashboard at: **https://bdn213npk0tq.space.minimax.io**
+[![Deploy with MiniMax](https://img.shields.io/badge/Deploy%20with-MiniMax-FF6B6B?style=for-the-badge&logo=rocket)](https://nmvupmoauinc.space.mcode.io)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Dashboard-4ECDC4?style=for-the-badge)](https://nmvupmoauinc.space.mcode.io)
+[![Auth Demo](https://img.shields.io/badge/Auth%20Demo-Login%20Page-FFE66D?style=for-the-badge)](https://asqtqyp60und.space.mcode.io/index_auth.html)
+
+**Live Dashboard:** [https://nmvupmoauinc.space.mcode.io](https://nmvupmoauinc.space.mcode.io)
 
 The dashboard provides:
 - Browse all workflows by module (Getting Started, Triggers, Data Processing, Logic, AI/LLM, Advanced)
 - Filter by difficulty level (Beginner, Intermediate, Advanced)
-- Track your progress with localStorage persistence
+- Track your progress with localStorage persistence (or cloud sync with authentication)
 - Dark/Light theme toggle
 - Step-by-step instructions for each workflow
+- User authentication with Supabase (optional)
+- Cloud-based progress synchronization for logged-in users
+- Interactive quizzes and certificates
 
-## Getting Started
+## Overview
 
-### Prerequisites
+This repository contains practical exercises and workflow examples designed to help you master n8n workflow automation. Each example demonstrates key concepts and patterns that you can apply to your own automation projects.
 
-- Node.js 18.x or later
-- n8n installed (self-hosted or cloud)
-- Basic understanding of APIs and data flow
+## Quick Start
 
-### Installation
+### Option 1: Use Online (Recommended)
+
+Simply visit the live dashboard at **https://nmvupmoauinc.space.mcode.io** to start learning immediately. No installation required!
+
+### Option 2: Local Installation
 
 1. Clone the repository:
 ```bash
@@ -50,10 +56,71 @@ python3 -m venv venv
 source venv/bin/activate  # On Windows: venv\Scripts\activate
 ```
 
-3. Install dependencies (if any Python utilities included):
+3. Install dependencies:
 ```bash
 pip install -r requirements.txt
 ```
+
+4. Open the dashboard:
+```bash
+# Option A: Open directly in browser
+open dashboard.html
+
+# Option B: Use a local server (Python)
+python3 -m http.server 8000
+# Then visit http://localhost:8000
+
+# Option C: Use a local server (Node.js)
+npx serve .
+# Then visit http://localhost:3000
+```
+
+### Option 3: Deploy to Cloud
+
+**Deploy to Vercel:**
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/OumaCavin/n8n-workflow-automation)
+
+**Deploy to Netlify:**
+[![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/OumaCavin/n8n-workflow-automation)
+
+**Deploy to GitHub Pages:**
+Simply push to your repository and enable GitHub Pages in repository Settings.
+
+## Authentication Setup
+
+The dashboard supports optional user authentication via Supabase. To enable cloud features:
+
+### Prerequisites
+
+- A [Supabase](https://supabase.com) account (free tier works)
+- GitHub Pages or other static hosting
+
+### Setup Steps
+
+1. **Create a Supabase Project:**
+   - Go to [supabase.com](https://supabase.com) and sign up
+   - Create a new project
+   - Note your project URL and anon key from Settings > API
+
+2. **Run the Database Schema:**
+   - In Supabase Dashboard, go to SQL Editor
+   - Copy and run the schema from `supabase/schema.sql`
+
+3. **Update Configuration:**
+   - Edit `js/auth.js` and replace:
+     ```javascript
+     const SUPABASE_URL = 'YOUR_SUPABASE_URL';
+     const SUPABASE_ANON_KEY = 'YOUR_ANON_KEY';
+     ```
+
+4. **Enable Authentication:**
+   - In Supabase Dashboard, go to Authentication > Providers
+   - Enable Email/Password provider
+   - Configure email templates for password reset
+
+5. **Deploy:**
+   - Deploy the updated files to your hosting
+   - Users can now sign up and sync progress across devices
 
 ### Importing Workflows
 
@@ -436,13 +503,21 @@ For workflows using AI agents, you need to configure OpenAI credentials:
 ```
 n8n-workflow-automation/
 ├── workflows/           # n8n workflow JSON files
-├── documentation/       # Detailed guides
-├── src/                 # Helper scripts
-├── tests/               # Test workflows
+├── js/                  # JavaScript files
+│   ├── auth.js          # Authentication logic
+│   └── auth-dashboard.js # Dashboard auth integration
+├── css/                 # Styles
+│   └── auth-styles.css  # Authentication styles
+├── supabase/            # Database configuration
+│   └── schema.sql       # Database schema with RLS
+├── tests/               # Test files
+├── dist/                # Production build
 ├── .github/             # GitHub configuration
+├── auth.html            # Authentication page
+├── dashboard.html       # Main dashboard
 ├── README.md            # This file
-├── requirements.txt     # Python dependencies
-└── setup.py             # Python setup
+├── requirements.txt      # Python dependencies
+└── setup.py            # Python setup
 ```
 
 ## Contributing
