@@ -11,7 +11,7 @@
 [![jsPDF](https://img.shields.io/badge/jsPDF-Certificates-F40F37?style=for-the-badge&logo=javascript&logoColor=white)](https://github.com/parallax/jsPDF)
 [![MIT License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-Dashboard-4ECDC4?style=for-the-badge)](https://nmvupmoauinc.space.mcode.io)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Dashboard-4ECDC4?style=for-the-badge)](https://qncqe13h2qh4p.space.mcode.io)
 [![Cloudflare Pages](https://img.shields.io/badge/Deployment-Cloudflare%20Pages-F38020?style=for-the-badge)](https://n8n-workflow-automation.pages.dev)
 [![GitHub Pages](https://img.shields.io/badge/Deployment-GitHub%20Pages-159957?style=for-the-badge)](https://oumacavin.github.io/n8n-workflow-automation)
 
@@ -23,13 +23,17 @@ A hands-on guide to n8n workflow automation with 25 interactive exercises and 50
 
 | Deployment | URL | Status |
 |------------|-----|--------|
-| **Live Dashboard** | [nmvupmoauinc.space.mcode.io](https://nmvupmoauinc.space.mcode.io) | Current production build |
+| **Live Dashboard** | [qncqe13h2qh4p.space.mcode.io](https://qncqe13h2qh4p.space.mcode.io) | Current production build |
 | **Cloudflare Pages** | [n8n-workflow-automation.pages.dev](https://n8n-workflow-automation.pages.dev) | Primary CI/CD target |
 | **GitHub Pages** | [oumacavin.github.io/n8n-workflow-automation](https://oumacavin.github.io/n8n-workflow-automation) | Secondary CI/CD target |
 
 Every deployment serves the same bundle: the dashboard, the sign-in page, the stylesheet, both authentication scripts, and all 50 workflow JSON files.
 
 ## Screenshots
+
+The live deployment at [qncqe13h2qh4p.space.mcode.io](https://qncqe13h2qh4p.space.mcode.io):
+
+![Live deployment](docs/screenshots/live-deployment.png)
 
 | Dashboard overview | Workflow detail |
 |-------------------|-----------------|
@@ -191,7 +195,7 @@ The Mermaid sources live in [`docs/diagrams/`](docs/diagrams/) as pure `.mmd` fi
 
 ### Run the hosted dashboard
 
-Open [nmvupmoauinc.space.mcode.io](https://nmvupmoauinc.space.mcode.io). No installation and no account are required; progress is stored in your browser.
+Open [qncqe13h2qh4p.space.mcode.io](https://qncqe13h2qh4p.space.mcode.io). No installation and no account are required; progress is stored in your browser.
 
 ### Run it locally
 

@@ -8,7 +8,7 @@ The project is a static site, so any static host works. Two GitHub Actions pipel
 |------------|-----|----------|
 | Cloudflare Pages | [n8n-workflow-automation.pages.dev](https://n8n-workflow-automation.pages.dev) | `.github/workflows/deploy-cloudflare.yml` |
 | GitHub Pages | [oumacavin.github.io/n8n-workflow-automation](https://oumacavin.github.io/n8n-workflow-automation) | `.github/workflows/ci.yml` |
-| Hosted demo | [nmvupmoauinc.space.mcode.io](https://nmvupmoauinc.space.mcode.io) | Manual publish |
+| Hosted demo | [qncqe13h2qh4p.space.mcode.io](https://qncqe13h2qh4p.space.mcode.io) | Current production build |
 
 ## Build output
 
