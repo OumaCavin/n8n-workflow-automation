@@ -4,8 +4,14 @@
   "description": "Interactive dashboard for learning n8n workflow automation",
   "type": "module",
   "scripts": {
-    "test": "node tests/dashboard.test.js",
-    "validate-workflows": "node tests/validate-workflows.js"
+    "build": "node scripts/build.js",
+    "test": "node tests/dashboard.test.js && npm run test:auth && npm run validate-workflows",
+    "test:unit": "node tests/dashboard.test.js",
+    "test:auth": "jest --config jest.config.cjs",
+    "validate-workflows": "node tests/validate-workflows.js",
+    "e2e": "node tests/e2e.test.js",
+    "screenshots": "node scripts/capture-screenshots.js",
+    "predeploy": "npm run build && npm test"
   },
   "keywords": [
     "n8n",
@@ -13,6 +19,13 @@
     "automation",
     "tutorial"
   ],
-  "author": "OumaCavin",
-  "license": "MIT"
+  "author": "Cavin Otieno",
+  "license": "MIT",
+  "contributors": [
+    "OumaCavin <cavin.otieno012@gmail.com>"
+  ],
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "playwright": "^1.66.1"
+  }
 }

@@ -114,5 +114,20 @@ venv.bak/
 *.temp
 .cache/
 
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-error.log*
+
+# Playwright test artifacts
+test-results/
+playwright-report/
+
+# Local backup files
+*.backup
+
+# Generated validation report
+workflows-validation.json
+
 # n8n specific
 workflows/.DS_Store
