@@ -49,6 +49,58 @@
             transition: background-color 0.3s ease, color 0.3s ease;
         }
 
+        /* Accessibility helpers */
+        .skip-link {
+            position: absolute;
+            left: -9999px;
+            top: 0;
+            z-index: 10000;
+            background: var(--primary-color);
+            color: #ffffff;
+            padding: 0.75rem 1.25rem;
+            border-radius: 0 0 var(--radius, 8px) 0;
+            font-weight: 600;
+            text-decoration: none;
+            transition: left 0.2s ease;
+        }
+
+        .skip-link:focus {
+            left: 0;
+            outline: 3px solid #ffffff;
+            outline-offset: 2px;
+        }
+
+        .visually-hidden {
+            position: absolute !important;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        #main-content:focus {
+            outline: none;
+        }
+
+        :focus-visible {
+            outline: 3px solid var(--primary-color);
+            outline-offset: 2px;
+            border-radius: 4px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
         .dashboard-container {
             max-width: 1400px;
             margin: 0 auto;
@@ -85,6 +137,18 @@
             display: flex;
             gap: 0.75rem;
             flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .header-actions .btn-export,
+        .header-actions .btn-import,
+        .header-actions .btn-warning,
+        .header-actions .btn-gold,
+        .header-actions .reset-progress,
+        .header-actions .theme-toggle {
+            white-space: nowrap;
+            padding-left: 0.75rem;
+            padding-right: 0.75rem;
         }
 
         .theme-toggle {
@@ -319,6 +383,85 @@
         }
 
         /* Module Tabs */
+        .sync-prompt {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: var(--background-white);
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--info-color);
+            border-radius: 8px;
+            padding: 0.85rem 1.1rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .sync-prompt[hidden] {
+            display: none;
+        }
+
+        .sync-prompt-icon {
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+
+        .sync-prompt-text {
+            flex: 1;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .sync-prompt-text a {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .sync-prompt-dismiss {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.4rem;
+            line-height: 1;
+            cursor: pointer;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+        }
+
+        .sync-prompt-dismiss:hover {
+            background: var(--background-light);
+            color: var(--text-dark);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1.5rem;
+            margin: 1.5rem 0;
+            background: var(--background-white);
+            border: 2px dashed var(--border-color);
+            border-radius: 12px;
+        }
+
+        .empty-state[hidden] {
+            display: none;
+        }
+
+        .empty-state-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state-title {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-dark);
+        }
+
+        .empty-state-text {
+            color: var(--text-muted);
+            max-width: 32rem;
+            margin: 0 auto 1.25rem;
+        }
+
         .module-tabs {
             display: flex;
             gap: 0.5rem;
@@ -329,6 +472,24 @@
             box-shadow: var(--shadow-sm);
             overflow-x: auto;
             -webkit-overflow-scrolling: touch;
+            scrollbar-width: thin;
+        }
+
+        .module-tabs::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .module-tabs::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 3px;
+        }
+
+        .module-tabs::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .tab-button {
+            flex-shrink: 0;
         }
 
         .tab-button {
@@ -364,6 +525,14 @@
             font-size: 0.65rem;
             padding: 0.15rem 0.4rem;
             border-radius: 10px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            min-width: 1.35rem;
+        }
+
+        .tab-button .badge.show {
+            display: inline-flex;
         }
 
         .tab-button .icon {
@@ -623,11 +792,37 @@
         .btn-warning {
             background: var(--warning-color);
             color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+        }
+
+        .btn-warning:hover {
+            background: #d97706;
         }
 
         .btn-gold {
             background: var(--gold-color);
             color: #1a1a1a;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+        }
+
+        .btn-gold:hover {
+            background: #f59e0b;
         }
 
         /* Modal */
@@ -1115,6 +1310,7 @@
     </style>
 </head>
 <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
     <div class="dashboard-container">
         <header class="header">
             <div class="header-content">
@@ -1129,21 +1325,20 @@
                             <circle class="progress" cx="30" cy="30" r="26" stroke-dasharray="163.36" stroke-dashoffset="163.36" id="progressCircle"></circle>
                         </svg>
                         <span class="progress-text" id="progressPercent">0%</span>
-                    
-            <div class="sync-status" id="syncStatus">
-                <span class="sync-indicator"></span>
-                <span id="syncText">Local Mode</span>
-            </div>
-            <div id="userInfo" style="display: none;"></div>
-            <div id="authButtons" class="auth-buttons">
-                <a href="auth.html" class="btn-signin">Sign In</a>
-                <a href="auth.html?signup=true" class="btn-signup">Sign Up</a>
-            </div>
-</div>
+                    </div>
                     <div class="progress-label">
                         <strong id="completedCount">0</strong>
                         <span>Completed</span>
                     </div>
+                </div>
+                <div class="sync-status" id="syncStatus" role="status" aria-live="polite" aria-label="Progress synchronization status">
+                    <span class="sync-indicator" aria-hidden="true"></span>
+                    <span id="syncText">Local Mode</span>
+                </div>
+                <div id="userInfo" style="display: none;"></div>
+                <div id="authButtons" class="auth-buttons">
+                    <a href="auth.html" class="btn-signin">Sign In</a>
+                    <a href="auth.html?signup=true" class="btn-signup">Sign Up</a>
                 </div>
                 <button class="theme-toggle" onclick="toggleTheme()" id="themeToggle">
                     <span id="themeIcon">&#9790;</span>
@@ -1170,6 +1365,18 @@
             </div>
         </header>
 
+        <main id="main-content" tabindex="-1">
+
+        <!-- Non-blocking prompt for visitors who are not signed in -->
+        <div class="sync-prompt" id="syncPrompt" role="region" aria-label="Sign in to sync progress" hidden>
+            <span class="sync-prompt-icon" aria-hidden="true">&#128274;</span>
+            <p class="sync-prompt-text">
+                You are browsing in guest mode. Progress is saved in this browser only.
+                <a href="auth.html">Sign in</a> to sync across devices and keep your certificates.
+            </p>
+            <button type="button" class="sync-prompt-dismiss" id="syncPromptDismiss" aria-label="Dismiss sign in prompt">&times;</button>
+        </div>
+
         <!-- Analytics Panel -->
         <div class="analytics-panel" id="analyticsPanel">
             <div class="analytics-header">
@@ -1185,14 +1392,14 @@
                     <span id="beginnerStats">0/0 Beginner</span>
                 </div>
                 <div class="analytics-item">
-                    <h4>&nbsp;</h4>
+                    <h4>Intermediate</h4>
                     <div class="analytics-bar">
                         <div class="analytics-bar-fill warning" id="intermediateBar" style="width: 0%"></div>
                     </div>
                     <span id="intermediateStats">0/0 Intermediate</span>
                 </div>
                 <div class="analytics-item">
-                    <h4>&nbsp;</h4>
+                    <h4>Advanced</h4>
                     <div class="analytics-bar">
                         <div class="analytics-bar-fill info" id="advancedBar" style="width: 0%"></div>
                     </div>
@@ -1226,11 +1433,11 @@
 
         <div class="stats-grid">
             <div class="stat-card" onclick="openShareModal()">
-                <div class="stat-number" id="totalWorkflows">40</div>
+                <div class="stat-number" id="totalWorkflows">25</div>
                 <div class="stat-label">Total Workflows</div>
             </div>
             <div class="stat-card">
-                <div class="stat-number">6</div>
+                <div class="stat-number">10</div>
                 <div class="stat-label">Core Modules</div>
             </div>
             <div class="stat-card">
@@ -1247,34 +1454,42 @@
             </div>
         </div>
 
-        <div class="filter-bar">
+        <div class="filter-bar" role="search">
             <div class="search-bar">
-                <input type="text" class="search-input" placeholder="Search workflows by name, tag, or keyword..." id="searchInput" onkeyup="filterWorkflows()">
+                <label class="visually-hidden" for="searchInput">Search workflows by name, tag, or keyword</label>
+                <input type="text" class="search-input" placeholder="Search workflows by name, tag, or keyword..." id="searchInput" oninput="filterWorkflows()" role="searchbox" aria-label="Search workflows by name, tag, or keyword" autocomplete="off">
             </div>
             <div class="filter-group">
-                <button class="filter-btn active" onclick="filterByDifficulty('all', this)" data-filter="all" tabindex="0">All</button>
-                <button class="filter-btn" onclick="filterByDifficulty('beginner', this)" data-filter="beginner" tabindex="0">Beginner</button>
-                <button class="filter-btn" onclick="filterByDifficulty('intermediate', this)" data-filter="intermediate" tabindex="0">Intermediate</button>
-                <button class="filter-btn" onclick="filterByDifficulty('advanced', this)" data-filter="advanced" tabindex="0">Advanced</button>
+                <button class="filter-btn active" onclick="filterByDifficulty('all', this)" data-filter="all" tabindex="0" aria-pressed="true">All</button>
+                <button class="filter-btn" onclick="filterByDifficulty('beginner', this)" data-filter="beginner" tabindex="0" aria-pressed="false">Beginner</button>
+                <button class="filter-btn" onclick="filterByDifficulty('intermediate', this)" data-filter="intermediate" tabindex="0" aria-pressed="false">Intermediate</button>
+                <button class="filter-btn" onclick="filterByDifficulty('advanced', this)" data-filter="advanced" tabindex="0" aria-pressed="false">Advanced</button>
                 <button class="filter-btn" onclick="filterByFavorites(this)" id="favoritesFilter" tabindex="0">&#9733; Favorites</button>
             </div>
         </div>
 
-        <div class="module-tabs">
-            <button class="tab-button active" onclick="openModule('getting-started')" tabindex="0"><span class="icon">&#127891;</span> Getting Started<span class="badge" id="badge-getting-started">0</span></button>
-            <button class="tab-button" onclick="openModule('triggers')" tabindex="0"><span class="icon">&#9889;</span> Triggers<span class="badge" id="badge-triggers">0</span></button>
-            <button class="tab-button" onclick="openModule('data-processing')" tabindex="0"><span class="icon">&#128260;</span> Data<span class="badge" id="badge-data-processing">0</span></button>
-            <button class="tab-button" onclick="openModule('logic-conditions')" tabindex="0"><span class="icon">&#128161;</span> Logic<span class="badge" id="badge-logic-conditions">0</span></button>
-            <button class="tab-button" onclick="openModule('ai-llm')" tabindex="0"><span class="icon">&#129302;</span> AI/LLM<span class="badge" id="badge-ai-llm">0</span></button>
-            <button class="tab-button" onclick="openModule('advanced')" tabindex="0"><span class="icon">&#128293;</span> Advanced<span class="badge" id="badge-advanced">0</span></button>
-            <button class="tab-button" onclick="openModule('devops')" tabindex="0"><span class="icon">&#128421;</span> DevOps<span class="badge" id="badge-devops">0</span></button>
-            <button class="tab-button" onclick="openModule('marketing')" tabindex="0"><span class="icon">&#128227;</span> Marketing<span class="badge" id="badge-marketing">0</span></button>
-            <button class="tab-button" onclick="openModule('hr')" tabindex="0"><span class="icon">&#128101;</span> HR<span class="badge" id="badge-hr">0</span></button>
-            <button class="tab-button" onclick="openModule('realworld')" tabindex="0"><span class="icon">&#127973;</span> Real-World<span class="badge" id="badge-realworld">0</span></button>
+        <div class="module-tabs" role="tablist" aria-label="Course modules">
+            <button class="tab-button active" role="tab" id="tab-getting-started" aria-controls="getting-started" aria-selected="true" tabindex="0" onclick="openModule('getting-started')" tabindex="0"><span class="icon">&#127891;</span> Getting Started<span class="badge" id="badge-getting-started">0</span></button>
+            <button class="tab-button" role="tab" id="tab-triggers" aria-controls="triggers" aria-selected="false" tabindex="-1" onclick="openModule('triggers')" tabindex="0"><span class="icon">&#9889;</span> Triggers<span class="badge" id="badge-triggers">0</span></button>
+            <button class="tab-button" role="tab" id="tab-data-processing" aria-controls="data-processing" aria-selected="false" tabindex="-1" onclick="openModule('data-processing')" tabindex="0"><span class="icon">&#128260;</span> Data<span class="badge" id="badge-data-processing">0</span></button>
+            <button class="tab-button" role="tab" id="tab-logic-conditions" aria-controls="logic-conditions" aria-selected="false" tabindex="-1" onclick="openModule('logic-conditions')" tabindex="0"><span class="icon">&#128161;</span> Logic<span class="badge" id="badge-logic-conditions">0</span></button>
+            <button class="tab-button" role="tab" id="tab-ai-llm" aria-controls="ai-llm" aria-selected="false" tabindex="-1" onclick="openModule('ai-llm')" tabindex="0"><span class="icon">&#129302;</span> AI/LLM<span class="badge" id="badge-ai-llm">0</span></button>
+            <button class="tab-button" role="tab" id="tab-advanced" aria-controls="advanced" aria-selected="false" tabindex="-1" onclick="openModule('advanced')" tabindex="0"><span class="icon">&#128293;</span> Advanced<span class="badge" id="badge-advanced">0</span></button>
+            <button class="tab-button" role="tab" id="tab-devops" aria-controls="devops" aria-selected="false" tabindex="-1" onclick="openModule('devops')" tabindex="0"><span class="icon">&#128421;</span> DevOps<span class="badge" id="badge-devops">0</span></button>
+            <button class="tab-button" role="tab" id="tab-marketing" aria-controls="marketing" aria-selected="false" tabindex="-1" onclick="openModule('marketing')" tabindex="0"><span class="icon">&#128227;</span> Marketing<span class="badge" id="badge-marketing">0</span></button>
+            <button class="tab-button" role="tab" id="tab-hr" aria-controls="hr" aria-selected="false" tabindex="-1" onclick="openModule('hr')" tabindex="0"><span class="icon">&#128101;</span> HR<span class="badge" id="badge-hr">0</span></button>
+            <button class="tab-button" role="tab" id="tab-realworld" aria-controls="realworld" aria-selected="false" tabindex="-1" onclick="openModule('realworld')" tabindex="0"><span class="icon">&#127973;</span> Real-World<span class="badge" id="badge-realworld">0</span></button>
         </div>
 
         <!-- Getting Started Module -->
-        <div id="getting-started" class="module-content active">
+        <div class="empty-state" id="emptyState" role="status" aria-live="polite" hidden>
+            <div class="empty-state-icon" aria-hidden="true">&#128269;</div>
+            <h2 class="empty-state-title">No workflows match your search</h2>
+            <p class="empty-state-text">Try a different keyword, switch the difficulty filter, or clear the search to see every exercise again.</p>
+            <button class="btn btn-primary" id="emptyStateReset" type="button">Clear filters</button>
+        </div>
+
+        <div id="getting-started" class="module-content active" role="tabpanel" aria-labelledby="tab-getting-started" tabindex="0">
             <div class="module-grid">
                 <div class="workflow-card" data-workflow-id="currency-exchange" onclick="openWorkflowModal('currency-exchange')" data-difficulty="beginner" role="article">
                     <button class="favorite-btn" onclick="event.stopPropagation(); toggleFavorite('currency-exchange')" title="Add to favorites">&#9734;</button>
@@ -1324,7 +1539,7 @@
         </div>
 
         <!-- Triggers Module -->
-        <div id="triggers" class="module-content">
+        <div id="triggers" class="module-content" role="tabpanel" aria-labelledby="tab-triggers" tabindex="0">
             <div class="module-grid">
                 <div class="workflow-card" data-workflow-id="event-signup" onclick="openWorkflowModal('event-signup')" data-difficulty="beginner" role="article">
                     <button class="favorite-btn" onclick="event.stopPropagation(); toggleFavorite('event-signup')" title="Add to favorites">&#9734;</button>
@@ -1350,7 +1565,7 @@
         </div>
 
         <!-- Data Processing Module -->
-        <div id="data-processing" class="module-content">
+        <div id="data-processing" class="module-content" role="tabpanel" aria-labelledby="tab-data-processing" tabindex="0">
             <div class="module-grid">
                 <div class="workflow-card" data-workflow-id="api-weather" onclick="openWorkflowModal('api-weather')" data-difficulty="beginner" role="article">
                     <button class="favorite-btn" onclick="event.stopPropagation(); toggleFavorite('api-weather')" title="Add to favorites">&#9734;</button>
@@ -1370,14 +1585,14 @@
                     </div>
                     <div class="workflow-card-actions">
                         <button class="btn btn-primary">Start Exercise</button>
-                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('api_weather')">Download</button>
+                        <button class="btn btn-secondary" onclick="event.stopPropagation(); downloadWorkflow('2.1.1_solution_fetch-weather')">Download</button>
                     </div>
                 </div>
             </div>
         </div>
 
         <!-- Logic & Conditions Module -->
-        <div id="logic-conditions" class="module-content">
+        <div id="logic-conditions" class="module-content" role="tabpanel" aria-labelledby="tab-logic-conditions" tabindex="0">
             <div class="module-grid">
                 <div class="workflow-card" data-workflow-id="wait-delay" onclick="openWorkflowModal('wait-delay')" data-difficulty="intermediate" role="article">
                     <button class="favorite-btn" onclick="event.stopPropagation(); toggleFavorite('wait-delay')" title="Add to favorites">&#9734;</button>
@@ -1424,7 +1639,7 @@
         </div>
 
         <!-- AI/LLM Module -->
-        <div id="ai-llm" class="module-content">
+        <div id="ai-llm" class="module-content" role="tabpanel" aria-labelledby="tab-ai-llm" tabindex="0">
             <div class="module-grid">
                 <div class="workflow-card" data-workflow-id="feedback-classify" onclick="openWorkflowModal('feedback-classify')" data-difficulty="intermediate" role="article">
                     <button class="favorite-btn" onclick="event.stopPropagation(); toggleFavorite('feedback-classify')" title="Add to favorites">&#9734;</button>
@@ -1472,7 +1687,7 @@
         </div>
 
         <!-- Advanced Module -->
-        <div id="advanced" class="module-content">
+        <div id="advanced" class="module-content" role="tabpanel" aria-labelledby="tab-advanced" tabindex="0">
             <div class="module-grid">
                 <div class="workflow-card" data-workflow-id="error-handling" onclick="openWorkflowModal('error-handling')" data-difficulty="intermediate" role="article">
                     <button class="favorite-btn" onclick="event.stopPropagation(); toggleFavorite('error-handling')" title="Add to favorites">&#9734;</button>
@@ -1561,7 +1776,7 @@
         </div>
 
         <!-- DevOps Module -->
-        <div id="devops" class="module-content">
+        <div id="devops" class="module-content" role="tabpanel" aria-labelledby="tab-devops" tabindex="0">
             <div class="module-grid">
                 <div class="workflow-card" data-workflow-id="deploy-notify" onclick="openWorkflowModal('deploy-notify')" data-difficulty="intermediate" role="article">
                     <button class="favorite-btn" onclick="event.stopPropagation(); toggleFavorite('deploy-notify')" title="Add to favorites">&#9734;</button>
@@ -1633,7 +1848,7 @@
         </div>
 
         <!-- Marketing Module -->
-        <div id="marketing" class="module-content">
+        <div id="marketing" class="module-content" role="tabpanel" aria-labelledby="tab-marketing" tabindex="0">
             <div class="module-grid">
                 <div class="workflow-card" data-workflow-id="social-auto" onclick="openWorkflowModal('social-auto')" data-difficulty="intermediate" role="article">
                     <button class="favorite-btn" onclick="event.stopPropagation(); toggleFavorite('social-auto')" title="Add to favorites">&#9734;</button>
@@ -1705,7 +1920,7 @@
         </div>
 
         <!-- HR Module -->
-        <div id="hr" class="module-content">
+        <div id="hr" class="module-content" role="tabpanel" aria-labelledby="tab-hr" tabindex="0">
             <div class="module-grid">
                 <div class="workflow-card" data-workflow-id="onboarding-wf" onclick="openWorkflowModal('onboarding-wf')" data-difficulty="intermediate" role="article">
                     <button class="favorite-btn" onclick="event.stopPropagation(); toggleFavorite('onboarding-wf')" title="Add to favorites">&#9734;</button>
@@ -1777,7 +1992,7 @@
         </div>
 
         <!-- Real-World Module -->
-        <div id="realworld" class="module-content">
+        <div id="realworld" class="module-content" role="tabpanel" aria-labelledby="tab-realworld" tabindex="0">
             <div class="module-grid">
                 <div class="workflow-card" data-workflow-id="email-notification" onclick="openWorkflowModal('email-notification')" data-difficulty="intermediate" role="article">
                     <button class="favorite-btn" onclick="event.stopPropagation(); toggleFavorite('email-notification')" title="Add to favorites">&#9734;</button>
@@ -1868,14 +2083,15 @@
         <footer class="footer">
             <p>Built by Cavin Otieno | n8n Workflow Automation Guide | <a href="https://github.com/OumaCavin/n8n-workflow-automation">View on GitHub</a></p>
         </footer>
+        </main>
     </div>
 
     <!-- Workflow Modal -->
-    <div class="modal" id="workflowModal">
+    <div class="modal" id="workflowModal" role="dialog" aria-modal="true" aria-labelledby="workflowModal-title">
         <div class="modal-content">
             <button class="modal-close" onclick="closeModal()">&times;</button>
             <div class="modal-header">
-                <h2 class="modal-title" id="modalTitle">
+                <h2 class="modal-title" id="workflowModal-title">
                     <span class="workflow-icon" id="modalIcon">$</span>
                     <span id="modalTitleText">Workflow Title</span>
                 </h2>
@@ -1911,11 +2127,11 @@
     </div>
 
     <!-- Quiz Modal -->
-    <div class="modal" id="quizModal">
+    <div class="modal" id="quizModal" role="dialog" aria-modal="true" aria-labelledby="quizModal-title">
         <div class="modal-content">
             <button class="modal-close" onclick="closeQuizModal()">&times;</button>
             <div class="modal-header">
-                <h2 class="modal-title">&#10067; Module Quiz</h2>
+                <h2 class="modal-title" id="quizModal-title">&#10067; Module Quiz</h2>
                 <p class="modal-description">Test your knowledge with these quick questions!</p>
             </div>
             <div id="quizContent"></div>
@@ -1927,11 +2143,11 @@
     </div>
 
     <!-- Certificate Modal -->
-    <div class="modal" id="certificateModal">
+    <div class="modal" id="certificateModal" role="dialog" aria-modal="true" aria-labelledby="certificateModal-title">
         <div class="modal-content">
             <button class="modal-close" onclick="closeCertificateModal()">&times;</button>
             <div class="modal-header">
-                <h2 class="modal-title">&#127891; Certificate of Completion</h2>
+                <h2 class="modal-title" id="certificateModal-title">&#127891; Certificate of Completion</h2>
                 <p class="modal-description">Congratulations on completing the n8n Workflow Automation course!</p>
             </div>
             <div class="certificate-preview" id="certificatePreview">
@@ -1951,11 +2167,11 @@
     </div>
 
     <!-- Video Modal -->
-    <div class="modal" id="videoModal">
+    <div class="modal" id="videoModal" role="dialog" aria-modal="true" aria-labelledby="videoModal-title">
         <div class="modal-content">
             <button class="modal-close" onclick="closeVideoModal()">&times;</button>
             <div class="modal-header">
-                <h2 class="modal-title">&#9654; Video Tutorial</h2>
+                <h2 class="modal-title" id="videoModal-title">&#9654; Video Tutorial</h2>
                 <p class="modal-description" id="videoDescription">Watch the tutorial for this workflow</p>
             </div>
             <div style="background: #000; aspect-ratio: 16/9; display: flex; align-items: center; justify-content: center; border-radius: 8px; margin-bottom: 1rem;">
@@ -1966,11 +2182,11 @@
     </div>
 
     <!-- Share Modal -->
-    <div class="modal" id="shareModal">
+    <div class="modal" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareModal-title">
         <div class="modal-content">
             <button class="modal-close" onclick="closeShareModal()">&times;</button>
             <div class="modal-header">
-                <h2 class="modal-title">&#128279; Share Your Progress</h2>
+                <h2 class="modal-title" id="shareModal-title">&#128279; Share Your Progress</h2>
                 <p class="modal-description">Show off your n8n learning achievements!</p>
             </div>
             <div class="section">
@@ -1992,7 +2208,7 @@
         </div>
     </div>
 
-    <div class="toast" id="toast">Progress saved!</div>
+    <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true">Progress saved!</div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script>
@@ -2459,6 +2675,7 @@
         function filterByFavorites(btn) {
             showFavoritesOnly = !showFavoritesOnly;
             btn.classList.toggle('active', showFavoritesOnly);
+            btn.setAttribute('aria-pressed', showFavoritesOnly ? 'true' : 'false');
             filterWorkflows();
         }
 
@@ -2544,9 +2761,15 @@
 
             Object.keys(moduleCounts).forEach(module => {
                 const badge = document.getElementById(`badge-${module}`);
-                if (badge && moduleCounts[module].completed > 0) {
-                    badge.textContent = moduleCounts[module].completed;
-                    badge.classList.add('show');
+                if (!badge) return;
+
+                const { completed, total } = moduleCounts[module];
+                badge.textContent = completed;
+                badge.classList.toggle('show', completed > 0);
+
+                const tab = document.getElementById(`tab-${module}`);
+                if (tab) {
+                    tab.title = `${completed} of ${total} exercises completed`;
                 }
             });
         }
@@ -2669,7 +2892,7 @@
             currentQuestionIndex = 0;
             quizScore = 0;
             showQuestion();
-            document.getElementById('quizModal').classList.add('active');
+            openModalDialog('quizModal');
         }
 
         function showQuestion() {
@@ -2726,7 +2949,7 @@
         }
 
         function closeQuizModal() {
-            document.getElementById('quizModal').classList.remove('active');
+            closeModalDialog('quizModal');
         }
 
         // Certificate
@@ -2737,11 +2960,11 @@
                 return;
             }
             document.getElementById('certDate').textContent = new Date().toLocaleDateString();
-            document.getElementById('certificateModal').classList.add('active');
+            openModalDialog('certificateModal');
         }
 
         function closeCertificateModal() {
-            document.getElementById('certificateModal').classList.remove('active');
+            closeModalDialog('certificateModal');
         }
 
         function generateCertificate() {
@@ -2790,11 +3013,11 @@
         function openVideoModal(workflowId) {
             const workflow = workflowData[workflowId];
             document.getElementById('videoDescription').textContent = `Watch how to build the ${workflow.title} workflow`;
-            document.getElementById('videoModal').classList.add('active');
+            openModalDialog('videoModal');
         }
 
         function closeVideoModal() {
-            document.getElementById('videoModal').classList.remove('active');
+            closeModalDialog('videoModal');
         }
 
         // Share
@@ -2806,11 +3029,11 @@
             document.getElementById('shareCompleted').textContent = completed;
             document.getElementById('shareProgress').textContent = percent;
             document.getElementById('shareStreak').textContent = streakData.current;
-            document.getElementById('shareModal').classList.add('active');
+            openModalDialog('shareModal');
         }
 
         function closeShareModal() {
-            document.getElementById('shareModal').classList.remove('active');
+            closeModalDialog('shareModal');
         }
 
         function shareToTwitter() {
@@ -2934,14 +3157,19 @@
         // Filters
         function filterByDifficulty(difficulty, btn) {
             currentDifficulty = difficulty;
-            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.filter-btn').forEach(b => {
+                b.classList.remove('active');
+                b.setAttribute('aria-pressed', 'false');
+            });
             btn.classList.add('active');
+            btn.setAttribute('aria-pressed', 'true');
             filterWorkflows();
         }
 
         function filterWorkflows() {
             const searchTerm = document.getElementById('searchInput').value.toLowerCase();
             const cards = document.querySelectorAll('.workflow-card');
+            let visibleCount = 0;
 
             cards.forEach(card => {
                 const title = card.querySelector('.workflow-card-title').textContent.toLowerCase();
@@ -2959,19 +3187,59 @@
 
                 if (matchesSearch && matchesDifficulty && matchesFavorite) {
                     card.style.display = 'block';
+                    visibleCount++;
                 } else {
                     card.style.display = 'none';
                 }
             });
+
+            const emptyState = document.getElementById('emptyState');
+            if (emptyState) {
+                emptyState.hidden = visibleCount !== 0;
+            }
+        }
+
+        function resetFilters() {
+            const searchInput = document.getElementById('searchInput');
+            if (searchInput) {
+                searchInput.value = '';
+            }
+            currentDifficulty = 'all';
+            showFavoritesOnly = false;
+            document.querySelectorAll('.filter-btn').forEach(b => {
+                b.classList.remove('active');
+                b.setAttribute('aria-pressed', 'false');
+            });
+            const allBtn = document.querySelector('.filter-btn[data-filter="all"]');
+            if (allBtn) {
+                allBtn.classList.add('active');
+                allBtn.setAttribute('aria-pressed', 'true');
+            }
+            filterWorkflows();
+            if (searchInput) {
+                searchInput.focus();
+            }
         }
 
         // Module Tabs
         function openModule(moduleId) {
-            document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+                btn.setAttribute('aria-selected', 'false');
+                btn.setAttribute('tabindex', '-1');
+            });
             document.querySelectorAll('.module-content').forEach(content => content.classList.remove('active'));
 
-            document.querySelector(`.tab-button[onclick="openModule('${moduleId}')"]`).classList.add('active');
-            document.getElementById(moduleId).classList.add('active');
+            const activeTab = document.querySelector(`.tab-button[onclick="openModule('${moduleId}')"]`);
+            if (activeTab) {
+                activeTab.classList.add('active');
+                activeTab.setAttribute('aria-selected', 'true');
+                activeTab.setAttribute('tabindex', '0');
+            }
+            const panel = document.getElementById(moduleId);
+            if (panel) {
+                panel.classList.add('active');
+            }
         }
 
         // Workflow Modal
@@ -3018,11 +3286,11 @@
             document.getElementById('keyConcepts').textContent = currentWorkflow.concepts;
             loadJsonPreview(currentWorkflow.file);
 
-            document.getElementById('workflowModal').classList.add('active');
+            openModalDialog('workflowModal');
         }
 
         function closeModal() {
-            document.getElementById('workflowModal').classList.remove('active');
+            closeModalDialog('workflowModal');
             currentWorkflow = null;
         }
 
@@ -3096,7 +3364,89 @@
                 closeVideoModal();
                 closeShareModal();
             }
+            trapModalFocus(e);
         });
+
+        // Modal focus management
+        let lastFocusedElement = null;
+
+        function openModalDialog(modalId) {
+            const modal = document.getElementById(modalId);
+            if (!modal) return;
+            lastFocusedElement = document.activeElement;
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            const focusTarget = modal.querySelector('.modal-close, button, [href], input, select, textarea');
+            if (focusTarget) {
+                setTimeout(() => focusTarget.focus(), 0);
+            }
+        }
+
+        function closeModalDialog(modalId) {
+            const modal = document.getElementById(modalId);
+            if (!modal) return;
+            modal.classList.remove('active');
+            if (!document.querySelector('.modal.active')) {
+                document.body.style.overflow = '';
+            }
+            if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
+                lastFocusedElement.focus();
+                lastFocusedElement = null;
+            }
+        }
+
+        function trapModalFocus(e) {
+            const activeModal = document.querySelector('.modal.active');
+            if (!activeModal || e.key !== 'Tab') return;
+            const focusables = activeModal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+            if (!focusables.length) return;
+            const first = focusables[0];
+            const last = focusables[focusables.length - 1];
+            if (e.shiftKey && document.activeElement === first) {
+                e.preventDefault();
+                last.focus();
+            } else if (!e.shiftKey && document.activeElement === last) {
+                e.preventDefault();
+                first.focus();
+            }
+        }
+
+        // Reset button for the empty state
+        const emptyStateReset = document.getElementById('emptyStateReset');
+        if (emptyStateReset) {
+            emptyStateReset.addEventListener('click', resetFilters);
+        }
+
+        // Arrow key navigation across the module tab list
+        const tabList = document.querySelector('.module-tabs');
+        if (tabList) {
+            tabList.addEventListener('keydown', function(e) {
+                const tabs = Array.from(tabList.querySelectorAll('.tab-button'));
+                const currentIndex = tabs.indexOf(document.activeElement);
+                if (currentIndex === -1) return;
+
+                let nextIndex = null;
+                if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+                    nextIndex = (currentIndex + 1) % tabs.length;
+                } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                    nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+                } else if (e.key === 'Home') {
+                    nextIndex = 0;
+                } else if (e.key === 'End') {
+                    nextIndex = tabs.length - 1;
+                }
+
+                if (nextIndex !== null) {
+                    e.preventDefault();
+                    const nextTab = tabs[nextIndex];
+                    nextTab.focus();
+                    const moduleId = (nextTab.getAttribute('onclick') || '').match(/openModule\('([^']+)'\)/);
+                    if (moduleId) {
+                        openModule(moduleId[1]);
+                    }
+                }
+            });
+        }
 
         // Initialize
         init();
