@@ -211,12 +211,20 @@ jobs:
       - name: Setup Pages
         uses: actions/configure-pages@v4
 
-      - name: Copy dashboard and workflows to dist
+      - name: Build static site
+        run: npm run build
+
+      - name: Verify build output
         run: |
-          mkdir -p dist
-          cp dashboard.html dist/index.html
-          cp -r workflows dist/
-          ls -la dist/
+          test -f dist/index.html || { echo "dist/index.html is missing"; exit 1; }
+          test -f dist/auth.html || { echo "dist/auth.html is missing"; exit 1; }
+          test -d dist/css || { echo "dist/css is missing"; exit 1; }
+          test -d dist/js || { echo "dist/js is missing"; exit 1; }
+          test -d dist/workflows || { echo "dist/workflows is missing"; exit 1; }
+          echo "Build output contains all required assets."
+
+      - name: List build output
+        run: ls -la dist/
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
@@ -244,7 +252,7 @@ jobs:
           path: _site
 
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v4
         with:
           path: ./_site
 
