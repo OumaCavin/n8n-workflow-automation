@@ -27,8 +27,13 @@ describe('Authentication System Tests', () => {
             const content = fs.readFileSync(authPagePath, 'utf8');
 
             expect(content).toContain('supabase-js');
-            expect(content).toContain('SUPABASE_URL');
-            expect(content).toContain('SUPABASE_ANON_KEY');
+
+            const authScript = fs.readFileSync(
+                path.join(__dirname, '..', 'js', 'auth.js'),
+                'utf8'
+            );
+            expect(authScript).toContain('SUPABASE_URL');
+            expect(authScript).toContain('SUPABASE_ANON_KEY');
         });
 
         test('Auth page has login form', () => {
@@ -172,10 +177,12 @@ describe('Authentication System Tests', () => {
         });
 
         test('Auth JS has password toggle functionality', () => {
+            const page = fs.readFileSync(authPagePath, 'utf8');
             const content = fs.readFileSync(path.join(__dirname, '..', 'js', 'auth.js'), 'utf8');
 
+            expect(page).toContain('class="password-toggle"');
+            expect(page).toContain('type="password"');
             expect(content).toContain('password-toggle');
-            expect(content).toContain('type="password"');
         });
 
         test('Auth JS has tab switching functionality', () => {
@@ -348,20 +355,20 @@ describe('Authentication System Tests', () => {
         test('Schema has RLS policies for user_profiles', () => {
             const content = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'schema.sql'), 'utf8');
 
-            expect(content).toContain('CREATE POLICY.*user_profiles');
+            expect(content).toMatch(/CREATE POLICY[\s\S]*user_profiles/);
         });
 
         test('Schema has RLS policies for user_progress', () => {
             const content = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'schema.sql'), 'utf8');
 
-            expect(content).toContain('CREATE POLICY.*user_progress');
+            expect(content).toMatch(/CREATE POLICY[\s\S]*user_progress/);
         });
 
         test('Schema has auto profile creation trigger', () => {
             const content = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'schema.sql'), 'utf8');
 
             expect(content).toContain('handle_new_user');
-            expect(content).toContain('CREATE TRIGGER.*on_auth_user_created');
+            expect(content).toMatch(/CREATE TRIGGER[\s\S]*on_auth_user_created/);
         });
     });
 
