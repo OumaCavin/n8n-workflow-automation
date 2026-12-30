@@ -1,0 +1,51 @@
+flowchart TB
+  subgraph HOSTING["Static Hosting"]
+    direction LR
+    CF["Cloudflare Pages"]
+    GHP["GitHub Pages"]
+    VER["Vercel config"]
+  end
+
+  subgraph BROWSER["Browser Runtime"]
+    direction TB
+    DASH["dashboard.html - SPA style single page"]
+    AUTH["auth.html - login signup and reset"]
+    AUTHJS["js/auth.js - auth page logic"]
+    DASHJS["js/auth-dashboard.js - dashboard auth integration"]
+    CSS["css/auth-styles.css - auth page styles"]
+    WF["workflows - 50 importable n8n JSON files"]
+    LS[("localStorage - guest progress store")]
+  end
+
+  subgraph SUPA["Supabase"]
+    direction TB
+    AUTH_SVC["Supabase Auth service - email and password"]
+    RLS["RLS policy layer - auth.uid equals owner id"]
+    PG[("Supabase Postgres<br/>user_profiles<br/>user_progress<br/>certificates<br/>leaderboard")]
+  end
+
+  subgraph N8N["n8n"]
+    N8INST["n8n instance - instructor owned"]
+  end
+
+  CF -->|"Serves"| DASH
+  CF -->|"Serves"| AUTH
+  CF -->|"Serves"| WF
+  GHP -->|"Serves"| DASH
+  GHP -->|"Serves"| AUTH
+  GHP -->|"Serves"| WF
+  VER -.->|"Alternative host"| DASH
+  DASH -->|"Loads"| DASHJS
+  AUTH -->|"Loads"| AUTHJS
+  AUTH -->|"Loads"| CSS
+  AUTHJS -->|"Reads and writes"| LS
+  DASHJS -->|"Reads and writes"| LS
+  AUTHJS -->|"Sign up sign in and reset"| AUTH_SVC
+  DASHJS -->|"Session check and profile load"| AUTH_SVC
+  AUTH_SVC -->|"Session token and user id"| AUTHJS
+  AUTH_SVC -->|"Session token and user id"| DASHJS
+  AUTHJS -->|"Profile queries"| RLS
+  DASHJS -->|"Progress select and upsert"| RLS
+  RLS -->|"Filters rows by auth.uid"| PG
+  DASH -->|"Fetches JSON on download"| WF
+  WF -->|"Imported by the learner"| N8INST

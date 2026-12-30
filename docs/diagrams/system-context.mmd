@@ -1,0 +1,52 @@
+flowchart LR
+  LEARNER(["Learner"])
+
+  subgraph HOSTING["Trust Boundary A - Public Static Hosting"]
+    direction TB
+    CF["Cloudflare Pages - primary host"]
+    GHP["GitHub Pages - secondary host"]
+    VER["Vercel config - alternative host"]
+  end
+
+  subgraph CLIENT["Trust Boundary B - User Browser"]
+    direction TB
+    RUNTIME["Browser runtime - no application server"]
+    DASH["dashboard.html - learning dashboard"]
+    AUTH["auth.html - login signup and password reset"]
+    JS["js/auth.js and js/auth-dashboard.js"]
+    CSS["css/auth-styles.css"]
+    WFCAT["workflows directory - 50 JSON files"]
+    STORE[("localStorage - 7 progress keys")]
+  end
+
+  subgraph CLOUD["Trust Boundary C - Supabase Hosted Backend"]
+    direction TB
+    SUPAUTH["Supabase Auth - email and password"]
+    RLS["RLS policy layer - auth.uid scoping"]
+    SDB[("Supabase Postgres - 4 tables")]
+  end
+
+  subgraph INSTANCE["Trust Boundary D - Instructor Owned n8n"]
+    direction TB
+    N8["n8n instance - runs the imported workflows"]
+  end
+
+  LEARNER -->|"Opens the dashboard URL"| CF
+  LEARNER -->|"Opens the dashboard URL"| GHP
+  LEARNER -.->|"Optional alternative host"| VER
+  CF -->|"Serves static files"| RUNTIME
+  GHP -->|"Serves static files"| RUNTIME
+  VER -.->|"Serves static files"| RUNTIME
+  RUNTIME --> DASH
+  RUNTIME --> AUTH
+  DASH -->|"Loads"| JS
+  AUTH -->|"Loads"| JS
+  AUTH -->|"Loads"| CSS
+  RUNTIME -->|"Downloads workflow JSON"| WFCAT
+  JS -->|"Sign up and sign in with email and password"| SUPAUTH
+  SUPAUTH -->|"Issues session token and user id"| JS
+  JS -->|"Queries scoped by auth.uid"| RLS
+  RLS -->|"Allows only rows owned by the user"| SDB
+  JS -->|"Reads and writes progress"| STORE
+  WFCAT -->|"JSON file downloaded by the learner"| LEARNER
+  LEARNER -->|"Imports the JSON into own instance"| N8

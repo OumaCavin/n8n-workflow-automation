@@ -1,0 +1,54 @@
+flowchart LR
+  subgraph LOCAL["Browser localStorage"]
+    direction TB
+    L1["n8n_completed"]
+    L2["n8n_favorites"]
+    L3["n8n_theme"]
+    L4["n8n_time_spent"]
+    L5["n8n_streak"]
+    L6["n8n_quiz_scores"]
+    L7["n8n_guest_mode"]
+    GUEST["Guest mode - no session so no cloud write is attempted"]
+  end
+
+  subgraph CLOUD["Supabase Postgres - user_progress row"]
+    direction TB
+    C1["completed_workflows - jsonb"]
+    C2["favorites - text array"]
+    C3["theme - text"]
+    C4["time_spent - integer"]
+    C5["streak - jsonb"]
+    C6["quiz_scores - jsonb"]
+  end
+
+  subgraph SUPPORT["Supporting cloud tables"]
+    direction TB
+    P1["user_profiles - display name and avatar"]
+    P2["certificates - issued certificate records"]
+    P3["leaderboard - points and completion counts"]
+  end
+
+  UI["Dashboard user menu and analytics panel"]
+  RLS["Row Level Security - every read and write is restricted to the auth.uid of the signed in user"]
+
+  C1 -->|"Sign in merge - newest completedAt wins"| L1
+  L1 -->|"Session write back - debounced upsert"| C1
+  C2 -->|"Sign in merge - cloud value wins"| L2
+  L2 -->|"Session write back - debounced upsert"| C2
+  C3 -->|"Sign in merge - cloud value wins"| L3
+  L3 -->|"Session write back - debounced upsert"| C3
+  C4 -->|"Sign in merge - cloud value wins"| L4
+  L4 -->|"Session write back - debounced upsert"| C4
+  C5 -->|"Sign in merge - cloud value wins"| L5
+  L5 -->|"Session write back - debounced upsert"| C5
+  C6 -->|"Sign in merge - cloud value wins"| L6
+  L6 -->|"Session write back - debounced upsert"| C6
+  L7 -.->|"Local only - never synced to the cloud"| GUEST
+  GUEST -.->|"Blocks every cloud write"| L1
+  P1 -->|"Sign in pull - profile drives the user menu"| UI
+  P2 -.->|"Schema table - the PDF is generated locally with jsPDF"| UI
+  P3 -.->|"Schema table - readable by any signed in user"| UI
+  RLS -->|"Applies to every row"| C1
+  RLS --> P1
+  RLS --> P2
+  RLS --> P3

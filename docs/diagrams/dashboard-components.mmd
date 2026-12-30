@@ -1,0 +1,57 @@
+flowchart TB
+  subgraph PAGE["dashboard.html internals"]
+    direction TB
+    HDR["Header bar"]
+    RING["Progress ring"]
+    THEME["Theme toggle"]
+    AUTHB["Sign in and sign up buttons"]
+    USERMENU["User menu - injected"]
+    SYNC["Sync status indicator - injected"]
+    HACT["Header action buttons"]
+    STATS["Stats grid"]
+    FILTER["Filter bar"]
+    SEARCH["Search input"]
+    DIFF["Difficulty filter buttons"]
+    FAV["Favorites filter"]
+    TABS["Module tabs - 10 modules"]
+    CONTENT["Module content grids"]
+    CARDS["Workflow cards"]
+    subgraph MODALS["Overlay modals"]
+      direction LR
+      WM["Workflow detail modal"]
+      QM["Quiz modal"]
+      CM["Certificate modal - jsPDF export"]
+      VM["Video modal"]
+      SM["Share modal"]
+      AM["Analytics panel"]
+    end
+    TOAST["Toast notifications"]
+    AUTHJS["js/auth-dashboard.js"]
+  end
+
+  HDR --> RING
+  HDR --> THEME
+  HDR --> AUTHB
+  HDR --> USERMENU
+  HDR --> SYNC
+  HDR --> HACT
+  HDR --> STATS
+  STATS --> FILTER
+  FILTER --> SEARCH
+  FILTER --> DIFF
+  FILTER --> FAV
+  FILTER --> TABS
+  TABS --> CONTENT
+  CONTENT --> CARDS
+  CARDS -->|"Opens"| WM
+  WM -->|"Shows the lesson video"| VM
+  WM -->|"Opens the share dialog"| SM
+  HACT -->|"Take a quiz"| QM
+  HACT -->|"Generate certificate"| CM
+  HACT -->|"View analytics"| AM
+  AUTHJS -->|"Injects the user menu"| USERMENU
+  AUTHJS -->|"Updates the sync status text"| SYNC
+  AUTHJS -->|"Hides the sign in buttons"| AUTHB
+  CARDS -->|"Mark complete or favorite"| TOAST
+  QM -->|"Submit the answer"| TOAST
+  CM -->|"Save the certificate"| TOAST

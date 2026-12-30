@@ -1,0 +1,34 @@
+sequenceDiagram
+  autonumber
+  actor LE as Learner
+  participant PAGE as Browser auth.html
+  participant AJ as js/auth.js
+  participant SA as Supabase Auth
+  participant SP as Supabase Postgres
+  participant LS as localStorage
+
+  LE->>PAGE: Open auth.html and choose the Sign up tab
+  PAGE->>AJ: Submit the signup form with email and password
+  AJ->>SA: signUp with email and password
+  SA-->>AJ: Session token and user id issued
+  SA->>SP: Trigger creates the user_profiles row on signup
+  SP-->>SA: Profile row stored
+  AJ-->>PAGE: Show success and redirect to dashboard.html
+  PAGE->>AJ: Dashboard loads and calls initAuth
+  AJ->>SA: getSession to check for an existing session
+  SA-->>AJ: Session token or null
+  AJ->>SP: Select user_profiles where id equals the user id
+  SP-->>AJ: Profile row returned under the RLS policies
+  AJ->>LS: Read the local progress keys
+  LS-->>AJ: Completion favorites theme time streak and quiz data
+  AJ->>SP: Select user_progress for this user
+  SP-->>AJ: Cloud progress row returned
+  AJ->>LS: Merge the cloud state into localStorage
+  Note over AJ,LS: On sign in the newest completedAt timestamp wins for completions and the cloud value wins for the remaining keys
+  AJ->>SP: Upsert user_progress on every local change
+  SP-->>AJ: Row accepted under the RLS policies
+  LE->>PAGE: Choose Sign out from the user menu
+  PAGE->>AJ: handleLogout
+  AJ->>SA: signOut
+  SA-->>AJ: Session revoked
+  AJ->>LS: Keep the local keys for the next guest session

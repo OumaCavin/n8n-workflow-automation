@@ -1,0 +1,31 @@
+flowchart TB
+  TRIG["GitHub Actions trigger - push to main or pull_request"]
+
+  subgraph CHECKS["Validation Jobs"]
+    direction LR
+    TEST["Unit test job - npm test"]
+    WFJOB["Workflow JSON validation job - parses 50 files and checks the required fields"]
+    DASHJOB["Dashboard validation job - checks the required functions and module ids"]
+  end
+
+  BUILD["Build the static site into dist<br/>Copy dashboard.html to index.html"]
+  E2E["Playwright end to end job - drives the dashboard"]
+  SHOTS["Upload the screenshots artifact"]
+  CFDEP["Deploy to Cloudflare Pages<br/>cloudflare/wrangler-action@v4<br/>Production on push to main and preview on pull_request"]
+  GHDEP["Deploy to GitHub Pages<br/>actions/deploy-pages@v4"]
+  SUM["Build summary job - writes the GitHub step summary"]
+
+  TRIG --> TEST
+  TRIG --> WFJOB
+  TRIG --> DASHJOB
+  TEST --> BUILD
+  WFJOB --> BUILD
+  DASHJOB --> BUILD
+  BUILD --> E2E
+  E2E --> SHOTS
+  BUILD --> CFDEP
+  BUILD --> GHDEP
+  TEST --> SUM
+  WFJOB --> SUM
+  DASHJOB --> SUM
+  SUM -.->|"Reported in the job summary"| CFDEP
