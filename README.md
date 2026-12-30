@@ -1,469 +1,365 @@
 # n8n Workflow Automation Guide
 
-![n8n Workflow Automation](https://docs.n8n.io/~gitbook/image?url=https%3A%2F%2F2446198290-files.gitbook.io%2F%7E%2Ffiles%2Fv0%2Fb%2Fgitbook-x-prod.appspot.com%2Fo%2Fspaces%252FCxSeOtVxqqhfxMSac0AV%252Fuploads%252Fgit-blob-289bd849cb70d5b09e7d12b4bcd9787d4cd4905e%252Ftutorial-first.png%3Falt%3Dmedia&width=768&dpr=3&quality=100&sign=78bdf0a3&sv=2)
-
-[![n8n](https://img.shields.io/badge/n8n-Workflow%20Automation-EA4BAA?style=for-the-badge&logo=n8n&logoColor=white)](https://n8n.io/)
+[![n8n](https://img.shields.io/badge/n8n-Workflow%20Automation-EA4B71?style=for-the-badge&logo=n8n&logoColor=white)](https://n8n.io/)
 [![Node.js](https://img.shields.io/badge/Node.js-18.x-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES6+-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
 [![Supabase](https://img.shields.io/badge/Supabase-Authentication-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com/)
-[![OpenAI](https://img.shields.io/badge/OpenAI-API-412991?style=for-the-badge&logo=openai&logoColor=white)](https://openai.com/)
-[![API](https://img.shields.io/badge/REST-API-6BA539?style=for-the-badge&logo=api&logoColor=white)](https://restfulapi.net/)
+[![Cloudflare](https://img.shields.io/badge/Cloudflare-Pages-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://pages.cloudflare.com/)
+[![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-159957?style=for-the-badge&logo=github&logoColor=white)](https://pages.github.com/)
+[![Vercel](https://img.shields.io/badge/Vercel-Deployment-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://vercel.com/)
+[![Playwright](https://img.shields.io/badge/Playwright-E2E%20Tests-2EAD33?style=for-the-badge&logo=playwright&logoColor=white)](https://playwright.dev/)
+[![jsPDF](https://img.shields.io/badge/jsPDF-Certificates-F40F37?style=for-the-badge&logo=javascript&logoColor=white)](https://github.com/parallax/jsPDF)
 [![MIT License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
+
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Dashboard-4ECDC4?style=for-the-badge)](https://nmvupmoauinc.space.mcode.io)
+[![Cloudflare Pages](https://img.shields.io/badge/Deployment-Cloudflare%20Pages-F38020?style=for-the-badge)](https://n8n-workflow-automation.pages.dev)
+[![GitHub Pages](https://img.shields.io/badge/Deployment-GitHub%20Pages-159957?style=for-the-badge)](https://oumacavin.github.io/n8n-workflow-automation)
 
 ---
 
-A comprehensive guide to n8n workflow automation with 30+ hands-on examples and exercises for building automated workflows using triggers, logic, APIs, and AI.
+A hands-on guide to n8n workflow automation with 25 interactive exercises and 50 importable workflow files, covering triggers, APIs, data processing, AI agents, DevOps, marketing, and HR automation.
 
-## Interactive Dashboard
+## Live Demo
 
-[![Deploy with MiniMax](https://img.shields.io/badge/Deploy%20with-MiniMax-FF6B6B?style=for-the-badge&logo=rocket)](https://nmvupmoauinc.space.mcode.io)
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-Dashboard-4ECDC4?style=for-the-badge)](https://nmvupmoauinc.space.mcode.io)
-[![Auth Demo](https://img.shields.io/badge/Auth%20Demo-Login%20Page-FFE66D?style=for-the-badge)](https://asqtqyp60und.space.mcode.io/index_auth.html)
+| Deployment | URL | Status |
+|------------|-----|--------|
+| **Live Dashboard** | [nmvupmoauinc.space.mcode.io](https://nmvupmoauinc.space.mcode.io) | Current production build |
+| **Cloudflare Pages** | [n8n-workflow-automation.pages.dev](https://n8n-workflow-automation.pages.dev) | Primary CI/CD target |
+| **GitHub Pages** | [oumacavin.github.io/n8n-workflow-automation](https://oumacavin.github.io/n8n-workflow-automation) | Secondary CI/CD target |
 
-**Live Dashboard:** [https://nmvupmoauinc.space.mcode.io](https://nmvupmoauinc.space.mcode.io)
+Every deployment serves the same bundle: the dashboard, the sign-in page, the stylesheet, both authentication scripts, and all 50 workflow JSON files.
 
-The dashboard provides:
-- Browse all workflows by module (Getting Started, Triggers, Data Processing, Logic, AI/LLM, Advanced)
-- Filter by difficulty level (Beginner, Intermediate, Advanced)
-- Track your progress with localStorage persistence (or cloud sync with authentication)
-- Dark/Light theme toggle
-- Step-by-step instructions for each workflow
-- User authentication with Supabase (optional)
-- Cloud-based progress synchronization for logged-in users
-- Interactive quizzes and certificates
+## Screenshots
 
-## Overview
+| Dashboard overview | Workflow detail |
+|-------------------|-----------------|
+| ![Dashboard overview](docs/screenshots/dashboard-overview.png) | ![Workflow detail modal](docs/screenshots/dashboard-workflow-modal.png) |
 
-This repository contains practical exercises and workflow examples designed to help you master n8n workflow automation. Each example demonstrates key concepts and patterns that you can apply to your own automation projects.
+| Progress analytics (dark mode) | Search empty state |
+|--------------------------------|--------------------|
+| ![Analytics panel](docs/screenshots/dashboard-analytics-dark.png) | ![Empty state](docs/screenshots/dashboard-empty-state.png) |
+
+| Sign-in page | Sign-up page |
+|--------------|--------------|
+| ![Sign in](docs/screenshots/auth-signin.png) | ![Sign up](docs/screenshots/auth-signup.png) |
+
+| Mobile view |
+|-------------|
+| ![Mobile dashboard](docs/screenshots/mobile-dashboard.png) |
+
+## Feature Overview
+
+- Browse 25 exercises across 10 modules: Getting Started, Triggers, Data Processing, Logic & Conditions, AI/LLM, Advanced, DevOps, Marketing, HR, and Real-World
+- Filter by difficulty (beginner, intermediate, advanced), by keyword, or by favourites
+- Track progress in the browser, and optionally sync it across devices with a free Supabase account
+- Dark and light themes, keyboard navigation, and screen-reader friendly markup
+- Module quizzes, completion certificates generated as PDF, and shareable progress summaries
+- Export and import progress as a JSON file
+
+## Architecture
+
+The platform is a static site. There is no application server: the browser loads HTML, CSS, JavaScript, and workflow JSON from a CDN, and Supabase provides optional authentication and a row-level-secured progress database.
+
+### System context
+
+```mermaid
+flowchart LR
+    LEARNER(["Learner"])
+    LEARNER -->|"Browses exercises"| PAGES["Cloudflare Pages / GitHub Pages"]
+    LEARNER -->|"Imports workflow JSON"| N8N["n8n instance"]
+
+    subgraph EDGE["Static Hosting"]
+        PAGES
+    end
+
+    subgraph BROWSER["Browser"]
+        DASH["dashboard.html"]
+        AUTH["auth.html"]
+        STATE["localStorage progress"]
+    end
+
+    PAGES --> DASH
+    PAGES --> AUTH
+    DASH --> STATE
+    AUTH --> STATE
+
+    DASH -->|"Supabase Auth API"| SUPAUTH["Supabase Auth"]
+    DASH -->|"REST with JWT"| SUPDB["Supabase Postgres"]
+    SUPAUTH -.->|"session token"| DASH
+    SUPDB -->|"RLS scoped rows"| DASH
+    SUPAUTH --> SUPDB
+```
+
+### Container view
+
+```mermaid
+flowchart TB
+    subgraph HOSTING["Static Hosting"]
+        CDN["Cloudflare Pages / GitHub Pages"]
+    end
+
+    subgraph BROWSER["Browser Runtime"]
+        DASH["dashboard.html<br/>single page dashboard"]
+        AUTH["auth.html<br/>login, signup, reset"]
+        AUTHJS["js/auth.js<br/>auth page logic"]
+        DASHJS["js/auth-dashboard.js<br/>session and sync"]
+        CSS["css/auth-styles.css"]
+        WF["workflows/*.json<br/>50 n8n workflows"]
+        LS["localStorage<br/>n8n_completed, n8n_favorites, n8n_theme"]
+    end
+
+    subgraph SUPABASE["Supabase"]
+        SA["Auth service"]
+        SP["Postgres<br/>user_profiles, user_progress,<br/>certificates, leaderboard"]
+        RLS["Row Level Security policies"]
+    end
+
+    N8N["n8n instance"]
+
+    CDN --> DASH
+    CDN --> AUTH
+    CDN --> CSS
+    CDN --> DASHJS
+    CDN --> WF
+    DASH --> DASHJS
+    DASH --> LS
+    AUTH --> AUTHJS
+    AUTHJS --> SA
+    DASHJS --> SA
+    DASHJS --> SP
+    RLS --> SP
+    SA --> SP
+    WF --> N8N
+```
+
+### Authentication and progress sync
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor LE as Learner
+    participant BR as Browser
+    participant AJ as js/auth.js
+    participant SA as Supabase Auth
+    participant SP as Supabase Postgres
+    participant LS as localStorage
+
+    LE->>BR: Open auth.html
+    BR->>AJ: DOMContentLoaded
+    AJ->>SA: getSession()
+    SA-->>AJ: no session
+    AJ->>LE: Show sign-in form
+    LE->>AJ: Submit email and password
+    AJ->>SA: signUp or signInWithPassword
+    SA-->>AJ: session token
+    AJ->>SP: Trigger creates user_profiles row
+    AJ->>BR: Redirect to dashboard.html
+    BR->>LS: Read local progress
+    LS-->>BR: completed, favorites, theme
+    BR->>SP: Merge local progress into user_progress
+    SP-->>BR: Rows scoped by auth.uid()
+    BR-->>LE: Dashboard with synced progress
+```
+
+### CI/CD pipeline
+
+```mermaid
+flowchart TB
+    TRIG["Push to main or pull request"]
+    TEST["test job<br/>unit, auth, workflow validation"]
+    BUILD["build job<br/>npm run build into dist/"]
+    E2E["e2e job<br/>Playwright browser tests"]
+    SHOTS["screenshot job<br/>capture UI images"]
+    CF["Cloudflare Pages<br/>wrangler-action v4"]
+    GP["GitHub Pages<br/>deploy-pages v4"]
+    SUM["Build summary<br/>step summary"]
+
+    TRIG --> TEST
+    TEST --> BUILD
+    BUILD --> E2E
+    BUILD --> SHOTS
+    E2E --> CF
+    E2E --> GP
+    SHOTS --> SUM
+    CF --> SUM
+    GP --> SUM
+```
+
+The Mermaid sources live in [`docs/diagrams/`](docs/diagrams/) as pure `.mmd` files, which GitHub renders directly. The full walkthrough is in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ## Quick Start
 
-### Option 1: Use Online (Recommended)
+### Run the hosted dashboard
 
-Simply visit the live dashboard at **https://nmvupmoauinc.space.mcode.io** to start learning immediately. No installation required!
+Open [nmvupmoauinc.space.mcode.io](https://nmvupmoauinc.space.mcode.io). No installation and no account are required; progress is stored in your browser.
 
-### Option 2: Local Installation
+### Run it locally
 
-1. Clone the repository:
 ```bash
 git clone https://github.com/OumaCavin/n8n-workflow-automation.git
 cd n8n-workflow-automation
-```
 
-2. Create and activate virtual environment:
-```bash
 python3 -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-```
-
-3. Install dependencies:
-```bash
+source venv/bin/activate          # Windows: venv\Scripts\activate
 pip install -r requirements.txt
+
+npm install                       # optional, needed for the test suite
 ```
 
-4. Open the dashboard:
+Then serve the directory and open the dashboard:
+
 ```bash
-# Option A: Open directly in browser
-open dashboard.html
-
-# Option B: Use a local server (Python)
-python3 -m http.server 8000
-# Then visit http://localhost:8000
-
-# Option C: Use a local server (Node.js)
-npx serve .
-# Then visit http://localhost:3000
+python3 -m http.server 8000       # then visit http://localhost:8000/dashboard.html
+npx serve .                       # or: npx serve -l 3000
 ```
 
-### Option 3: Deploy to Cloud
+The dashboard is a static site, so any file server works. Serving over `file://` will break the workflow JSON downloads, because the browser blocks `fetch()` on local files.
 
-**Deploy to Vercel:**
+### Build for deployment
+
+```bash
+npm run build      # writes the complete site into dist/
+npm test           # unit, authentication, and workflow validation suites
+npm run e2e        # browser tests against a local server
+```
+
+## Deployment
+
+### Cloudflare Pages (primary)
+
+The repository ships `.github/workflows/deploy-cloudflare.yml`, which builds the site and uploads it with `cloudflare/wrangler-action@v4`. Pull requests get a preview deployment; pushes to `main` deploy to production.
+
+Add two repository secrets under **Settings → Secrets and variables → Actions**:
+
+| Secret | Description |
+|--------|-------------|
+| `CLOUDFLARE_API_TOKEN` | API token with the Cloudflare Pages edit permission |
+| `CLOUDFLARE_ACCOUNT_ID` | Your Cloudflare account ID |
+
+### GitHub Pages (secondary)
+
+`.github/workflows/ci.yml` also builds and publishes to GitHub Pages. In **Settings → Pages**, set **Source** to **GitHub Actions**. The workflow publishes `dist/` as a Pages artifact, including `index.html`, `auth.html`, `css/`, `js/`, `workflows/`, and a `404.html` fallback.
+
+### One-click alternatives
+
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/OumaCavin/n8n-workflow-automation)
+[![Deploy with Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/OumaCavin/n8n-workflow-automation)
 
-**Deploy to Netlify:**
-[![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/OumaCavin/n8n-workflow-automation)
-
-**Deploy to GitHub Pages:**
-Simply push to your repository and enable GitHub Pages in repository Settings.
+See [DEPLOY.md](DEPLOY.md) for the full deployment guide.
 
 ## Authentication Setup
 
-The dashboard supports optional user authentication via Supabase. To enable cloud features:
+Sign-in is optional. Without an account the dashboard keeps working and stores progress in the browser. Sign in to sync progress across devices and keep certificates.
 
 ### Prerequisites
 
-- A [Supabase](https://supabase.com) account (free tier works)
-- GitHub Pages or other static hosting
+- A [Supabase](https://supabase.com) account (the free tier is enough)
+- The `supabase/schema.sql` schema applied to your project
 
-### Setup Steps
+### Steps
 
-1. **Create a Supabase Project:**
-   - Go to [supabase.com](https://supabase.com) and sign up
-   - Create a new project
-   - Note your project URL and anon key from Settings > API
+1. **Create a project** at [supabase.com](https://supabase.com) and note the project URL and publishable key from **Settings → API**.
+2. **Apply the schema.** Open the SQL Editor, paste the contents of [`supabase/schema.sql`](supabase/schema.sql), and run it. It creates the `user_profiles`, `user_progress`, `certificates`, and `leaderboard` tables, enables row level security on each, and adds the trigger that creates a profile row on signup.
+3. **Configure the client.** Set the two constants at the top of [`js/auth.js`](js/auth.js) and [`js/auth-dashboard.js`](js/auth-dashboard.js):
+   ```javascript
+   const SUPABASE_URL = 'YOUR_SUPABASE_URL';
+   const SUPABASE_ANON_KEY = 'YOUR_PUBLISHABLE_KEY';
+   ```
+   The publishable key is designed to be shipped to the browser; access is controlled by the row level security policies in the schema.
+4. **Allow the deployment origins.** In **Authentication → URL Configuration**, set **Site URL** to your production URL and add each deployment origin to **Redirect URLs**, for example `https://n8n-workflow-automation.pages.dev/*` and `http://localhost:8000/*`.
+5. **Enable the email provider** under **Authentication → Providers**, then redeploy.
 
-2. **Run the Database Schema:**
-   - In Supabase Dashboard, go to SQL Editor
-   - Copy and run the schema from `supabase/schema.sql`
+## Project Structure
 
-3. **Update Configuration:**
-   - Edit `js/auth.js` and replace:
-     ```javascript
-     const SUPABASE_URL = 'YOUR_SUPABASE_URL';
-     const SUPABASE_ANON_KEY = 'YOUR_ANON_KEY';
-     ```
+```mermaid
+flowchart LR
+    ROOT["n8n-workflow-automation"]
 
-4. **Enable Authentication:**
-   - In Supabase Dashboard, go to Authentication > Providers
-   - Enable Email/Password provider
-   - Configure email templates for password reset
-
-5. **Deploy:**
-   - Deploy the updated files to your hosting
-   - Users can now sign up and sync progress across devices
-
-### Importing Workflows
-
-1. Open n8n in your browser
-2. Navigate to the Overview page
-3. Click "Create Workflow" in the top-right corner
-4. In the editor, open the menu and select "Import from File"
-5. Choose the desired workflow JSON file from the `workflows/` directory
+    ROOT --> WEB["dashboard.html<br/>main dashboard"]
+    ROOT --> AUTH["auth.html<br/>authentication page"]
+    ROOT --> JS["js/<br/>auth.js, auth-dashboard.js"]
+    ROOT --> CSS["css/<br/>auth-styles.css"]
+    ROOT --> WF["workflows/<br/>50 n8n workflow files"]
+    ROOT --> DB["supabase/<br/>schema.sql with RLS"]
+    ROOT --> TESTS["tests/<br/>unit, auth, e2e suites"]
+    ROOT --> SCRIPTS["scripts/<br/>build.js, capture-screenshots.js"]
+    ROOT --> DOCS["docs/<br/>ARCHITECTURE.md, diagrams/, screenshots/"]
+    ROOT --> CI[".github/workflows/<br/>ci.yml, deploy-cloudflare.yml"]
+    ROOT --> DIST["dist/<br/>generated build output"]
+```
 
 ## Workflow Examples
 
-### 1. Currency Exchange Workflow (Complete)
-
-**File:** `workflows/currency_exchange.json`
-
-This complete workflow demonstrates:
-- Form Trigger node for user input with dropdown selections
-- HTTP Request node for API calls to open.er-api.com
-- Edit Fields node for data transformation
-- Real-time exchange rate conversion
-
-**To use:**
-1. Import the workflow into n8n
-2. Execute to open the form
-3. Select base and target currencies from dropdowns
-4. Submit to see real-time exchange rates
-
-### 2. Currency Rates Workflow (Starter)
-
-**File:** `workflows/currency_rates_start.json`
-
-A starter workflow that fetches live currency exchange rates. **You need to add a Manual Trigger node.**
-
-**To use:**
-1. Import the workflow
-2. Add a Manual Trigger node
-3. Connect the trigger to the HTTP Request node
-4. Execute to see live exchange rates (USD to EUR, GBP, JPY)
-
-### 3. Event Signup Workflow (Starter)
-
-**File:** `workflows/event_signup_start.json`
-
-A starter workflow that combines form fields into a signup record. **You need to add a Form Trigger node.**
-
-**To use:**
-1. Import the workflow
-2. Add a Form Trigger with fields: First Name, Last Name, Email
-3. Connect the Form Trigger to the Edit Fields node
-4. Execute and fill the form to create signup records
-
-### 4. Contact Record Workflow (Solution)
-
-**File:** `workflows/contact_record_solution.json`
-
-A complete workflow that creates structured contact records:
-- Manual Trigger at position [0,0]
-- Edit Fields at position [240,0]
-- Fields: company_name ("Acme Corp"), contact_name ("Jordan Lee"), email
-
-**To use:**
-1. Import the workflow
-2. Execute to see the contact record output
-
-### 5. Filtered Contact Workflow
-
-**File:** `workflows/contact_filtered.json`
-
-Demonstrates field filtering by keeping only:
-- Contact name
-- Email
-
-This is useful for systems that don't need all contact information.
-
-### 6. Event Signup with Timestamp
-
-**File:** `workflows/event_signup_timestamp.json`
-
-Advanced event signup that captures:
-- Event name
-- Attendee name
-- Email
-- Submission timestamp using {{ $now }} expression
-
-## Logic & Conditions
-
-### 7. Merging Datasets
-
-**File:** `workflows/merging_start.json`
-
-Learn to combine data from multiple sources using the Merge node:
-- Multiple HTTP Request nodes fetching different datasets
-- Merge node to combine outputs
-- Pass-through mode for unified data output
-- Data integration from disparate sources
-
-### 8. Nested Data Flattening
-
-**File:** `workflows/nested_data_start.json`
-
-Master the technique of flattening nested JSON structures:
-- Complex nested JSON data structures
-- Code node for JavaScript transformations
-- Extract values from deep nesting levels
-- Create flat, usable data formats
-
-## AI/LLM Integration
-
-### 9. Customer Feedback Classifier
-
-**File:** `workflows/feedback_classify_route.json`
-
-Use AI to automatically classify customer feedback:
-- Form Trigger for feedback submission
-- AI Agent with sentiment analysis
-- Switch node for intelligent routing
-- Route to appropriate teams based on sentiment
-
-### 10. Feedback Summary Generator
-
-**File:** `workflows/feedback_summary.json`
-
-Generate AI-powered summaries of customer feedback:
-- AI text summarization
-- Extract key insights and themes
-- Process multiple feedback items
-- Create actionable summary reports
-
-### 11. Onboarding Tier Classifier
-
-**File:** `workflows/onboarding_classifier.json`
-
-Classify new customers into service tiers using AI:
-- Manual Trigger with company data
-- AI analysis of company characteristics
-- Automatic tier classification (Standard, Premium, Enterprise)
-- Data-driven onboarding decisions
-
-### 12. Project Health Advisor
-
-**File:** `workflows/project_health_form_start.json`
-
-Smart form-based workflow with AI recommendations:
-- Form Trigger for project metrics input
-- Code node for data processing
-- AI Agent for health analysis
-- Generate actionable improvement recommendations
-
-### 13. Sprint Standup Snapshot
-
-**File:** `workflows/sprint_snapshot_manual_start.json`
-
-Generate AI-powered sprint standup summaries:
-- Structured sprint data input
-- AI summarization of team progress
-- Highlight blockers and upcoming work
-- Efficient daily meeting preparation
-
-### 14. Weather Forecast Summary
-
-**File:** `workflows/weather_summary_start.json`
-
-Build weather workflows with AI analysis:
-- Form Trigger for location input
-- HTTP Request for weather API data
-- AI Agent for personalized summaries
-- Location validation and recommendations
-
-## Intermediate Workflows
-
-### 15. Webhook Validation
-
-**File:** `workflows/1.1.2_starter_webhook-validation.json`
-
-Build a workflow that validates incoming webhook data before processing:
-- Webhook Trigger for receiving HTTP requests
-- IF node for validation checks
-- Handle invalid requests gracefully
-- Process only validated payloads
-
-### 16. Nested Payload Transform
-
-**File:** `workflows/1.1.3_starter_nested-payload-transform.json`
-
-Transform deeply nested JSON into flat structures:
-- Webhook Trigger receiving nested JSON
-- Use dot notation expressions (e.g., `$json.data.user.name`)
-- Build flat data structures from complex inputs
-- Handle arrays within nested objects
-
-### 17. Consumer Workflow Pattern
-
-**File:** `workflows/1.2.1_starter_consumer-workflow.json`
-
-Build a workflow that receives data from other workflows:
-- Webhook Trigger listening for incoming data
-- Process data from producer workflows
-- Chain workflows for complex processing
-- Inter-workflow HTTP communication
-
-### 18. Producer Workflow Pattern
-
-**File:** `workflows/1.2.2_starter_producer-workflow.json`
-
-Build a workflow that sends data to external systems:
-- Manual Trigger for on-demand execution
-- Code node for data preparation
-- HTTP Request to POST data to external endpoints
-- Event-driven architecture patterns
-
-### 19. Scheduled Workflow with Logic
-
-**File:** `workflows/1.3.2_starter_scheduled-workflow.json`
-
-Create time-triggered workflows with business hours logic:
-- Schedule Trigger for recurring execution
-- IF node for time-based conditions
-- Different processing paths for business/after-hours
-- Intelligent automation based on time requirements
-
-### 20. Fetch Weather Data
-
-**File:** `workflows/2.1.1_solution_fetch-weather.json`
-
-Fetch and format weather data from APIs:
-- Manual Trigger for on-demand fetching
-- HTTP Request to weather API
-- Extract key information from responses
-- Format data for downstream processing
-
-### 21. JavaScript Code Flatten
-
-**File:** `workflows/2.2.1_starter_js-code-flatten.json`
-
-Use JavaScript to flatten complex nested structures:
-- Code node with custom JavaScript
-- Flatten nested arrays and objects
-- Transform complex structures into simple formats
-- Handle edge cases in data transformation
-
-### 22. Python Code Validate
-
-**File:** `workflows/2.2.2_starter_python-code-validate.json`
-
-Validate and transform data using Python:
-- Code node with Python code
-- Validate data against business rules
-- Transform data using Python libraries
-- Handle errors in Python execution
-
-## Advanced Workflows
-
-### 23. Error Handling Workflow
-
-**File:** `workflows/error_handling_start.json`
-
-Learn robust error handling patterns:
-- Manual Trigger to test error scenarios
-- HTTP Request that may fail
-- Error Trigger to catch and handle failures
-- Retry logic for resilient workflows
-
-### 24. Webhook Integration
-
-**File:** `workflows/webhook_integration_start.json`
-
-Build webhook-based integrations:
-- Webhook Trigger with unique endpoint URL
-- Process incoming HTTP requests
-- Switch node for routing based on type
-- Respond to webhooks in real-time
-
-### 25. API Authentication
-
-**File:** `workflows/api_authentication_start.json`
-
-Implement secure API authentication:
-- OAuth 2.0 token flow
-- Credential management in n8n
-- Token refresh handling
-- Secure external API integration
-
-### 26. Loops and Batch Processing
-
-**File:** `workflows/loops_batch_start.json`
-
-Process multiple items efficiently:
-- Generate sample data with Code node
-- Process items in loops
-- Batch operations for scalability
-- Aggregate results from iterations
-
-### 27. Schedule Automation
-
-**File:** `workflows/schedule_automation_start.json`
-
-Create recurring automation workflows:
-- Schedule Trigger with configurable intervals
-- Fetch data on a schedule
-- Aggregate data over time periods
-- Automated reporting workflows
-
-### 28. File Operations
-
-**File:** `workflows/file_operations_start.json`
-
-Read, transform, and write files:
-- Read Binary File for file input
-- Code node for data transformation
-- Write Binary File for output
-- Data pipeline workflows
-
-## Key Concepts
-
-### Triggers
-
-Triggers start your workflow. Common types include:
-- **Manual Trigger**: Start workflow manually
-- **Form Trigger**: Collect user input via form
-- **Schedule Trigger**: Run at specific intervals
-- **Webhook Trigger**: Start from external HTTP requests
-
-### Nodes
-
-Nodes process data in your workflow:
-
-- **HTTP Request**: Call external APIs
-- **Edit Fields**: Transform and filter data
-- **Code**: Custom JavaScript/Python logic
-- **IF/Switch**: Conditional branching
-- **Merge**: Combine data from multiple branches
-- **AI Agent**: Integrate LLM capabilities for intelligent processing
-
-### Data Flow
-
-1. Trigger receives input (form data, webhook, schedule)
-2. Data passes through each node sequentially
-3. Each node can transform, filter, or enhance data
-4. Final node outputs the result
+The 50 files in `workflows/` cover the full learning path. Import any of them into n8n with **Create Workflow → Import from File**.
+
+### Getting started
+
+| Workflow | File | What it teaches |
+|----------|------|-----------------|
+| Currency Exchange Converter | `currency_exchange.json` | Form Trigger, HTTP Request, and field transformation against a live exchange-rate API |
+| Currency Rates | `currency_rates.json` | Fetching and formatting a third-party JSON API |
+| Event Signup | `event_signup.json` | Building a structured signup record from form input |
+| Contact Record | `contact_record_solution.json` | Creating a normalised record with Edit Fields |
+| Filtered Contact | `contact_filtered.json` | Selecting only the fields another system needs |
+
+### Triggers and logic
+
+| Workflow | File | What it teaches |
+|----------|------|-----------------|
+| Webhook Validation | `1.1.2_starter_webhook-validation.json` | Validating incoming webhook payloads before processing |
+| Nested Payload Transform | `1.1.3_starter_nested-payload-transform.json` | Flattening nested JSON with dot-notation expressions |
+| Consumer Workflow | `1.2.1_starter_consumer-workflow.json` | Chaining workflows over HTTP |
+| Producer Workflow | `1.2.2_starter_producer-workflow.json` | Publishing data to external systems |
+| Scheduled Workflow | `1.3.2_starter_scheduled-workflow.json` | Time-based branching with IF nodes |
+| Multi-Source Merge | `3.3.1_starter_multi-source-merge.json` | Combining several branches with Merge |
+| Wait and Delay | `3.2.1_starter_wait-delay.json` | Introducing deliberate delays |
+
+### Data processing and reliability
+
+| Workflow | File | What it teaches |
+|----------|------|-----------------|
+| Retry Queue | `4.1.1_solution_retry-queue.json` | Retrying failed operations |
+| JSON Transform | `4.2.1_starter_json-transform.json` | Reshaping JSON payloads |
+| JavaScript Code Flatten | `2.2.1_starter_js-code-flatten.json` | Custom JavaScript in a Code node |
+| Python Code Validate | `2.2.2_starter_python-code-validate.json` | Python in a Code node |
+| Error Handling | `error_handling_start.json` | Catching failures with Error Trigger |
+| Database Backup | `5.4.1_starter_database-backup.json` | Scheduled backups |
+
+### Integrations
+
+| Workflow | File | What it teaches |
+|----------|------|-----------------|
+| Email Notification | `5.1.1_starter_email-notification.json` | Sending email from a workflow |
+| CRM Contact Sync | `5.2.1_starter_crm-contact-sync.json` | Writing to a CRM |
+| Slack Notification | `5.3.1_starter_slack-notification.json` | Posting to Slack |
+| Webhook Integration | `webhook_integration_start.json` | Exposing a webhook endpoint |
+| API Authentication | `api_authentication_start.json` | OAuth token flows and credential management |
+
+### AI and LLM
+
+| Workflow | File | What it teaches |
+|----------|------|-----------------|
+| Customer Feedback Classifier | `feedback_classify_route.json` | Sentiment analysis with an AI agent and Switch routing |
+| Feedback Summary | `feedback_summary.json` | Summarising feedback with an LLM |
+| Onboarding Tier Classifier | `onboarding_classifier.json` | Classifying accounts into service tiers |
+| Project Health Advisor | `project_health_form_start.json` | AI-generated recommendations |
+| Weather Summary | `weather_summary_start.json` | AI agents with validated external input |
+
+### DevOps, marketing, and HR
+
+| Workflow | File | What it teaches |
+|----------|------|-----------------|
+| Deploy Notification | `6.1.1_starter_deploy-notify.json` | Notifying teams after a deployment |
+| Monitor and Alert | `6.2.1_starter_monitor-alert.json` | Threshold-based alerting |
+| CI/CD Trigger | `6.3.1_starter_ci-cd-trigger.json` | Triggering pipelines from n8n |
+| Social Auto | `7.1.1_starter_social-auto.json` | Automating social posts |
+| Email Campaign | `7.2.1_starter_email-campaign.json` | Running a campaign workflow |
+| Lead Scoring | `7.3.1_starter_lead-score.json` | Scoring and routing inbound leads |
+| Onboarding Workflow | `8.1.1_starter_onboarding-wf.json` | Automating new-hire onboarding |
+| Leave Request | `8.2.1_starter_leave-request.json` | Approving time off |
+| Survey Collection | `8.3.1_starter_survey-collect.json` | Collecting and routing survey responses |
 
 ## n8n Expressions
-
-n8n uses expressions for dynamic values:
 
 ```javascript
 {{ $json.fieldName }}        // Access field
@@ -472,107 +368,46 @@ n8n uses expressions for dynamic values:
 {{ $binary.file.data }}      // Binary data
 ```
 
-## Best Practices
+## Testing
 
-1. **Start Simple**: Begin with basic workflows and add complexity gradually
-2. **Use Descriptive Names**: Name nodes clearly for easy debugging
-3. **Test Incrementally**: Execute after each node to catch errors early
-4. **Handle Errors**: Add error handling for production workflows
-5. **Document Your Work**: Add notes to complex nodes
-
-## Public APIs Used
-
-The examples use these free public APIs:
-- Exchange rates API: `https://open.er-api.com/v6/latest/`
-- Weather API: `https://api.open-meteo.com/`
-- OpenAI API: `https://api.openai.com/` (requires API key)
-- Any HTTP endpoint returning JSON
-
-## AI/LLM Setup
-
-For workflows using AI agents, you need to configure OpenAI credentials:
-
-1. Get an API key from [OpenAI](https://platform.openai.com/api-keys)
-2. In n8n, go to Settings > Credentials
-3. Create a new "OpenAI API" credential
-4. Paste your API key
-5. Update the AI Agent nodes in your workflows to use this credential
-
-## Project Structure
-
-```
-n8n-workflow-automation/
-├── workflows/           # n8n workflow JSON files
-├── js/                  # JavaScript files
-│   ├── auth.js          # Authentication logic
-│   └── auth-dashboard.js # Dashboard auth integration
-├── css/                 # Styles
-│   └── auth-styles.css  # Authentication styles
-├── supabase/            # Database configuration
-│   └── schema.sql       # Database schema with RLS
-├── tests/               # Test files
-├── dist/                # Production build
-├── .github/             # GitHub configuration
-├── auth.html            # Authentication page
-├── dashboard.html       # Main dashboard
-├── README.md            # This file
-├── requirements.txt      # Python dependencies
-└── setup.py            # Python setup
-```
-
-## Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-## License
-
-MIT License - See LICENSE file for details.
-
-## Deployment
-
-### GitHub Pages Deployment
-
-This project includes automated deployment to GitHub Pages via GitHub Actions.
-
-**Setup Instructions:**
-1. Go to your GitHub repository Settings
-2. Navigate to Pages (under "Code and automation")
-3. Under "Build and deployment", select "GitHub Actions" as the source
-4. The workflow will automatically deploy on every push to `main` branch
-
-**Live Dashboard URL:** `https://OumaCavin.github.io/n8n-workflow-automation`
-
-### Vercel Deployment (Alternative)
-
-For Vercel deployment:
 ```bash
-npm install -g vercel
-vercel
+npm test           # unit tests, authentication tests, workflow JSON validation
+npm run e2e        # Playwright browser tests
+npm run screenshots # regenerate the README screenshots
 ```
+
+The end-to-end suite drives a real browser against a local server and covers the accessibility tree, keyboard navigation, search and filtering, modal focus management, progress persistence, the theme toggle, the sign-in page, and the mobile layout.
 
 ## Browser Compatibility
 
-This dashboard supports modern browsers:
-
 | Browser | Minimum Version | Recommended |
-|---------|----------------|-------------|
+|---------|-----------------|-------------|
 | Chrome | 88+ | Latest |
 | Firefox | 85+ | Latest |
 | Safari | 14+ | Latest |
 | Edge | 88+ | Latest |
 
-**Notes:**
-- Requires JavaScript enabled
-- localStorage is required for progress tracking
-- CSS custom properties (variables) are used for theming
-- ES6+ JavaScript features are used
+The dashboard uses ES6+ JavaScript, CSS custom properties for theming, and `localStorage` for progress tracking. It respects the `prefers-reduced-motion` setting.
+
+## Contributing
+
+Contributions are welcome. Please open an issue or a pull request on [GitHub](https://github.com/OumaCavin/n8n-workflow-automation).
 
 ## Author
 
-Cavin Otieno - Software Developer and Automation Expert
+**Cavin Otieno** — Software Developer and Automation Expert
+
+- GitHub: [@OumaCavin](https://github.com/OumaCavin)
+- Email: cavin.otieno012@gmail.com
 
 ## Resources
 
 - [n8n Official Documentation](https://docs.n8n.io/)
 - [n8n Community Forum](https://community.n8n.io/)
 - [n8n GitHub Repository](https://github.com/n8n-io/n8n)
+- [Supabase Documentation](https://supabase.com/docs)
+- [Cloudflare Pages Documentation](https://developers.cloudflare.com/pages/)
+
+## License
+
+[MIT](LICENSE) — Copyright (c) 2026 Cavin Otieno
