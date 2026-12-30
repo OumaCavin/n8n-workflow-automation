@@ -6,7 +6,7 @@ const SUPABASE_URL = 'https://whqjfakahvtjkgbhakrg.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_30IcbeYbjUVcMjL10Aj0lA_tMzcuf4l';
 
 // Initialize Supabase client
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 // User state
 let currentUser = null;
@@ -14,24 +14,26 @@ let userProfile = null;
 
 // Initialize authentication
 async function initAuth() {
-    const { data: { session } } = await supabase.auth.getSession();
+    // The course content is public, so an unauthenticated visitor keeps full
+    // access. Signing in only adds cross-device progress sync.
+    try {
+        const { data: { session } } = await supabaseClient.auth.getSession();
 
-    if (session) {
-        currentUser = session.user;
-        await loadUserProfile();
-        updateAuthUI();
-        setupProgressSync();
-    } else {
-        // Check for guest mode
-        const guestMode = localStorage.getItem('n8n_guest_mode') === 'true';
-        if (!guestMode) {
-            // Redirect to auth page
-            window.location.href = 'auth.html';
+        if (session) {
+            currentUser = session.user;
+            await loadUserProfile();
+            updateAuthUI();
+            setupProgressSync();
+        } else {
+            updateAuthUI();
         }
+    } catch (error) {
+        console.error('Session check failed', error);
+        updateAuthUI();
     }
 
     // Listen for auth state changes
-    supabase.auth.onAuthStateChange(async (event, session) => {
+    supabaseClient.auth.onAuthStateChange(async (event, session) => {
         if (event === 'SIGNED_IN' && session) {
             currentUser = session.user;
             await loadUserProfile();
@@ -41,8 +43,8 @@ async function initAuth() {
             currentUser = null;
             userProfile = null;
             updateAuthUI();
-            // Redirect to auth page
-            window.location.href = 'auth.html';
+            // Stay on the dashboard in guest mode instead of bouncing away.
+            localStorage.setItem('n8n_guest_mode', 'true');
         }
     });
 }
@@ -52,7 +54,7 @@ async function loadUserProfile() {
     if (!currentUser) return;
 
     try {
-        const { data, error } = await supabase
+        const { data, error } = await supabaseClient
             .from('user_profiles')
             .select('*')
             .eq('id', currentUser.id)
@@ -74,7 +76,7 @@ async function createUserProfile() {
     if (!currentUser) return;
 
     try {
-        const { data, error } = await supabase
+        const { data, error } = await supabaseClient
             .from('user_profiles')
             .insert({
                 id: currentUser.id,
@@ -175,6 +177,28 @@ function updateAuthUI() {
             authButtons.style.display = 'flex';
         }
     }
+
+    updateSyncPrompt();
+}
+
+// Show a non-blocking hint that progress can be synced across devices.
+function updateSyncPrompt() {
+    const prompt = document.getElementById('syncPrompt');
+    if (!prompt) return;
+
+    if (currentUser) {
+        prompt.hidden = true;
+        return;
+    }
+
+    prompt.hidden = false;
+    const dismissBtn = document.getElementById('syncPromptDismiss');
+    if (dismissBtn && !dismissBtn.dataset.bound) {
+        dismissBtn.dataset.bound = 'true';
+        dismissBtn.addEventListener('click', () => {
+            prompt.hidden = true;
+        });
+    }
 }
 
 // Get initials from name
@@ -190,7 +214,7 @@ function getInitials(name) {
 // Handle logout
 async function handleLogout() {
     try {
-        const { error } = await supabase.auth.signOut();
+        const { error } = await supabaseClient.auth.signOut();
         if (error) {
             console.error('Logout error:', error);
         }
@@ -237,7 +261,7 @@ async function syncProgressToCloud() {
         const streak = JSON.parse(localStorage.getItem('n8n_streak') || '{}');
         const quizScores = JSON.parse(localStorage.getItem('n8n_quiz_scores') || '{}');
 
-        const { error } = await supabase
+        const { error } = await supabaseClient
             .from('user_progress')
             .upsert({
                 user_id: currentUser.id,
@@ -265,7 +289,7 @@ async function loadProgressFromCloud() {
     if (!currentUser) return;
 
     try {
-        const { data, error } = await supabase
+        const { data, error } = await supabaseClient
             .from('user_progress')
             .select('*')
             .eq('user_id', currentUser.id)
@@ -477,7 +501,7 @@ async function handleProfileUpdate(e) {
 
     try {
         // Update profile
-        const { error: profileError } = await supabase
+        const { error: profileError } = await supabaseClient
             .from('user_profiles')
             .update({ display_name: displayName })
             .eq('id', currentUser.id);
@@ -488,7 +512,7 @@ async function handleProfileUpdate(e) {
 
         // Update password if provided
         if (newPassword && newPassword.length >= 8) {
-            const { error: passwordError } = await supabase.auth.updateUser({
+            const { error: passwordError } = await supabaseClient.auth.updateUser({
                 password: newPassword
             });
 

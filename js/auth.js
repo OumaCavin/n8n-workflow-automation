@@ -6,7 +6,7 @@ const SUPABASE_URL = 'https://whqjfakahvtjkgbhakrg.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_30IcbeYbjUVcMjL10Aj0lA_tMzcuf4l';
 
 // Initialize Supabase client
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 // DOM Elements
 const loadingOverlay = document.getElementById('loadingOverlay');
@@ -16,48 +16,63 @@ const authForms = document.querySelectorAll('.auth-form');
 const passwordToggles = document.querySelectorAll('.password-toggle');
 
 // Initialize on page load
-document.addEventListener('DOMContentLoaded', async () => {
-    // Check if user is already logged in
-    const { data: { session } } = await supabase.auth.getSession();
-
-    if (session) {
-        // User is logged in, redirect to dashboard
-        window.location.href = 'dashboard.html';
-        return;
+function hideLoadingOverlay() {
+    if (loadingOverlay) {
+        loadingOverlay.style.display = 'none';
+        loadingOverlay.setAttribute('aria-hidden', 'true');
     }
+}
 
-    // Setup event listeners
+document.addEventListener('DOMContentLoaded', async () => {
+    // Setup event listeners first so the page is usable even if the auth
+    // backend is unreachable.
     setupTabs();
     setupPasswordToggles();
     setupForms();
+    setupGuestLink();
 
     // Check for reset token in URL
     const hash = window.location.hash;
     if (hash.includes('type=recovery')) {
         showForm('reset');
     }
+
+    try {
+        // Check if user is already logged in
+        const { data: { session } } = await supabaseClient.auth.getSession();
+
+        if (session) {
+            // User is logged in, redirect to dashboard
+            window.location.href = 'dashboard.html';
+            return;
+        }
+    } catch (error) {
+        console.error('Session check failed', error);
+        showAlert('Unable to reach the authentication service. You can continue as a guest.', 'error');
+    } finally {
+        hideLoadingOverlay();
+    }
 });
+
+// Remember that the visitor chose to browse without an account.
+function setupGuestLink() {
+    const guestLink = document.getElementById('guestLink');
+    if (!guestLink) return;
+    guestLink.addEventListener('click', () => {
+        try {
+            localStorage.setItem('n8n_guest_mode', 'true');
+        } catch (error) {
+            console.error('Unable to store guest preference', error);
+        }
+    });
+}
 
 // Tab switching
 function setupTabs() {
     authTabs.forEach(tab => {
         tab.addEventListener('click', () => {
-            const tabName = tab.dataset.tab;
-
-            // Update tab active state
-            authTabs.forEach(t => t.classList.remove('active'));
-            tab.classList.add('active');
-
-            // Update form visibility
-            authForms.forEach(form => {
-                form.classList.remove('active');
-                if (form.id === `${tabName}Form`) {
-                    form.classList.add('active');
-                }
-            });
-
-            // Hide any alerts
-            hideAlert();
+            // showForm keeps the visible form and the tab ARIA state in sync.
+            showForm(tab.dataset.tab);
         });
     });
 }
@@ -106,12 +121,24 @@ function setupForms() {
 
 // Show specific form
 function showForm(formName) {
-    authTabs.forEach(t => t.classList.remove('active'));
+    authTabs.forEach(t => {
+        t.classList.remove('active');
+        t.setAttribute('aria-selected', 'false');
+    });
     authForms.forEach(form => form.classList.remove('active'));
 
     const form = document.getElementById(`${formName}Form`);
     if (form) {
         form.classList.add('active');
+    }
+
+    // Keep the tab strip in sync when a non-tab form (forgot / reset) opens.
+    const matchingTab = document.querySelector('.auth-tab[data-tab="' + formName + '"]');
+    if (matchingTab) {
+        matchingTab.classList.add('active');
+        matchingTab.setAttribute('aria-selected', 'true');
+    } else {
+        authTabs.forEach(t => t.setAttribute('aria-selected', 'false'));
     }
 
     hideAlert();
@@ -187,7 +214,7 @@ async function handleLogin(e) {
     setLoading('loginBtn', true);
 
     try {
-        const { data, error } = await supabase.auth.signInWithPassword({
+        const { data, error } = await supabaseClient.auth.signInWithPassword({
             email,
             password
         });
@@ -242,7 +269,7 @@ async function handleSignup(e) {
     setLoading('signupBtn', true);
 
     try {
-        const { data, error } = await supabase.auth.signUp({
+        const { data, error } = await supabaseClient.auth.signUp({
             email,
             password,
             options: {
@@ -292,7 +319,7 @@ async function handleForgotPassword(e) {
     setLoading('forgotBtn', true);
 
     try {
-        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
             redirectTo: `${window.location.origin}/auth.html`
         });
 
@@ -332,7 +359,7 @@ async function handleResetPassword(e) {
     setLoading('resetBtn', true);
 
     try {
-        const { error } = await supabase.auth.updateUser({
+        const { error } = await supabaseClient.auth.updateUser({
             password
         });
 
@@ -354,7 +381,7 @@ async function handleResetPassword(e) {
 }
 
 // Listen for auth state changes
-supabase.auth.onAuthStateChange((event, session) => {
+supabaseClient.auth.onAuthStateChange((event, session) => {
     if (event === 'SIGNED_IN' && session) {
         window.location.href = 'dashboard.html';
     } else if (event === 'SIGNED_OUT') {
