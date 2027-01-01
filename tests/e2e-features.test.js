@@ -15,6 +15,9 @@ import { chromium } from 'playwright';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const port = Number(process.env.E2E_FEATURES_PORT || 8793);
+// Point the suite at a deployed site with E2E_BASE_URL to verify the
+// published bundle instead of the local server.
+const base = process.env.E2E_BASE_URL || `http://127.0.0.1:${port}`;
 
 const mimeTypes = {
     '.html': 'text/html; charset=utf-8',
@@ -81,9 +84,8 @@ async function filteredCardCount(page) {
         .filter((card) => card.style.display !== 'none').length);
 }
 
-const server = await startServer();
+const server = process.env.E2E_BASE_URL ? null : await startServer();
 const browser = await chromium.launch({ args: ['--no-sandbox'] });
-const base = `http://127.0.0.1:${port}`;
 const consoleErrors = [];
 const pageErrors = [];
 
@@ -582,7 +584,7 @@ await check('theme', 'No purple hues remain in the page styles', async () => {
 });
 
 await browser.close();
-server.close();
+if (server) server.close();
 
 // ---------------- Report ----------------
 const passed = results.filter((r) => r.status === 'pass').length;

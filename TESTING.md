@@ -44,6 +44,24 @@ Five defects surfaced during this pass. Three were application faults and two we
 
 **Two statistics disagreed with the interface.** The stat cards reported 40 total workflows and 6 core modules while the dashboard renders 25 exercises across 10 modules. Both figures are now derived from the real data.
 
+## Live deployment verification
+
+Both browser suites accept an `E2E_BASE_URL` environment variable, so they run against the published site as well as the local build. The deployment pipeline uses this to verify the bundle it just published, which means a deployment that renders incorrectly fails the workflow instead of passing silently.
+
+Both published deployments were verified this way:
+
+| Deployment | Core suite | Feature suite |
+|------------|-----------|---------------|
+| [n8n-workflow-automation.cavin-otieno012.workers.dev](https://n8n-workflow-automation.cavin-otieno012.workers.dev) | 50 of 50 passed | 59 of 59 passed |
+| [oumacavin.github.io/n8n-workflow-automation](https://oumacavin.github.io/n8n-workflow-automation) | 50 of 50 passed | 59 of 59 passed |
+
+```bash
+E2E_BASE_URL=https://n8n-workflow-automation.cavin-otieno012.workers.dev npm run e2e
+E2E_BASE_URL=https://n8n-workflow-automation.cavin-otieno012.workers.dev npm run test:features
+```
+
+One difference between the two hosts is worth recording. Cloudflare Workers serves the canonical extensionless path, so `/dashboard.html` answers with a redirect to `/dashboard`, while GitHub Pages serves the file name directly. Both resolve to the same document, and the suite accepts either form.
+
 ## Features that cannot be verified automatically
 
 Three behaviours depend on a live Supabase project and a real user account, so they are verified by design and by manual walkthrough rather than by an automated assertion.

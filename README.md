@@ -26,11 +26,15 @@ A hands-on guide to n8n workflow automation with 25 interactive exercises and 50
 | **Cloudflare Workers** | [n8n-workflow-automation.cavin-otieno012.workers.dev](https://n8n-workflow-automation.cavin-otieno012.workers.dev) | `.github/workflows/deploy-workers.yml` |
 | **GitHub Pages** | [oumacavin.github.io/n8n-workflow-automation](https://oumacavin.github.io/n8n-workflow-automation) | `.github/workflows/ci.yml` |
 
-Both deployments publish the same bundle: the dashboard, the sign-in page, the stylesheet, both authentication scripts, and all 50 workflow JSON files.
+Both deployments publish the same bundle: the dashboard, the sign-in page, the stylesheet, both authentication scripts, and all 50 workflow JSON files. The end-to-end suites run against each published site as well as against the local build, so a deployment that renders incorrectly fails the pipeline.
 
 Every deployment serves the same bundle: the dashboard, the sign-in page, the stylesheet, both authentication scripts, and all 50 workflow JSON files.
 
 ## Screenshots
+
+The live deployment at [n8n-workflow-automation.cavin-otieno012.workers.dev](https://n8n-workflow-automation.cavin-otieno012.workers.dev):
+
+![Live deployment](docs/screenshots/live-deployment.png)
 
 | Dashboard overview | Workflow detail |
 |-------------------|-----------------|

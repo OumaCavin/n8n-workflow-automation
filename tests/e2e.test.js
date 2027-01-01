@@ -15,6 +15,9 @@ import { chromium } from 'playwright';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const port = Number(process.env.E2E_PORT || 8791);
+// Point the suite at a deployed site with E2E_BASE_URL to verify the
+// published bundle instead of the local server.
+const base = process.env.E2E_BASE_URL || `http://127.0.0.1:${port}`;
 
 const mimeTypes = {
     '.html': 'text/html; charset=utf-8',
@@ -63,7 +66,7 @@ function check(name, condition, detail = '') {
     }
 }
 
-const server = await startServer();
+const server = process.env.E2E_BASE_URL ? null : await startServer();
 const browser = await chromium.launch({ args: ['--no-sandbox'] });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 
@@ -77,13 +80,18 @@ page.on('pageerror', (error) => pageErrors.push(error.message));
 try {
     console.log('\nTest 1: Dashboard loads without runtime errors');
     console.log('----------------------------------------');
-    await page.goto(`http://127.0.0.1:${port}/dashboard.html`, { waitUntil: 'networkidle' });
+    await page.goto(`${base}/dashboard.html`, { waitUntil: 'networkidle' });
     await page.waitForTimeout(1200);
 
     check('Page title is set', (await page.title()).includes('n8n Workflow Automation'));
     check('No uncaught page errors', pageErrors.length === 0, pageErrors.join('; '));
     check('No console errors', consoleErrors.length === 0, consoleErrors.slice(0, 2).join('; '));
-    check('Dashboard stays on the dashboard URL', page.url().endsWith('/dashboard.html'));
+    // Cloudflare Workers serves the canonical extensionless path, other
+    // hosts keep the file name, so accept either form.
+    const dashboardUrl = new URL(page.url()).pathname;
+    check('Dashboard stays on the dashboard URL',
+        dashboardUrl.endsWith('/dashboard') || dashboardUrl.endsWith('/dashboard.html'),
+        dashboardUrl);
 
     console.log('\nTest 2: Authentication integration initialises');
     console.log('----------------------------------------');
@@ -245,7 +253,7 @@ try {
     const authPage = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     const authErrors = [];
     authPage.on('pageerror', (error) => authErrors.push(error.message));
-    await authPage.goto(`http://127.0.0.1:${port}/auth.html`, { waitUntil: 'networkidle' });
+    await authPage.goto(`${base}/auth.html`, { waitUntil: 'networkidle' });
     await authPage.waitForTimeout(2500);
 
     const authPageState = await authPage.evaluate(() => ({
@@ -299,7 +307,7 @@ try {
     }
 } finally {
     await browser.close();
-    server.close();
+    if (server) server.close();
 }
 
 process.exit(failed > 0 ? 1 : 0);
