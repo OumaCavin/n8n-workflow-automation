@@ -173,7 +173,10 @@ function clearErrors(formId) {
     const inputs = form.querySelectorAll('.form-input');
     const errors = form.querySelectorAll('.form-error');
 
-    inputs.forEach(input => input.classList.remove('error'));
+    inputs.forEach(input => {
+        input.classList.remove('error');
+        input.removeAttribute('aria-invalid');
+    });
     errors.forEach(error => {
         error.textContent = '';
         error.classList.remove('visible');
@@ -185,7 +188,13 @@ function showFieldError(fieldId, message) {
     const input = document.getElementById(fieldId);
     const error = document.getElementById(`${fieldId}Error`);
 
-    if (input) input.classList.add('error');
+    if (input) {
+        input.classList.add('error');
+        input.setAttribute('aria-invalid', 'true');
+        if (error && error.id) {
+            input.setAttribute('aria-describedby', error.id);
+        }
+    }
     if (error) {
         error.textContent = message;
         error.classList.add('visible');

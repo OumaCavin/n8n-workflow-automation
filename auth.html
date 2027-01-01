@@ -45,7 +45,7 @@
         }
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            background: linear-gradient(145deg, #0f172a 0%, #1e293b 50%, #334155 100%);
             min-height: 100vh;
             display: flex;
             align-items: center;
@@ -59,7 +59,8 @@
         .auth-card {
             background: var(--background-white);
             border-radius: 16px;
-            box-shadow: var(--shadow-lg);
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 20px 45px -12px rgba(15, 23, 42, 0.45);
             padding: 2.5rem;
             animation: slideUp 0.5s ease-out;
         }
@@ -404,7 +405,7 @@
                 <button class="auth-tab" data-tab="signup" id="tab-signup" role="tab" aria-selected="false" aria-controls="signupForm">Sign Up</button>
             </div>
 
-            <form id="loginForm" class="auth-form active" role="tabpanel" aria-labelledby="tab-login" tabindex="0">
+            <form id="loginForm" class="auth-form active" novalidate role="tabpanel" aria-labelledby="tab-login" tabindex="0">
                 <div class="form-group">
                     <label class="form-label" for="loginEmail">Email Address</label>
                     <input type="email" id="loginEmail" class="form-input" placeholder="you@example.com" required>
@@ -431,7 +432,7 @@
                 </button>
             </form>
 
-            <form id="signupForm" class="auth-form" role="tabpanel" aria-labelledby="tab-signup" tabindex="0">
+            <form id="signupForm" class="auth-form" novalidate role="tabpanel" aria-labelledby="tab-signup" tabindex="0">
                 <div class="form-group">
                     <label class="form-label" for="signupName">Full Name</label>
                     <input type="text" id="signupName" class="form-input" placeholder="John Doe" required>
@@ -476,7 +477,7 @@
                 </p>
             </form>
 
-            <form id="forgotForm" class="auth-form" role="region" aria-label="Reset password request">
+            <form id="forgotForm" class="auth-form" novalidate role="region" aria-label="Reset password request">
                 <div class="auth-header" style="margin-bottom: 1.5rem;">
                     <p class="auth-subtitle">Enter your email address and we'll send you a link to reset your password.</p>
                 </div>
@@ -493,7 +494,7 @@
                 </div>
             </form>
 
-            <form id="resetForm" class="auth-form" role="region" aria-label="Set a new password">
+            <form id="resetForm" class="auth-form" novalidate role="region" aria-label="Set a new password">
                 <div class="auth-header" style="margin-bottom: 1.5rem;">
                     <p class="auth-subtitle">Enter your new password below.</p>
                 </div>
