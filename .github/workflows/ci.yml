@@ -245,18 +245,9 @@ jobs:
       - name: Setup Pages
         uses: actions/configure-pages@v4
 
-      - name: Download Pages artifact
-        uses: actions/download-artifact@v4
-        with:
-          # upload-pages-artifact always publishes under this name.
-          name: github-pages
-          path: _site
-
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v4
-        with:
-          path: ./_site
-
+      # deploy-pages resolves the artifact named github-pages itself, so
+      # it must not be downloaded and re-uploaded here. Doing that produced a
+      # second artifact with the same name and the deployment was refused.
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
