@@ -248,7 +248,8 @@ jobs:
       - name: Download Pages artifact
         uses: actions/download-artifact@v4
         with:
-          name: pages-artifact
+          # upload-pages-artifact always publishes under this name.
+          name: github-pages
           path: _site
 
       - name: Upload artifact
