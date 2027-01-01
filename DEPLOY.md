@@ -6,9 +6,8 @@ The project is a static site, so any static host works. Two GitHub Actions pipel
 
 | Deployment | URL | Pipeline |
 |------------|-----|----------|
-| Cloudflare Pages | [n8n-workflow-automation.pages.dev](https://n8n-workflow-automation.pages.dev) | `.github/workflows/deploy-cloudflare.yml` |
+| Cloudflare Workers | [n8n-workflow-automation.cavin-otieno012.workers.dev](https://n8n-workflow-automation.cavin-otieno012.workers.dev) | `.github/workflows/deploy-workers.yml` |
 | GitHub Pages | [oumacavin.github.io/n8n-workflow-automation](https://oumacavin.github.io/n8n-workflow-automation) | `.github/workflows/ci.yml` |
-| Hosted demo | [qncqe13h2qh4p.space.mcode.io](https://qncqe13h2qh4p.space.mcode.io) | Current production build |
 
 ## Build output
 
@@ -30,9 +29,9 @@ dist/
 
 Publishing only `dashboard.html` and `workflows/` is not enough: the dashboard loads `css/auth-styles.css` and `js/auth-dashboard.js`, and the sign-in button links to `auth.html`.
 
-## Cloudflare Pages
+## Cloudflare Workers
 
-The primary target. The pipeline builds in CI and uploads with Wrangler, so the Pages build quota is not consumed and every push produces a deployment.
+The primary target. The pipeline builds in CI and publishes with Wrangler as a Workers Static Assets project. Cloudflare serves the uploaded asset manifest directly from the edge network, so no Worker script is invoked for each request.
 
 ### Repository secrets
 
@@ -40,24 +39,22 @@ Add these under **Settings → Secrets and variables → Actions**:
 
 | Secret | Where to find it |
 |--------|------------------|
-| `CLOUDFLARE_API_TOKEN` | Cloudflare dashboard → My Profile → API Tokens → Create Token, with the Account → Cloudflare Pages → Edit permission |
+| `CLOUDFLARE_API_TOKEN` | Cloudflare dashboard → My Profile → API Tokens → Create Token, with the Account → Workers Scripts → Edit permission |
 | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare dashboard → Workers & Pages → your account overview |
 
 ### How it behaves
 
-- A push to `main` builds the site and deploys it to production.
-- A pull request builds the site and deploys it as a preview branch named `pr-<number>`.
+- A push to `main` builds the site and deploys it to the account `workers.dev` subdomain.
+- The Worker name in `wrangler.toml` determines the hostname, giving `n8n-workflow-automation.cavin-otieno012.workers.dev`.
 - The build artifact is also uploaded as a workflow artifact, so the exact published bundle can be downloaded from any run.
 
-To use a different Pages project, change `--project-name` in `.github/workflows/deploy-cloudflare.yml`.
+Change the `name` field in `wrangler.toml` to publish under a different Worker hostname.
 
 ## GitHub Pages
 
 The secondary target. `.github/workflows/ci.yml` runs the test suite, validates every workflow JSON file, checks the dashboard structure, builds the bundle, and publishes it.
 
-One manual step is required the first time: in **Settings → Pages**, set **Source** to **GitHub Actions**. Until that is set, the publish job fails because the Pages site does not exist yet.
-
-Note that GitHub Pages is only available for private repositories on GitHub Pro, GitHub Team, or GitHub Enterprise Cloud. On a free plan the repository has to be public first.
+The Pages source is already set to **GitHub Actions**, so the workflow publishes without further configuration. GitHub Pages is only available for private repositories on GitHub Pro, GitHub Team, or GitHub Enterprise Cloud, so the repository must be public on a free plan.
 
 ## One-click platforms
 
@@ -86,9 +83,9 @@ npm run screenshots  # regenerate the README images
 
 **Workflow downloads fail.** The `workflows/` directory was not published, or the site is being opened over `file://` instead of HTTP, which blocks `fetch()`.
 
-**Cloudflare deployment fails with an authentication error.** The `CLOUDFLARE_API_TOKEN` secret is missing, expired, or lacks the Pages edit permission for the account named by `CLOUDFLARE_ACCOUNT_ID`.
+**Cloudflare deployment fails with an authentication error.** The `CLOUDFLARE_API_TOKEN` secret is missing, expired, or lacks the Workers Scripts Edit permission for the account named by `CLOUDFLARE_ACCOUNT_ID`.
 
-**GitHub Pages deployment fails on the first run.** Set **Settings → Pages → Source** to **GitHub Actions**.
+**GitHub Pages deployment fails on the first run.** Confirm **Settings → Pages → Source** is set to **GitHub Actions**.
 
 **Authentication redirects fail in production.** The deployment origin is not on the Supabase **Redirect URLs** allow list, and **Site URL** still points at localhost. See the authentication setup section in the README.
 

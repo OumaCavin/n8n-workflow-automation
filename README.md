@@ -4,15 +4,15 @@
 [![Node.js](https://img.shields.io/badge/Node.js-18.x-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES6+-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
 [![Supabase](https://img.shields.io/badge/Supabase-Authentication-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com/)
-[![Cloudflare](https://img.shields.io/badge/Cloudflare-Pages-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://pages.cloudflare.com/)
+[![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://developers.cloudflare.com/workers/)
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-159957?style=for-the-badge&logo=github&logoColor=white)](https://pages.github.com/)
 [![Vercel](https://img.shields.io/badge/Vercel-Deployment-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://vercel.com/)
 [![Playwright](https://img.shields.io/badge/Playwright-E2E%20Tests-2EAD33?style=for-the-badge&logo=playwright&logoColor=white)](https://playwright.dev/)
 [![jsPDF](https://img.shields.io/badge/jsPDF-Certificates-F40F37?style=for-the-badge&logo=javascript&logoColor=white)](https://github.com/parallax/jsPDF)
 [![MIT License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-Dashboard-4ECDC4?style=for-the-badge)](https://qncqe13h2qh4p.space.mcode.io)
-[![Cloudflare Pages](https://img.shields.io/badge/Deployment-Cloudflare%20Pages-F38020?style=for-the-badge)](https://n8n-workflow-automation.pages.dev)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Dashboard-4ECDC4?style=for-the-badge)](https://n8n-workflow-automation.cavin-otieno012.workers.dev)
+[![Cloudflare Workers](https://img.shields.io/badge/Deployment-Cloudflare%20Workers-F38020?style=for-the-badge)](https://n8n-workflow-automation.cavin-otieno012.workers.dev)
 [![GitHub Pages](https://img.shields.io/badge/Deployment-GitHub%20Pages-159957?style=for-the-badge)](https://oumacavin.github.io/n8n-workflow-automation)
 
 ---
@@ -21,19 +21,16 @@ A hands-on guide to n8n workflow automation with 25 interactive exercises and 50
 
 ## Live Demo
 
-| Deployment | URL | Status |
-|------------|-----|--------|
-| **Live Dashboard** | [qncqe13h2qh4p.space.mcode.io](https://qncqe13h2qh4p.space.mcode.io) | Current production build |
-| **Cloudflare Pages** | [n8n-workflow-automation.pages.dev](https://n8n-workflow-automation.pages.dev) | Primary CI/CD target |
-| **GitHub Pages** | [oumacavin.github.io/n8n-workflow-automation](https://oumacavin.github.io/n8n-workflow-automation) | Secondary CI/CD target |
+| Deployment | URL | Pipeline |
+|------------|-----|----------|
+| **Cloudflare Workers** | [n8n-workflow-automation.cavin-otieno012.workers.dev](https://n8n-workflow-automation.cavin-otieno012.workers.dev) | `.github/workflows/deploy-workers.yml` |
+| **GitHub Pages** | [oumacavin.github.io/n8n-workflow-automation](https://oumacavin.github.io/n8n-workflow-automation) | `.github/workflows/ci.yml` |
+
+Both deployments publish the same bundle: the dashboard, the sign-in page, the stylesheet, both authentication scripts, and all 50 workflow JSON files.
 
 Every deployment serves the same bundle: the dashboard, the sign-in page, the stylesheet, both authentication scripts, and all 50 workflow JSON files.
 
 ## Screenshots
-
-The live deployment at [qncqe13h2qh4p.space.mcode.io](https://qncqe13h2qh4p.space.mcode.io):
-
-![Live deployment](docs/screenshots/live-deployment.png)
 
 | Dashboard overview | Workflow detail |
 |-------------------|-----------------|
@@ -64,12 +61,14 @@ The live deployment at [qncqe13h2qh4p.space.mcode.io](https://qncqe13h2qh4p.spac
 
 The platform is a static site. There is no application server: the browser loads HTML, CSS, JavaScript, and workflow JSON from a CDN, and Supabase provides optional authentication and a row-level-secured progress database.
 
+Every diagram below is also committed as a pure Mermaid source file in [`docs/diagrams/`](docs/diagrams/), which GitHub renders directly, together with a rendered SVG and PNG copy in [`docs/diagrams/rendered/`](docs/diagrams/rendered/).
+
 ### System context
 
 ```mermaid
 flowchart LR
     LEARNER(["Learner"])
-    LEARNER -->|"Browses exercises"| PAGES["Cloudflare Pages / GitHub Pages"]
+    LEARNER -->|"Browses exercises"| PAGES["Cloudflare Workers / GitHub Pages"]
     LEARNER -->|"Imports workflow JSON"| N8N["n8n instance"]
 
     subgraph EDGE["Static Hosting"]
@@ -94,12 +93,14 @@ flowchart LR
     SUPAUTH --> SUPDB
 ```
 
+[Rendered copy of the system context diagram](docs/diagrams/rendered/system-context.png) &middot; [Mermaid source](docs/diagrams/system-context.mmd)
+
 ### Container view
 
 ```mermaid
 flowchart TB
     subgraph HOSTING["Static Hosting"]
-        CDN["Cloudflare Pages / GitHub Pages"]
+        CDN["Cloudflare Workers / GitHub Pages"]
     end
 
     subgraph BROWSER["Browser Runtime"]
@@ -136,6 +137,8 @@ flowchart TB
     WF --> N8N
 ```
 
+[Rendered copy of the container view diagram](docs/diagrams/rendered/container-diagram.png) &middot; [Mermaid source](docs/diagrams/container-diagram.mmd)
+
 ### Authentication and progress sync
 
 ```mermaid
@@ -165,6 +168,8 @@ sequenceDiagram
     BR-->>LE: Dashboard with synced progress
 ```
 
+[Rendered copy of the authentication and progress sync diagram](docs/diagrams/rendered/auth-sequence.png) &middot; [Mermaid source](docs/diagrams/auth-sequence.mmd)
+
 ### CI/CD pipeline
 
 ```mermaid
@@ -189,13 +194,15 @@ flowchart TB
     GP --> SUM
 ```
 
+[Rendered copy of the CI/CD pipeline diagram](docs/diagrams/rendered/ci-cd-pipeline.png) &middot; [Mermaid source](docs/diagrams/ci-cd-pipeline.mmd)
+
 The Mermaid sources live in [`docs/diagrams/`](docs/diagrams/) as pure `.mmd` files, which GitHub renders directly. The full walkthrough is in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ## Quick Start
 
 ### Run the hosted dashboard
 
-Open [qncqe13h2qh4p.space.mcode.io](https://qncqe13h2qh4p.space.mcode.io). No installation and no account are required; progress is stored in your browser.
+Open [n8n-workflow-automation.cavin-otieno012.workers.dev](https://n8n-workflow-automation.cavin-otieno012.workers.dev). No installation and no account are required; progress is stored in your browser.
 
 ### Run it locally
 
@@ -229,20 +236,20 @@ npm run e2e        # browser tests against a local server
 
 ## Deployment
 
-### Cloudflare Pages (primary)
+### Cloudflare Workers (primary)
 
-The repository ships `.github/workflows/deploy-cloudflare.yml`, which builds the site and uploads it with `cloudflare/wrangler-action@v4`. Pull requests get a preview deployment; pushes to `main` deploy to production.
+The repository ships `.github/workflows/deploy-workers.yml`, which builds the site and publishes it with `cloudflare/wrangler-action@v4` as a Workers Static Assets project. The Worker serves the bundle directly from the edge network, so no Worker script runs on each request. Pushes to `main` deploy to production on the account `workers.dev` subdomain.
 
 Add two repository secrets under **Settings → Secrets and variables → Actions**:
 
 | Secret | Description |
 |--------|-------------|
-| `CLOUDFLARE_API_TOKEN` | API token with the Cloudflare Pages edit permission |
+| `CLOUDFLARE_API_TOKEN` | API token with the Workers Scripts Edit permission |
 | `CLOUDFLARE_ACCOUNT_ID` | Your Cloudflare account ID |
 
 ### GitHub Pages (secondary)
 
-`.github/workflows/ci.yml` also builds and publishes to GitHub Pages. In **Settings → Pages**, set **Source** to **GitHub Actions**. The workflow publishes `dist/` as a Pages artifact, including `index.html`, `auth.html`, `css/`, `js/`, `workflows/`, and a `404.html` fallback.
+`.github/workflows/ci.yml` also builds and publishes to GitHub Pages. The Pages source is already set to **GitHub Actions**, so the workflow publishes `dist/` as a Pages artifact on every push to `main`, including `index.html`, `auth.html`, `css/`, `js/`, `workflows/`, and a `404.html` fallback.
 
 ### One-click alternatives
 
@@ -270,7 +277,7 @@ Sign-in is optional. Without an account the dashboard keeps working and stores p
    const SUPABASE_ANON_KEY = 'YOUR_PUBLISHABLE_KEY';
    ```
    The publishable key is designed to be shipped to the browser; access is controlled by the row level security policies in the schema.
-4. **Allow the deployment origins.** In **Authentication → URL Configuration**, set **Site URL** to your production URL and add each deployment origin to **Redirect URLs**, for example `https://n8n-workflow-automation.pages.dev/*` and `http://localhost:8000/*`.
+4. **Allow the deployment origins.** In **Authentication → URL Configuration**, set **Site URL** to your production URL and add each deployment origin to **Redirect URLs**, for example `https://n8n-workflow-automation.cavin-otieno012.workers.dev/*` and `http://localhost:8000/*`.
 5. **Enable the email provider** under **Authentication → Providers**, then redeploy.
 
 ## Project Structure
@@ -291,6 +298,8 @@ flowchart LR
     ROOT --> CI[".github/workflows/<br/>ci.yml, deploy-cloudflare.yml"]
     ROOT --> DIST["dist/<br/>generated build output"]
 ```
+
+[Rendered copy of the project structure diagram](docs/diagrams/rendered/project-structure.png) &middot; [Mermaid source](docs/diagrams/project-structure.mmd)
 
 ## Workflow Examples
 
@@ -381,6 +390,28 @@ npm run screenshots # regenerate the README screenshots
 ```
 
 The end-to-end suite drives a real browser against a local server and covers the accessibility tree, keyboard navigation, search and filtering, modal focus management, progress persistence, the theme toggle, the sign-in page, and the mobile layout.
+
+## Testing
+
+Every user-facing feature is exercised against a real browser and a real static server.
+
+| Suite | Command | Result |
+|-------|---------|--------|
+| Dashboard unit tests | `npm run test:unit` | 121 of 121 passed |
+| Authentication unit tests | `npm run test:auth` | 65 of 65 passed |
+| Workflow JSON validation | `npm run validate-workflows` | 50 of 50 passed |
+| End-to-end core suite | `npm run e2e` | 50 of 50 passed |
+| End-to-end feature suite | `npm run test:features` | 59 of 59 passed |
+
+```bash
+npm ci
+npx playwright install --with-deps chromium
+npm test
+npm run e2e
+npm run test:features
+```
+
+The full breakdown, including the defects the suite found and how they were fixed, is in [TESTING.md](TESTING.md).
 
 ## Browser Compatibility
 

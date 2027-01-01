@@ -1,0 +1,14 @@
+flowchart LR
+    ROOT["n8n-workflow-automation"]
+
+    ROOT --> WEB["dashboard.html<br/>main dashboard"]
+    ROOT --> AUTH["auth.html<br/>authentication page"]
+    ROOT --> JS["js/<br/>auth.js, auth-dashboard.js"]
+    ROOT --> CSS["css/<br/>auth-styles.css"]
+    ROOT --> WF["workflows/<br/>50 n8n workflow files"]
+    ROOT --> DB["supabase/<br/>schema.sql with RLS"]
+    ROOT --> TESTS["tests/<br/>unit, auth, e2e suites"]
+    ROOT --> SCRIPTS["scripts/<br/>build.js, capture-screenshots.js"]
+    ROOT --> DOCS["docs/<br/>ARCHITECTURE.md, diagrams/, screenshots/"]
+    ROOT --> CI[".github/workflows/<br/>ci.yml, deploy-cloudflare.yml"]
+    ROOT --> DIST["dist/<br/>generated build output"]

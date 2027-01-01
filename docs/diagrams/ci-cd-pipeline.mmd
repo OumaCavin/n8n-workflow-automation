@@ -11,7 +11,7 @@ flowchart TB
   BUILD["Build the static site into dist<br/>Copy dashboard.html to index.html"]
   E2E["Playwright end to end job - drives the dashboard"]
   SHOTS["Upload the screenshots artifact"]
-  CFDEP["Deploy to Cloudflare Pages<br/>cloudflare/wrangler-action@v4<br/>Production on push to main and preview on pull_request"]
+  CFDEP["Deploy to Cloudflare Workers<br/>cloudflare/wrangler-action@v4<br/>Static assets published on push to main"]
   GHDEP["Deploy to GitHub Pages<br/>actions/deploy-pages@v4"]
   SUM["Build summary job - writes the GitHub step summary"]
 

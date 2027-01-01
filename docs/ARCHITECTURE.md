@@ -1,6 +1,6 @@
 # n8n Workflow Automation - Architecture
 
-The n8n Workflow Automation project is a purely static learning dashboard for n8n workflow automation, authored by Cavin Otieno. It ships as a set of immutable files: a single-page dashboard, a separate authentication page, two plain JavaScript modules, one stylesheet and 50 workflow JSON files that a learner imports into their own n8n instance. There is no application server anywhere in the system. Optional authentication is delegated to Supabase, the whole client is deployed from a GitHub Actions pipeline to Cloudflare Pages and GitHub Pages, and every piece of learner state lives either in the browser or in four Row Level Security protected Postgres tables.
+The n8n Workflow Automation project is a purely static learning dashboard for n8n workflow automation, authored by Cavin Otieno. It ships as a set of immutable files: a single-page dashboard, a separate authentication page, two plain JavaScript modules, one stylesheet and 50 workflow JSON files that a learner imports into their own n8n instance. There is no application server anywhere in the system. Optional authentication is delegated to Supabase, the whole client is deployed from a GitHub Actions pipeline to Cloudflare Workers and GitHub Pages, and every piece of learner state lives either in the browser or in four Row Level Security protected Postgres tables.
 
 The diagrams below are stored as plain Mermaid source under `docs/diagrams/`, so they can be rendered by GitHub or by any Mermaid tool without a build step.
 
@@ -12,7 +12,7 @@ flowchart LR
 
   subgraph HOSTING["Trust Boundary A - Public Static Hosting"]
     direction TB
-    CF["Cloudflare Pages - primary host"]
+    CF["Cloudflare Workers - primary host"]
     GHP["GitHub Pages - secondary host"]
     VER["Vercel config - alternative host"]
   end
@@ -61,7 +61,9 @@ flowchart LR
   LEARNER -->|"Imports the JSON into own instance"| N8
 ```
 
-Everything the learner consumes is a static file. Cloudflare Pages is the primary host and GitHub Pages is the secondary host, with a Vercel configuration kept as an alternative. The browser is the only runtime: it loads `dashboard.html` or `auth.html`, the JavaScript and CSS assets, and downloads the workflow JSON files. The browser is also the only component that talks to Supabase, and it only holds a public publishable key, so every cloud read and write depends on the Row Level Security policies in `supabase/schema.sql`. The workflow JSON files leave the static host as plain downloads and are imported by the learner into an n8n instance that the instructor owns; the site never executes a workflow itself.
+[Rendered copy](rendered/system-context.png) &middot; [Mermaid source](diagrams/system-context.mmd)
+
+Everything the learner consumes is a static file. Cloudflare Workers is the primary host and GitHub Pages is the secondary host, with a Vercel configuration kept as an alternative. The browser is the only runtime: it loads `dashboard.html` or `auth.html`, the JavaScript and CSS assets, and downloads the workflow JSON files. The browser is also the only component that talks to Supabase, and it only holds a public publishable key, so every cloud read and write depends on the Row Level Security policies in `supabase/schema.sql`. The workflow JSON files leave the static host as plain downloads and are imported by the learner into an n8n instance that the instructor owns; the site never executes a workflow itself.
 
 ## 2. Container view
 
@@ -69,7 +71,7 @@ Everything the learner consumes is a static file. Cloudflare Pages is the primar
 flowchart TB
   subgraph HOSTING["Static Hosting"]
     direction LR
-    CF["Cloudflare Pages"]
+    CF["Cloudflare Workers"]
     GHP["GitHub Pages"]
     VER["Vercel config"]
   end
@@ -118,6 +120,8 @@ flowchart TB
   DASH -->|"Fetches JSON on download"| WF
   WF -->|"Imported by the learner"| N8INST
 ```
+
+[Rendered copy](rendered/container-diagram.png) &middot; [Mermaid source](diagrams/container-diagram.mmd)
 
 The static host holds files only, with no runtime to compromise. Inside the browser the dashboard and the auth page are two separate documents, each with its own script, and both scripts read and write the same `localStorage` keys, which is why guest mode and signed-in mode share one progress model. Supabase is drawn as two cooperating services: Auth owns credentials and session tokens, Postgres owns the four tables, and the RLS policy layer sits between the browser queries and the tables so that a query can only ever reach rows owned by the signed-in user.
 
@@ -183,6 +187,8 @@ flowchart TB
   CM -->|"Save the certificate"| TOAST
 ```
 
+[Rendered copy](rendered/dashboard-components.png) &middot; [Mermaid source](diagrams/dashboard-components.mmd)
+
 `dashboard.html` is one page organised as a header, a stats grid, a filter bar, ten module tabs and one content grid per module. The filter bar narrows the rendered cards by free-text search, by difficulty and by the favorites flag, and each card opens the workflow detail modal, which in turn opens the video and share modals. The quiz and certificate modals and the analytics panel are reached from the header, and the certificate is produced as a PDF in the browser with jsPDF. `js/auth-dashboard.js` is the only part of the page that knows about authentication: it injects the user menu and the sync status text into the header and hides the sign-in buttons once a session exists, so the rest of the dashboard stays authentication agnostic.
 
 ## 4. Authentication sequence
@@ -224,6 +230,8 @@ sequenceDiagram
   AJ->>LS: Keep the local keys for the next guest session
 ```
 
+[Rendered copy](rendered/auth-sequence.png) &middot; [Mermaid source](diagrams/auth-sequence.mmd)
+
 Sign-up is the only path that creates cloud state. `js/auth.js` calls `signUp` with the email and password, Supabase Auth issues the session token, and the `on_auth_user_created` trigger inserts the matching `user_profiles` row. When the dashboard loads, `initAuth` checks for an existing session, reads the profile under the RLS policies, and then merges the cloud progress row into `localStorage`. The merge keeps the newest `completedAt` timestamp for each completed workflow and lets the cloud value win for the remaining keys. From that point on every local change is pushed back to `user_progress` as a debounced upsert, and sign-out revokes the session while leaving the local keys in place for the next guest session.
 
 ## 5. CI/CD pipeline
@@ -242,7 +250,7 @@ flowchart TB
   BUILD["Build the static site into dist<br/>Copy dashboard.html to index.html"]
   E2E["Playwright end to end job - drives the dashboard"]
   SHOTS["Upload the screenshots artifact"]
-  CFDEP["Deploy to Cloudflare Pages<br/>cloudflare/wrangler-action@v4<br/>Production on push to main and preview on pull_request"]
+  CFDEP["Deploy to Cloudflare Workers<br/>cloudflare/wrangler-action@v4<br/>Static assets published on push to main"]
   GHDEP["Deploy to GitHub Pages<br/>actions/deploy-pages@v4"]
   SUM["Build summary job - writes the GitHub step summary"]
 
@@ -262,7 +270,9 @@ flowchart TB
   SUM -.->|"Reported in the job summary"| CFDEP
 ```
 
-Every push to `main` and every pull request runs three independent validation jobs: the unit test suite, the workflow JSON parser that confirms the 50 files parse and carry the required fields, and the dashboard structure check that confirms the required functions and module ids are present. The build step then assembles the static site into `dist/`, where `dashboard.html` is copied to `index.html` so that the host root resolves. The build feeds two independent deployment targets: Cloudflare Pages through `cloudflare/wrangler-action@v4`, which publishes a production deployment on a push to `main` and a preview deployment on a pull request, and GitHub Pages through `actions/deploy-pages@v4`. A Playwright end-to-end job drives the dashboard and uploads its screenshots as an artifact, and a final summary job collects the results of the three validation jobs into the GitHub step summary.
+[Rendered copy](rendered/ci-cd-pipeline.png) &middot; [Mermaid source](diagrams/ci-cd-pipeline.mmd)
+
+Every push to `main` and every pull request runs three independent validation jobs: the unit test suite, the workflow JSON parser that confirms the 50 files parse and carry the required fields, and the dashboard structure check that confirms the required functions and module ids are present. The build step then assembles the static site into `dist/`, where `dashboard.html` is copied to `index.html` so that the host root resolves. The build feeds two independent deployment targets: Cloudflare Workers through `cloudflare/wrangler-action@v4`, which publishes the bundle as a Workers Static Assets project on a push to `main` and serves it from the edge network without invoking a Worker script per request, and GitHub Pages through `actions/deploy-pages@v4`. A Playwright end-to-end job drives the dashboard and uploads its screenshots as an artifact, and a final summary job collects the results of the three validation jobs into the GitHub step summary.
 
 ## 6. Progress state sync
 
@@ -323,6 +333,8 @@ flowchart LR
   RLS --> P3
 ```
 
+[Rendered copy](rendered/state-sync.png) &middot; [Mermaid source](diagrams/state-sync.mmd)
+
 The `localStorage` keys and the `user_progress` columns map one to one: `n8n_completed` to `completed_workflows`, `n8n_favorites` to `favorites`, `n8n_theme` to `theme`, `n8n_time_spent` to `time_spent`, `n8n_streak` to `streak`, and `n8n_quiz_scores` to `quiz_scores`. `n8n_guest_mode` is local only, never leaves the browser, and is what stops the sync code from attempting a cloud write when there is no session. On sign-in the flow runs from the cloud into `localStorage`; during a session it runs back from `localStorage` to the cloud as a debounced upsert on every change. `user_profiles` is a separate pull that feeds the user menu, while `certificates` and `leaderboard` exist in the schema but are not yet written by the client. Every row in every table is protected by Row Level Security, so a query can only ever touch rows whose owner id equals the `auth.uid` of the signed-in user.
 
 ## Component inventory
@@ -346,7 +358,7 @@ The `localStorage` keys and the `user_progress` columns map one to one: `n8n_com
 
 | Target | Pipeline | Trigger | URL role |
 | --- | --- | --- | --- |
-| Cloudflare Pages | GitHub Actions job using `cloudflare/wrangler-action@v4` | Push to `main` publishes production, a pull request publishes a preview | Primary production URL |
+| Cloudflare Workers | GitHub Actions job using `cloudflare/wrangler-action@v4` and `wrangler.toml` | Push to `main` publishes the static assets to the account `workers.dev` subdomain | Primary production URL |
 | GitHub Pages | GitHub Actions job using `actions/deploy-pages@v4` | Push to `main` | Secondary production URL and the repository site |
 | Vercel | `vercel.json` static build configuration | Deployment started from Vercel or from a connected repository | Alternative host for the same static assets |
 
