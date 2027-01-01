@@ -1,0 +1,23 @@
+# Cloudflare Workers configuration
+#
+# The dashboard is published as a Workers Static Assets project: Cloudflare
+# serves the built bundle directly from its edge network without invoking a
+# Worker script on every request.
+#
+# The account subdomain is set in the Cloudflare dashboard under
+# Workers & Pages, which is what produces the
+# https://n8n-workflow-automation.cavin-otieno012.workers.dev hostname.
+
+name = "n8n-workflow-automation"
+compatibility_date = "2026-01-01"
+
+# Publish on the account workers.dev subdomain.
+workers_dev = true
+
+[assets]
+# Output of `npm run build`.
+directory = "./dist"
+# Serve the bundled 404.html for unknown paths.
+not_found_handling = "404-page"
+# Serve individual .html files without a trailing slash.
+html_handling = "auto-trailing-slash"
